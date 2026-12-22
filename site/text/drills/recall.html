@@ -1,0 +1,67 @@
+<section class="ln-sec">
+  <h2 data-claim="rc-heading">See twelve pieces as four groups</h2>
+  <div class="ln-text" data-position="4r1k1/4bppp/8/8/8/4R2P/5PP1/3Q2K1 w - - 0 1">
+    <p><span data-claim="rc-level 5 2848">This position has twelve pieces, as at level 5.</span> White: king g1, queen d1, rook e3, pawns f2, g2 and h3. Black: king g8, rook e8, bishop e7, pawns f7, g7 and h7.</p>
+    <div data-claim="rc-groups 4">
+      <p>One by one, these are twelve things to remember. In groups they are four:</p>
+      <ul>
+        <li><b>White’s castled king.</b> <span data-claim="rc-group g1 f2 g2 h3; rc-pawn-moved h3 1">King on g1, pawns on f2, g2 and h3. The one on h3 has moved one square.</span></li>
+        <li><b>Black’s castled king.</b> <span data-claim="rc-group g8 f7 g7 h7; rc-pawn-home f7 g7 h7">King on g8, pawns on f7, g7 and h7. The pawns have not moved.</span></li>
+        <li><b>The e-file.</b> <span data-claim="rc-group e3 e7 e8; rc-attacked-guarded e7 e3 e8">The white rook on e3 attacks the bishop on e7, and the rook on e8 guards it.</span></li>
+        <li><b>One piece on its own.</b> <span data-claim="rc-group d1; piece d1 wQ; piece d1 wQ start; rc-open-file d">The white queen is on d1, its starting square, and the d-file is open in front of it.</span></li>
+      </ul>
+    </div>
+    <p>When you rebuild the board, name the group first and then place its pieces.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="4r1k1/4bppp/8/8/8/4R2P/5PP1/3Q2K1 w - - 0 1" data-marks="g1:last,f2:last,g2:last,h3:last,g8:last,f7:last,g7:last,h7:last" data-arrows="e3-e7,e8-e7:alt" aria-label="The twelve pieces: the kings on g1 and g8 and their pawns on shaded squares, arrows from the rooks on e3 and e8 to the bishop on e7, and the queen on d1"></div>
+    <figcaption><span data-claim="rc-groups-picture">Each king and its pawns are shaded red. The arrows join the pieces on the e-file, and the queen stands alone.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Look for pawn chains, symmetry and gaps too</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>Pawn chains.</b> <span data-claim="rc-chain c3 d4 e5">For white pawns on c3, d4 and e5, each guarding the next, “c3 to e5” is enough.</span></li>
+      <li><b>Symmetry.</b> If White and Black look alike, learn one side and note what is different on the other.</li>
+      <li><b>Gaps.</b> <span data-claim="rc-removes">The drill takes positions from openings and puzzles and usually removes some of the pieces, so a pawn in front of a king may be missing.</span> Remember the gap as part of the group.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>How to use the study time</h2>
+  <div class="ln-text">
+    <ol>
+      <li>Find both kings and name what stands around them.</li>
+      <li>Go through the middle of the board and the open lines.</li>
+      <li>Count the pieces in your groups and compare with the number above the board.</li>
+      <li>Close your eyes, say the groups, and look again at the one that did not come.</li>
+    </ol>
+    <p><span data-claim="rc-per-piece 3 4 2">At level 1 you have more than three seconds for each piece, and from level 4 on at most two:</span></p>
+    <table class="ln-say" data-claim="rc-level-table">
+      <thead><tr><th scope="col">Level</th> <th scope="col">Pieces</th> <th scope="col">Study time</th></tr></thead>
+      <tbody>
+        <tr><td>1</td> <td>3</td> <td>10 seconds</td></tr>
+        <tr><td>2</td> <td>5</td> <td>12 seconds</td></tr>
+        <tr><td>3</td> <td>7</td> <td>15 seconds</td></tr>
+        <tr><td>4</td> <td>9</td> <td>18 seconds</td></tr>
+        <tr><td>5</td> <td>12</td> <td>22 seconds</td></tr>
+        <tr><td>6</td> <td>16</td> <td>30 seconds</td></tr>
+      </tbody>
+    </table>
+    <p>The target is <b data-target="recall">level 4 of 6</b>, and every piece has to be right. When you have passed a level, try it again with <span data-claim="label src/drills/recall.js Board_seen_from">“Board seen from”</span> set to <span data-claim="label src/drills/recall.js Black">“Black”</span>.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What a wrong board tells you</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>A whole group is one file off.</b> You kept its shape and lost its place. Give each group one exact square, such as the king’s.</li>
+      <li><b>A piece is missing.</b> It was probably in none of your groups. Next time tie it to a neighbour, or to the line it stands on.</li>
+      <li><b>There is a pawn too many.</b> You probably filled in the pawns in front of a king the way they usually stand. Say the gap to yourself: “nothing on g7”.</li>
+    </ul>
+  </div>
+</section>

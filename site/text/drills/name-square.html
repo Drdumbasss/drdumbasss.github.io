@@ -1,0 +1,48 @@
+<section class="ln-sec">
+  <h2>Count from an edge or from the middle</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule sq-edge-or-middle">Every file and every rank is first or second from an edge of the board or from its middle, so you never have to count further than two.</span> Seen from White:</p>
+    <ul>
+      <li><b>Files.</b> <span data-claim="rule sq-count-files">a and b are first and second from the left edge, h and g from the right. d and e touch the middle, and c and f are second from it.</span></li>
+      <li><b>Ranks.</b> <span data-claim="rule sq-count-ranks">1 and 2 are first and second from the bottom, 8 and 7 from the top. 4 and 5 touch the middle, and 3 and 6 are second from it.</span></li>
+    </ul>
+    <p><span data-claim="sq-label 1 g6; sq-edge-place g6">Number 1 in the picture is on the second file from the right edge and the second rank above the middle, so it is g6.</span> Name the other three squares before you read on.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-labels; sq-described" data-fen="8/8/8/8/8/8/8/8 w - - 0 1" data-coords="false" data-labels="g6:1,c2:2,e4:3,a7:4" aria-label="Empty board seen from White, without letters and numbers at its edges. Four of its squares are numbered 1 to 4"></div>
+    <figcaption>The board seen from White. The names of the four squares are in the next section.</figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>The same picture from Black’s side</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule sq-turned-board">Without letters and pieces, a board looks the same from both sides. Only the names change: for Black the left edge is the h-file and the bottom row is rank 8.</span> Name the four squares again before you look at the table:</p>
+    <table class="ln-say">
+      <thead><tr><th scope="col">Number</th> <th scope="col">Seen from White</th> <th scope="col">Seen from Black</th></tr></thead>
+      <tbody>
+        <tr data-claim="sq-label 1 g6; sq-half-turn g6 b3"><td>1</td> <td>g6</td> <td>b3</td></tr>
+        <tr data-claim="sq-label 2 c2; sq-half-turn c2 f7"><td>2</td> <td>c2</td> <td>f7</td></tr>
+        <tr data-claim="sq-label 3 e4; sq-half-turn e4 d5"><td>3</td> <td>e4</td> <td>d5</td></tr>
+        <tr data-claim="sq-label 4 a7; sq-half-turn a7 h2"><td>4</td> <td>a7</td> <td>h2</td></tr>
+      </tbody>
+    </table>
+    <p><span data-claim="rule sq-turned-names">The letters change in pairs, a with h, b with g, c with f and d with e, and the two ranks always add up to 9.</span> When you are lost on Black’s side, work out White’s name for the place and turn it round in this way. To practise that side, set <span data-claim="label src/drills/name-square.js Board_seen_from">“Board seen from”</span> to <span data-claim="label src/drills/name-square.js Black">“Black”</span>.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Let the colour of the square check your answer</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule sq-slip-colour">A name that is one file or one rank off has the wrong colour, and so has a name whose file or rank you counted from the wrong edge.</span> <span data-claim="sq-slips 1 g6 f6 g5 b6 g3">Number 1 in the picture is light, and so is g6. The wrong names f6, g5, b6 and g3 are all dark.</span></p>
+    <p>In the drill, the red mark covers the colour of the square. Look at its neighbours: <span data-claim="rule sq-neighbour-colours">the squares beside, above and below it have the other colour.</span></p>
+    <p><span data-claim="sq-half-turn g6 b3">The check does not find every mistake: b3, the name of g6 from the other side, is light as well.</span> To use the check, you have to know the colour of a square from its name alone. <a href="/drills/square-colour/">Square colour</a> trains that.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Enter the letter while you work out the number</h2>
+  <div class="ln-text">
+    <p>The target is <b data-target="name-square">15 correct in 30 s</b>. <span data-claim="sq-seconds-each name-square">That is two seconds for each square,</span> typing included. The drill waits for both parts of the name, so enter the letter as soon as you know it. Check the colour only when you are unsure of a name.</p>
+  </div>
+</section>

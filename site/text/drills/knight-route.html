@@ -1,0 +1,40 @@
+<section class="ln-sec">
+  <h2>Work from both ends until the squares meet</h2>
+  <div class="ln-text">
+    <p><span data-claim="kn-moves b1 g8 4">To go from b1 to g8 in four moves</span>, list the first jumps from each end.</p>
+    <ul>
+      <li><span data-claim="jumps b1 a3 c3 d2">One jump from b1: a3, c3, d2.</span></li>
+      <li><span data-claim="jumps g8 e7 f6 h6">One jump from g8: e7, f6, h6.</span></li>
+    </ul>
+    <p>Then take a square from each list and look for one that is a jump from both. <span data-claim="kn-both c3 f6 d5 e4">Between c3 and f6 there are two, d5 and e4.</span> <span data-claim="route b1 c3 d5 f6 g8; route b1 c3 e4 f6 g8; kn-moves b1 g8 4">So b1–c3–d5–f6–g8 and b1–c3–e4–f6–g8 both get there in four moves.</span></p>
+    <p><span data-claim="kn-route-lengths 2 3 4">The drill gives you the number of moves, which is two, three or four.</span> <span data-claim="rule kn-lists">With two, the lists share a square. With three, a square on one list is a jump from a square on the other. With four, there is a square in between, as here.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/8/8/8/8/8/1N6 w - - 0 1" data-marks="g8:hint" data-arrows="b1-c3,c3-d5,d5-f6,f6-g8,c3-e4:alt,e4-f6:alt" data-labels="c3:1,d5:2,e4:2,f6:3,g8:4" aria-label="A knight on b1 and two routes to g8 as arrows, one over c3, d5 and f6, the other over c3, e4 and f6"></div>
+    <figcaption><span data-claim="kn-route-arrows b1 c3 d5 f6 g8">Two of the routes from b1 to g8, one over d5, the other over e4.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Keep the lists short</h2>
+  <div class="ln-text">
+    <p><b>Start where the knight has fewer jumps.</b> <span data-claim="kn-jumps a8 b6 c7; kn-moves a8 e5 3">For a8 to e5 in three moves that is the corner, where it can only go to b6 or c7.</span> <span data-claim="kn-no-link c7 e5">No square is one jump from both c7 and e5.</span> <span data-claim="kn-both b6 e5 c4 d7">Between b6 and e5 there are two, c4 and d7.</span> <span data-claim="kn-only-routes a8-b6-c4-e5 a8-b6-d7-e5">So a8–b6–c4–e5 and a8–b6–d7–e5 are the only routes in three moves.</span></p>
+    <p><b>Leave out the edge.</b> <span data-claim="rule kn-off-edge">When a route takes three moves or more, there is always a shortest one that touches the edge only at its start or its end.</span> <span data-claim="kn-edge-out b1 g8 a3 h6">From b1 to g8 you can cross off a3 and h6.</span> <span data-claim="rule kn-edge-corner; kn-only-over b1 c2 a3; kn-moves b1 c2 2">Only beside a corner can an edge square be the one way through: from b1 to c2 in two moves, the knight has to go over a3.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Several routes can be right</h2>
+  <div class="ln-text">
+    <p><span data-claim="kn-swapped c3 d5 f6 e4">c3–d5–f6 and c3–e4–f6 are the same two jumps in the opposite order.</span> <span data-claim="kn-mostly-several; kn-routes b1 g8 4">Swapping jumps like this gives most pairs more than one shortest route, and from b1 to g8 there are four.</span> <span data-claim="kn-all-accepted">The drill accepts all of them</span>, so take the first one you are sure of.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Check the colours before you answer</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule knight-colour">A knight lands on the other colour with every move.</span> So two squares of the same colour in a row mean a mistake. On the first route above, <span data-claim="light b1 d5 g8">b1, d5 and g8 are light</span>, <span data-claim="dark c3 f6">c3 and f6 are dark</span>.</p>
+    <p>If you find no link between the lists, you have probably left out a jump. Go round each square again in a fixed order, clockwise from the top as on the page <a href="/drills/knight-jump/">Knight jump?</a></p>
+    <p>The target is <b data-target="knight-route">7 of 8 correct</b>. Say the whole route from the start once more before you press <span data-claim="label src/drills/knight-route.js Check">Check</span>.</p>
+  </div>
+</section>

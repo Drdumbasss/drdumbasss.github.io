@@ -1,0 +1,39 @@
+<div class="wrap band">
+  <h1>Your progress</h1>
+  <p class="muted" id="pg-sub">Everything you have practised, against the targets that make up the course.</p>
+
+  <dl class="kpis" id="pg-kpis"></dl>
+
+  <section class="pg-sec" aria-labelledby="pg-drills-h">
+    <div class="pg-head"><h2 id="pg-drills-h">Drills</h2><p class="muted small">Best score against the target. The line shows your recent runs, with the last score at its end; the dashed line is the target.</p></div>
+    <ul class="meters" id="pg-drills"></ul>
+  </section>
+
+  <section class="pg-sec" aria-labelledby="pg-puz-h">
+    <div class="pg-head"><h2 id="pg-puz-h">Puzzles</h2><p class="muted small">Solved without showing the solution.</p></div>
+    <ul class="meters" id="pg-puzzles"></ul>
+  </section>
+
+  <section class="pg-sec" aria-labelledby="pg-games-h">
+    <div class="pg-head"><h2 id="pg-games-h">Games and endgames</h2><p class="muted small">Your last games against the computer.</p></div>
+    <div id="pg-games"></div>
+  </section>
+
+  <section class="pg-sec" aria-labelledby="pg-data-h">
+    <div class="pg-head"><h2 id="pg-data-h">Keep your progress</h2></div>
+    <p class="muted" id="pg-store-note">Progress is saved in this browser. Copy it to move it to another browser or keep a backup.</p>
+    <div class="row">
+      <button class="btn" type="button" id="pg-copy">Copy progress</button>
+      <button class="btn" type="button" id="pg-import-open">Paste a backup</button>
+      <button class="btn ghost" type="button" id="pg-reset">Reset all progress</button>
+    </div>
+    <div class="pg-import" id="pg-import" hidden>
+      <label class="lab" for="pg-import-text">Backup text</label>
+      <div class="pg-field">
+        <textarea class="input" id="pg-import-text" rows="4" spellcheck="false" placeholder='{"v":1,...}' aria-describedby="pg-import-error"></textarea>
+        <p class="feedback bad" id="pg-import-error" role="alert"></p>
+      </div>
+      <div class="row"><button class="btn dark" type="button" id="pg-import-go">Merge into my progress</button><span class="small muted">Nothing is overwritten: the best of both is kept.</span></div>
+    </div>
+  </section>
+</div>

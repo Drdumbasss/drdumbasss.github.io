@@ -1,0 +1,175 @@
+<div class="wrap band play-wrap">
+
+  <!-- Setup -->
+  <div id="play-setup" class="split play-setup">
+    <div class="stack play-options">
+      <div class="play-intro">
+        <h1>Play blind</h1>
+        <p class="muted">Play the computer, or practise the three basic endgames, with as much of the board hidden as you choose. Type or say your moves.</p>
+      </div>
+
+      <div id="play-resume" class="panel play-resume" hidden>
+        <p><b>Unfinished game.</b> <span id="play-resume-text"></span></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="play-resume-go">Resume</button>
+          <button type="button" class="btn" id="play-resume-drop">Abandon</button>
+        </div>
+      </div>
+
+      <div class="seg play-mode" id="play-mode" role="group" aria-label="What to play">
+        <button type="button" data-mode="game" aria-pressed="true">Game</button>
+        <button type="button" data-mode="endgame" aria-pressed="false">Endgame</button>
+      </div>
+
+      <div id="play-game-opts" class="stack play-group">
+        <fieldset class="play-field">
+          <legend>Starting position</legend>
+          <div class="play-cards two" id="play-setups"></div>
+        </fieldset>
+        <fieldset class="play-field">
+          <legend>Your colour</legend>
+          <div class="seg" id="play-colors">
+            <button type="button" data-color="white" aria-pressed="true">White</button>
+            <button type="button" data-color="black" aria-pressed="false">Black</button>
+            <button type="button" data-color="random" aria-pressed="false">Random</button>
+          </div>
+        </fieldset>
+        <fieldset class="play-field">
+          <legend>Computer level</legend>
+          <div class="seg play-levels" id="play-levels"></div>
+          <p class="small muted play-level-desc" id="play-level-desc" aria-live="polite"></p>
+        </fieldset>
+      </div>
+
+      <div id="play-end-opts" class="stack play-group" hidden>
+        <fieldset class="play-field">
+          <legend>Ending</legend>
+          <div class="play-cards" id="play-endings"></div>
+        </fieldset>
+      </div>
+
+      <fieldset class="play-field">
+        <legend>How blind</legend>
+        <div class="play-cards" id="play-blinds"></div>
+      </fieldset>
+
+      <div class="play-checks">
+        <label class="check" id="play-voice-row"><input type="checkbox" id="play-voice-opt"> Speak the computer’s moves</label>
+        <label class="check" id="play-quiz-row"><input type="checkbox" id="play-quiz-opt"> <span>Board check every 10 moves <span class="small muted" id="play-quiz-note"></span></span></label>
+      </div>
+
+      <div class="row play-go">
+        <button type="button" class="btn primary big" id="play-start">Start the game</button>
+      </div>
+    </div>
+
+    <div class="board-col play-preview-col">
+      <div id="play-preview" class="play-preview"></div>
+      <p class="small muted play-preview-cap" id="play-preview-cap"></p>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="play-game" class="play-game" hidden>
+    <div class="play-head">
+      <div class="play-head-top">
+        <h1 class="play-title" id="play-title" tabindex="-1">Full game</h1>
+        <span class="play-clock" id="play-clock" role="timer" aria-label="Time used">0:00</span>
+      </div>
+      <p class="play-meta" id="play-chips"></p>
+    </div>
+
+    <div class="split play-split">
+      <div class="board-col play-left" id="play-left">
+        <div id="play-board" class="play-board"></div>
+        <div id="play-review" class="play-review" hidden>
+          <div class="row play-review-btns" role="group" aria-label="Review the game">
+            <button type="button" class="btn" id="play-rv-start">Start</button>
+            <button type="button" class="btn" id="play-rv-back">Back</button>
+            <button type="button" class="btn" id="play-rv-next">Next</button>
+            <button type="button" class="btn" id="play-rv-end">End</button>
+          </div>
+          <p class="small muted play-review-pos"><span id="play-rv-pos" aria-live="polite"></span><span class="play-keys"> · <kbd>←</kbd> <kbd>→</kbd> to step</span></p>
+        </div>
+      </div>
+
+      <div class="stack play-right" id="play-right">
+        <section id="play-result" class="panel play-result" hidden aria-labelledby="play-res-title" tabindex="-1">
+          <p class="play-res-kind small" id="play-res-kind"></p>
+          <h2 id="play-res-title">Game over</h2>
+          <p class="play-res-detail" id="play-res-detail"></p>
+          <dl class="play-stats" id="play-stats"></dl>
+          <p class="small muted" id="play-res-aids"></p>
+          <div class="row">
+            <button type="button" class="btn primary" id="play-again">Play again</button>
+            <button type="button" class="btn" id="play-settings">Change settings</button>
+            <button type="button" class="btn ghost" id="play-copy">Copy moves</button>
+          </div>
+        </section>
+
+        <div id="play-last" class="play-last" aria-live="polite">
+          <p class="play-last-label" id="play-last-label"></p>
+          <p class="play-last-san" id="play-last-san"></p>
+          <p class="play-last-words" id="play-last-words"></p>
+          <p class="visually-hidden" id="play-last-check"></p>
+          <button type="button" class="btn ghost play-repeat" id="play-repeat" hidden>Say it again</button>
+        </div>
+
+        <div id="play-goal" class="play-goal" hidden>
+          <p class="play-goal-text" id="play-goal-text"></p>
+          <div class="meter accent" aria-hidden="true"><i id="play-goal-bar"></i></div>
+          <p class="small muted" id="play-goal-meta"></p>
+        </div>
+
+        <!-- On narrow screens the move box sticks to the bottom of the screen, so the board check
+             (with the computer's move it follows; play.js moves Say it again into it while it is
+             open) and the endgame progress live inside it, where they cannot be covered. -->
+        <form id="play-form" class="play-entry" autocomplete="off" novalidate>
+          <div id="play-quiz" class="play-quiz" hidden>
+            <p class="play-quiz-last" id="play-quiz-last" hidden></p>
+            <p class="play-quiz-q"><b>Board check.</b> <span id="play-quiz-text"></span></p>
+            <button type="button" class="btn ghost" id="play-quiz-skip">I don’t know</button>
+          </div>
+          <div class="play-entry-top">
+            <label class="lab" for="play-input" id="play-input-label">Your move</label>
+            <span class="small muted play-entry-goal" id="play-entry-goal" hidden></span>
+          </div>
+          <div class="play-entry-row">
+            <input id="play-input" class="input big" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="play-feedback play-hint" placeholder="e4 or Nf3">
+            <button type="button" class="btn play-mic" id="play-mic" aria-pressed="false" hidden>Speak</button>
+            <button type="submit" class="btn dark" id="play-submit">Play</button>
+          </div>
+          <p class="play-heard small muted" id="play-heard" hidden></p>
+          <div class="play-fb">
+            <p class="feedback" id="play-feedback" aria-live="polite" tabindex="-1"></p>
+            <button type="button" class="btn play-why" id="play-why" hidden>Explain <span class="n" id="play-n-explain"></span></button>
+          </div>
+        </form>
+        <p class="small muted play-hint" id="play-hint"></p>
+
+        <div class="play-tools" id="play-tools">
+          <div class="row play-aids" id="play-aids" role="group" aria-label="Help during the game">
+            <button type="button" class="btn" id="play-aid-peek" data-aid="peek">Peek <span class="n" id="play-n-peek"></span></button>
+            <button type="button" class="btn" id="play-aid-mine" data-aid="mine">My pieces <span class="n" id="play-n-mine"></span></button>
+            <button type="button" class="btn" id="play-aid-all" data-aid="all">All pieces <span class="n" id="play-n-all"></span></button>
+            <button type="button" class="btn" id="play-aid-moves" data-aid="moves">Show moves <span class="n" id="play-n-moves"></span></button>
+            <button type="button" class="btn" id="play-aid-takeback" data-aid="takeback">Take back <span class="n" id="play-n-takeback"></span></button>
+          </div>
+          <p class="small muted play-counts" id="play-counts"></p>
+          <div id="play-aid-out" class="play-aid-out" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="play-moves-box" id="play-moves-box">
+          <h2 class="play-moves-h">Moves</h2>
+          <div class="movelist play-moves" id="play-moves" tabindex="0" role="group" aria-label="Moves"></div>
+        </div>
+
+        <div class="row play-foot" id="play-foot">
+          <button type="button" class="btn" id="play-resign">Resign</button>
+          <button type="button" class="btn ghost" id="play-new">New game</button>
+          <label class="check play-voice" id="play-voice-wrap"><input type="checkbox" id="play-voice"> Speak moves</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<section class="ln-sec">
+  <h2>Begin with kings and pawns against a weak computer</h2>
+  <div class="ln-text">
+    <p>For a first blind game, choose the starting position “<span data-claim="setup pawns">Kings and pawns</span>” and the level “<span data-claim="blind 1">Dots</span>”. <span data-claim="pl-men pawns 18 2; pl-men full 32 6">The board then holds 18 pieces of two kinds, in a full game 32 pieces of six.</span> <span data-claim="pl-only-kings pawns">At “Dots” you only have to know which two dots are the kings.</span> <span data-claim="pl-own-file">Later, when the dots are gone too, a pawn that has not captured is still on its own file, so its rank is all you have to remember.</span></p>
+    <p>Set the computer to a level that you beat easily when you see the board. <span data-claim="count computer-levels 8">There are eight</span>, <span data-claim="pl-computer 1 8">from 1, “First steps”, to 8, “Strongest”</span>. <span data-claim="pl-full-strength 5">From level 5, “Sharp”, upwards it plays at full strength, and each level thinks longer than the one before.</span></p>
+    <p>After that, change one thing at a time: the blindness, the starting position or the computer’s level. <span data-claim="pl-ending-men 3">If a whole game is too much, start with the endings, as the course does. <a href="/play/queen-mate/">Queen mate</a>, <a href="/play/rook-mate/">Rook mate</a> and <a href="/play/pawn-ending/">Pawn ending</a> have only three pieces each.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Take the <span data-claim="count blind-levels 5">five levels</span> of blindness in order</h2>
+  <div class="ln-text">
+    <table data-claim="pl-levels">
+      <thead><tr><th scope="col">Level</th><th scope="col">On the screen</th><th scope="col">In your head</th></tr></thead>
+      <tbody>
+        <tr><td>Full board</td><td>The board with all the pieces</td><td>Nothing</td></tr>
+        <tr><td>Dots</td><td>White and black dots where the pieces stand</td><td>What each dot is</td></tr>
+        <tr><td>Empty board</td><td>The squares, with the last move marked</td><td>Where every piece stands</td></tr>
+        <tr><td>Move list only</td><td>The moves so far, but no board</td><td>The whole position</td></tr>
+        <tr><td>Fully blind</td><td>Only the last move</td><td>The whole position and the moves</td></tr>
+      </tbody>
+    </table>
+    <p>Go up a level after a game in which you needed no aid. If you lose track of the position in two games running, go back a level.</p>
+    <p>The target is to <b data-target="blind-game">win at “Move list only” or harder</b>, <span data-claim="count setups 4; pl-any-setup">with any of the four starting positions</span>.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="4k3/pppp1ppp/8/8/3pP3/8/PPP2PPP/4K3 w - - 0 3" data-mode="dots" data-marks="e5:last,d4:last" aria-label="A board with white and black dots for the pieces. The last move, from e5 to d4, is marked"></div>
+    <figcaption><span data-claim="pl-dots-picture pawns e4,e5,d4,exd4">A game at “Dots”. Black’s last move went from e5 to d4, and the kings still stand on e1 and e8.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Type, say or click your moves</h2>
+  <div class="ln-text">
+    <p>“<span data-claim="parse start Nf3">Nf3</span>”, “<span data-claim="parse start Nf3">nf3</span>”, “<span data-claim="parse start Nf3">knight f3</span>” and “<span data-claim="parse start Nf3">g1f3</span>” are all read as the same move.</p>
+    <p>To play without looking at the screen, keep “<span data-claim="ui play play-voice-row">Speak the computer’s moves</span>” ticked. <span data-claim="pl-cursor">On a laptop or desktop the cursor is back in the move box after every reply.</span></p>
+    <p><span data-claim="pl-speak">If your browser can recognize speech, there is also a button named <span data-claim="ui play play-mic">Speak</span>. Press it before each move and say the move.</span></p>
+    <p><span data-claim="pl-click">As long as a board is shown, you can click the square of the piece and then the square it goes to.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>When a move is refused, correct your picture first</h2>
+  <div class="ln-text">
+    <p><span data-claim="pl-counted">If you type a move that is not legal, it is still your turn, and the result counts it under “Illegal tries”.</span> Read the answer before you try another move.</p>
+    <p><span data-claim="pl-refused pawns e4,e5,d4,exd4 d5">Suppose that in “Kings and pawns”, after 1.e4 e5 2.d4 exd4, you type d5. The answer is “You have no pawn on the d-file.”</span> <span data-claim="pl-pawns-left pawns e4,e5,d4,exd4 a2 b2 c2 e4 f2 g2 h2">Say your pawns from the a-file to the h-file: a2, b2, c2, e4, f2, g2, h2. The pawn on d4 is missing, because Black took it with the last move.</span></p>
+    <p><span data-claim="pl-refused-blind">At “Move list only” and “Fully blind” the answer does not give the reason.</span> Go back to the last position you were sure of and play through the moves from there. <span data-claim="pl-explain">If you still do not find the mistake, press <span data-claim="ui play play-why">Explain</span>, which gives the reason.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Say the position before you use an aid</h2>
+  <div class="ln-text">
+    <p><span data-claim="pl-lists"><span data-claim="ui play play-aid-mine">My pieces</span> and <span data-claim="ui play play-aid-all">All pieces</span> list the pieces with their squares</span>, and <span data-claim="pl-peek 3">Peek shows the board for 3 seconds</span>. Before you use one of them, say where you think everything stands. Then compare, and you know which piece you had wrong. <span data-claim="board-look mine all peek explain">The result counts each use, and each Explain, as a board look.</span></p>
+    <p><a href="/learn/playing-a-blind-game/">Playing a blind game</a> shows how to check the position during a game. <span data-claim="pl-board-check">Leave “<span data-claim="ui play play-quiz-row">Board check every 10 moves</span>” on: from “Empty board” upwards the app then asks where one of your pieces stands.</span> <span data-claim="pl-resume">If you get tired, stop: the page keeps an unfinished game, and Resume takes you back to it.</span></p>
+  </div>
+</section>

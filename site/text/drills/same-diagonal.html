@@ -1,0 +1,48 @@
+<section class="ln-sec">
+  <h2>Equal counts mean a shared diagonal</h2>
+  <div class="ln-text">
+    <p>Count the steps from letter to letter and from number to number. <span data-claim="rule sq-equal-counts">The answer is yes when both counts are equal.</span> If you know both colours at a glance, compare them first. <span data-claim="rule diagonal-colour">Squares of different colours never share a diagonal.</span></p>
+    <table>
+      <thead><tr><th scope="col">Squares</th> <th scope="col">Colours</th> <th scope="col">Files apart</th> <th scope="col">Ranks apart</th> <th scope="col">Answer</th></tr></thead>
+      <tbody>
+        <tr data-claim="sq-pair-row c2 h7"><td>c2, h7</td> <td>both&nbsp;light</td> <td>5</td> <td>5</td> <td>yes</td></tr>
+        <tr data-claim="sq-pair-row b4 f7"><td>b4, f7</td> <td>dark,&nbsp;light</td> <td colspan="2">no need to count</td> <td>no</td></tr>
+        <tr data-claim="sq-pair-row g5 d8"><td>g5, d8</td> <td>both&nbsp;dark</td> <td>3</td> <td>3</td> <td>yes</td></tr>
+        <tr data-claim="sq-pair-row c3 f8"><td>c3, f8</td> <td>both&nbsp;dark</td> <td>3</td> <td>5</td> <td>no</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="sq-colour-not-enough">The same colour is not enough for a yes</h2>
+  <div class="ln-text">
+    <p><span data-claim="sq-parallel c3 f8">c3 and f8 are both dark, and no diagonal runs through both.</span> <span data-claim="rule sq-near-misses">In this drill, the colours match in about two thirds of the pairs whose answer is no,</span> so when they match you still have to count.</p>
+    <p>With practice, one count is enough. <span data-claim="sq-one-count c3 f8 f6">From c to f it is 3 files. Go 3 ranks up from c3 as well and you are on f6, so f8 is not on the diagonal.</span></p>
+    <p>The colours can check your counting too. <span data-claim="rule sq-same-colour-counts">For two squares of the same colour, the two counts are equal or differ by 2, 4 or 6. If you get 3 and 4 for two dark squares, count again.</span></p>
+    <p>If you lose count, step along the diagonal and say each square. <span data-claim="sq-step-along c3 f8">From c3 you come to d4, e5, f6, g7 and h8, and never to f8.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="8/8/8/8/8/8/8/8 w - - 0 1" data-marks="c3:hint,f8:hint" data-arrows="a1-h8,a3-f8:alt" aria-label="Empty board with c3 and f8 ringed and two parallel arrows, from a1 to h8 and from a3 to f8"></div>
+    <figcaption><span data-claim="sq-arrows; sq-parallel c3 f8">c3 is on a1–h8, f8 on a3–f8, and the two lines are parallel.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Know some diagonals by heart</h2>
+  <div class="ln-text">
+    <p>The target is <b data-target="same-diagonal">20 correct in 30 s</b>. <span data-claim="sq-seconds-each same-diagonal">That leaves one and a half seconds for each pair,</span> and <span data-claim="sq-wrong-costs same-diagonal">a wrong answer costs two more.</span> When both squares lie on a diagonal you know, you can answer yes without counting. <span data-claim="sq-known-lines">The fourteen in this section cover about six in ten of the pairs whose answer is yes.</span></p>
+    <p>Start with the two long diagonals. <span data-claim="rule sq-long-diagonals">With a = 1 to h = 8, letter and number are equal on a1–h8, as in c3 and f6, and add up to 9 on h1–a8, as in c6 and f3.</span></p>
+    <p>Next, learn the lines of the bishops. <span data-claim="sq-both-reach c1 f8 a3 h6 f1 c8 a6 h3">On an empty board, the bishops from c1 and f8 both reach a3 and h6, and those from f1 and c8 both reach a6 and h3.</span> Then add diagonals you know from your own games:</p>
+    <ul>
+      <li><span data-claim="sq-aims b1–h7 d3 h7 c2">b1–h7, where a bishop on d3 and a queen on c2 aim at h7.</span></li>
+      <li><span data-claim="sq-can-pin a4–e8 b5 c6 e8">a4–e8, where a bishop on b5 can pin a knight on c6 to the king on e8.</span></li>
+      <li><span data-claim="sq-once-open e1–h4 h4 e1 f2">e1–h4, where a queen on h4 gives check to the king on e1 once the pawn on f2 has moved.</span></li>
+      <li><span data-claim="sq-aims a7–g1 c5 f2 g1">a7–g1, where a bishop on c5 aims at f2 and at a king on g1 behind it.</span></li>
+    </ul>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="2b2b2/8/8/8/8/8/8/2B2B2 w - - 0 1" data-arrows="c1-a3,c1-h6,f8-a3,f8-h6,f1-a6:alt,f1-h3:alt,c8-a6:alt,c8-h3:alt" aria-label="The four bishops on c1, f1, c8 and f8, with arrows along their diagonals to a3, h6, a6 and h3"></div>
+    <figcaption><span data-claim="sq-arrows; sq-meet a3 h6 a6 h3">The lines of the bishops from c1, f8, f1 and c8 meet on a3, h6, a6 and h3.</span></figcaption>
+  </figure>
+</section>

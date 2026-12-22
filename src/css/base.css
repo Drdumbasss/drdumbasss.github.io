@@ -1,0 +1,250 @@
+/* ===== Design tokens =====
+   Monochrome page (white by day, near-black by night), stone-grey board, one red accent:
+   the blindfold. Modules use these variables and the shared classes below; module CSS
+   lives in src/css/<module>.css and should only add layout specific to that module.
+   Contrast, in both themes: text 4.5:1 or more on the surfaces it is meant for (ink, ink-2 and
+   accent-text on bg/panel/panel-2/accent-soft, accent-ink on accent, good-ink on good, co-l/co-d on
+   the squares, ink on bg for board labels on marks); line-2 and the focus ring 3:1 or more on bg and panels. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121212);
+  --ink:light-dark(#121212,#f2f2f0);
+  --ink-2:light-dark(#545454,#b4b4b0);       /* secondary text */
+  --line:light-dark(#e4e3e0,#2c2c2a);        /* hairlines (decoration only) */
+  --line-2:light-dark(#85817a,#76736d);      /* borders of inputs and controls */
+  --panel:light-dark(#f4f3f1,#1b1b1a);       /* quiet surfaces */
+  --panel-2:light-dark(#ebe9e5,#242423);
+  --accent:light-dark(#d92b20,#ff5a4c);      /* blindfold red: fills, rings, marks */
+  --accent-ink:light-dark(#ffffff,#121212);  /* text on an accent fill */
+  --accent-text:light-dark(#c4241a,#ff5a4c); /* red text on bg, panels and accent-soft */
+  --accent-soft:light-dark(#fde5e2,#3a1816);
+  --good:light-dark(#137a3c,#4fd08a);
+  --good-ink:light-dark(#ffffff,#121212);    /* text on a good fill */
+  --good-soft:light-dark(#e1f4e8,#143222);
+  --bad:var(--accent);
+  --sq-l:light-dark(#e8e6e0,#8d8981);
+  --sq-d:light-dark(#a9a49a,#5f5b54);
+  --co-l:light-dark(#34312c,#121212);        /* coordinates and labels on light squares */
+  --co-d:light-dark(#34312c,#f2f2f0);        /* ... on dark squares */
+  --arrow:light-dark(rgba(217,43,32,.85),rgba(255,90,76,.9));
+  --radius:12px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --display:'Archivo','Inter',system-ui,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;display:flex;flex-direction:column}
+main{flex:1}
+img,svg{max-width:100%}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-text)}
+h1,h2,h3{margin:0 0 .4em;font-weight:800;line-height:1.05;color:var(--ink)}
+h1{font-family:var(--display);font-stretch:82%;font-size:clamp(34px,5.2vw,52px);letter-spacing:-.01em}
+h2{font-family:var(--display);font-stretch:85%;font-size:clamp(25px,3.2vw,34px)}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:0 0 1em}
+p,:where(ul,ol):not([class])>li{max-width:70ch}
+code,kbd,.notation{font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--panel);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.scroll a{flex:none}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scroll :focus-visible{outline-offset:-3px}  /* a scroll box clips anything drawn outside it */
+[hidden]{display:none!important}
+.muted{color:var(--ink-2)}
+.small{font-size:14px}
+.accent{color:var(--accent-text)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== Page frame ===== */
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left,0px))}
+.band{padding-block:clamp(24px,4vw,56px)}
+/* The header is sticky from 760px, and there it always keeps to one row (brand, links, the
+   platform's buttons), so its height is known: --head-h (8px padding + 44px row + 8px + 1px border).
+   scroll-padding-top and the sticky board column are set from it. From 760 to 1023px the brand
+   shows only its mark (the link keeps its name), which leaves the links room beside the platform's
+   buttons. Narrower, the header scrolls away with the page and the links take a row of their own. */
+.top{background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
+.top-in{max-width:1240px;margin:0 auto;padding:8px max(16px,4vw);display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:20px;white-space:nowrap;min-height:44px}
+.brand:hover{color:var(--ink)}
+.mark{width:34px;height:34px;flex:none}
+.mark-band{fill:var(--accent)}
+.mark .mk-d{display:none}
+:root[data-theme=dark] .mark .mk-l{display:none}:root[data-theme=dark] .mark .mk-d{display:inline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mark .mk-l{display:none}:root:not([data-theme=light]) .mark .mk-d{display:inline}}
+.nav{display:flex;gap:2px;flex:1;min-width:0}
+.nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;color:var(--ink-2)}
+.nav a:hover{color:var(--ink);background:var(--panel)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--panel-2)}
+.platform{display:flex;align-items:center;gap:6px;margin-left:auto}
+@media(min-width:760px){
+  :root{--head-h:61px}
+  html{scroll-padding-top:calc(var(--head-h) + 19px)}
+  .top{position:sticky;top:0}
+  .top-in{flex-wrap:nowrap}
+}
+/* A low screen, such as a phone held sideways: the header would take a sixth of it, so it scrolls away too. */
+@media(min-width:760px) and (max-height:479px){:root{--head-h:0px}.top{position:static}}
+@media(min-width:760px) and (max-width:1023px){.brand span{display:none}}
+@media(max-width:759px){.brand{white-space:normal;line-height:1.1}}
+@media(max-width:759px){.top-in{padding-block:4px}.nav{order:3;flex-basis:100%;margin-inline:-6px}.platform{order:2}}
+@media(max-width:559px){.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-inline:0}.nav a{justify-content:center;padding:0 6px}}
+.foot{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--ink-2);font-size:14px;margin-top:40px}
+.foot p{max-width:none;margin:0}
+.view{animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Layout helpers ===== */
+.split{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:880px){.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1}
+.panel{background:var(--panel);border-radius:var(--radius);padding:clamp(16px,2.4vw,24px)}
+.board-col{width:100%;max-width:620px;margin-inline:auto}
+@media(min-width:880px){.board-col{position:sticky;top:calc(var(--head-h) + 15px)}}
+
+/* ===== Controls ===== */
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 16px/1.1 var(--font);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
+.btn:hover{background:var(--panel-2);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(.92);background:var(--accent);color:var(--accent-ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{background:var(--panel-2)}
+.btn.big{min-height:60px;font-size:19px;padding:0 26px;border-radius:16px}
+.btn.wide{width:100%}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.good{border-color:var(--good);background:var(--good);color:var(--good-ink)}
+.btn.bad{border-color:var(--bad);background:var(--bad);color:var(--accent-ink)}
+/* Unavailable: disabled, or aria-disabled where a button must keep the focus (Play's review
+   buttons). A quiet look, never opacity, which would also fade the focus ring; no hover. A pressed
+   button keeps its pressed look. Forced colours: GrayText (below). */
+.btn:is([disabled],[aria-disabled=true]){cursor:not-allowed}
+.btn:is([disabled],[aria-disabled=true]):not([aria-pressed=true]){color:var(--ink-2);border-color:var(--line);background:transparent;filter:none}
+.btn:is(.primary,.dark,.good,.bad):is([disabled],[aria-disabled=true]):not([aria-pressed=true]){background:var(--panel-2);border-color:var(--panel-2)}
+.btn.ghost:is([disabled],[aria-disabled=true]){border-color:transparent}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--panel-2)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);min-height:38px;padding:0 14px;border-radius:999px;font:600 15px/1 var(--font);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 1px 3px rgba(0,0,0,.12)}
+@media (pointer:coarse){.seg button{min-height:44px}}
+.input,select.input,textarea.input{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line-2);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.3 var(--font)}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.big{font-size:22px;min-height:56px;font-weight:600}
+label.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;font:600 13px/1.4 var(--font);text-align:center;background:var(--bg);color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--panel-2);font-size:14px;font-weight:600;color:var(--ink-2)}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.chip.ok{background:var(--good-soft);color:var(--good)}
+.meter{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.meter>i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .3s}
+.meter.accent>i{background:var(--accent)}
+.meter.good>i{background:var(--good)}
+
+/* Big prompt text for drills ("g5", "b2 → g7") */
+.prompt{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:clamp(44px,9vw,88px);line-height:1;letter-spacing:-.01em}
+.prompt.md{font-size:clamp(30px,5vw,48px)}
+.feedback{min-height:1.6em;font-weight:600}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--accent-text)}
+.notation{font-weight:600}
+.movelist{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 10px;font-variant-numeric:tabular-nums}
+.movelist .n{color:var(--ink-2)}
+
+/* ===== Board (src/lib/board.js) ===== */
+.board{position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.45)}
+.board-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.board.clickable .sq{cursor:pointer}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
+.sq.l{background:var(--sq-l)}
+.sq.d{background:var(--sq-d)}
+.sq::after{content:'';position:absolute;inset:0;pointer-events:none}
+.sq .pc{position:relative;z-index:1;width:90%;height:90%;pointer-events:none}
+/* Text on the board never takes its contrast from a mark (marks tint the whole square):
+   - Coordinates grow with the board: cq units measure the square (the .sq container), one eighth of the
+     board, so 8cqw is 1% of the board width (11px on a 330px board, 13.5px on a 580px board). They sit
+     on a patch of their own square's colour (unseen on a plain square) inside the 4px ring of .m-hint.
+   - Labels (setLabels) are text in the square's coordinate colour; on a filled mark, or when the board
+     has arrows, they get a badge in the page colour. They are drawn above the arrows, below the veil.
+   Marks tell squares apart by more than hue: a mark that alone shows where to look (the square to
+   name, the selected piece, the cursor, the right answer) has an inset ring in --ink, 3:1 or more
+   against both square colours in both themes; a wrong answer's ring is dashed, so right and wrong
+   differ without colour. No ring reaches further in than 4px, where the coordinates begin. */
+.co{position:absolute;z-index:2;padding:1px 2px;border-radius:3px;font:700 clamp(10PX,7.7PX + 8cqw,14PX)/1 var(--font);pointer-events:none}
+.co.rk{top:max(4%,4px);left:max(5%,4px)}
+.co.fl{bottom:max(4%,4px);right:max(6%,4px)}
+.sq.l .co{color:var(--co-l);background:var(--sq-l)}
+.sq.d .co{color:var(--co-d);background:var(--sq-d)}
+.dot{position:relative;z-index:1;width:46%;height:46%;border-radius:50%}
+.dot.w{background:#fff;box-shadow:inset 0 0 0 2px #1a1a1a}
+.dot.b{background:#151515;box-shadow:inset 0 0 0 2px #151515}
+.dot.g{background:var(--ink-2);opacity:.85}
+.lbl{position:relative;z-index:5;padding:.05em .22em .08em;border-radius:.28em;font:800 clamp(14px,26cqw,30px)/1 var(--display)}
+.sq.l .lbl{color:var(--co-l)}
+.sq.d .lbl{color:var(--co-d)}
+.sq:is(.m-last,.m-sel,.m-target,.m-focus,.m-good,.m-bad,.m-check,.m-path) .lbl,.board.arrowed .lbl{color:var(--ink);background:var(--bg)}
+.sq.m-last::after{background:rgba(217,43,32,.22)}
+.sq.m-sel::after{background:rgba(217,43,32,.42);box-shadow:inset 0 0 0 3px var(--ink)}
+.sq.m-hint::after{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--accent)}
+.sq.m-target::after{background:radial-gradient(circle,rgba(20,20,20,.35) 0 17%,transparent 19%)}
+.sq.m-focus::after{background:color-mix(in srgb,var(--accent) 90%,transparent);box-shadow:inset 0 0 0 3px var(--ink)}
+.sq.m-good::after{background:rgba(19,150,70,.55);box-shadow:inset 0 0 0 3px var(--ink)}
+.sq.m-bad::after{background:rgba(217,43,32,.6);outline:3px dashed var(--ink);outline-offset:-3px}
+.sq.m-check::after{background:radial-gradient(circle,rgba(255,40,30,.85) 0 30%,rgba(255,40,30,0) 72%)}
+.sq.m-path::after{background:rgba(20,20,20,.16)}
+.board-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.board-arrows .arrow{stroke:var(--arrow);stroke-width:.15;stroke-linecap:round}
+.board-arrows .ah{fill:var(--arrow)}
+.board-arrows .arrow.alt{stroke:light-dark(rgba(20,20,20,.7),rgba(240,240,240,.75))}
+.board-arrows .ah.alt{fill:light-dark(rgba(20,20,20,.7),rgba(240,240,240,.75))}
+.board-arrows .arrow.good{stroke:rgba(19,140,65,.9)}
+.board-arrows .ah.good{fill:rgba(19,140,65,.9)}
+.board-arrows .arrow.bad{stroke:rgba(217,43,32,.9)}
+.board-arrows .ah.bad{fill:rgba(217,43,32,.9)}
+.board-veil{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow:hidden;
+  background:repeating-conic-gradient(var(--panel-2) 0 25%,var(--panel) 0 50%) 0 0/25% 25%}
+.board-veil .band{position:absolute;left:-12%;right:-12%;top:41%;height:18%;transform:rotate(-8deg);background:var(--accent);display:grid;place-items:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.board-veil .band span{color:var(--accent-ink);font:800 clamp(16px,3.4vw,26px)/1 var(--display);font-stretch:85%;transform:rotate(0deg)}
+.board.peeking{box-shadow:0 0 0 3px var(--accent)}
+
+/* ===== Toasts & modal ===== */
+.toasts{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(92vw,460px);pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px -12px rgba(0,0,0,.5);transition:opacity .3s,transform .3s}
+.toast.good{background:var(--good);color:var(--good-ink)}
+.toast.bad{background:var(--bad);color:var(--accent-ink)}
+.toast.out{opacity:0;transform:translateY(8px)}
+.modal-back{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.modal{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.modal:focus{outline:none}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
+
+/* ===== Forced colours (Windows contrast themes) =====
+   The system palette replaces backgrounds and drops shadows, so states shown only that way need
+   another sign. The board keeps its own colours: squares, marks, dots and arrows are its content. */
+@media (forced-colors:active){
+  .board{forced-color-adjust:none}
+  .seg button[aria-pressed=true],.btn[aria-pressed=true],.chip.on,.nav a[aria-current=page]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .btn.good,.btn.bad{forced-color-adjust:none}
+  .btn:is([disabled],[aria-disabled=true]):not([aria-pressed=true]){background:Canvas;color:GrayText;border-color:GrayText}
+  .chip{border:1px solid CanvasText}
+  .toast,.modal{border:2px solid CanvasText}
+  .meter{border:1px solid CanvasText}
+  .meter>i{forced-color-adjust:none;background:CanvasText}
+}
+
+/* ===== Tables ===== */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--ink-2);font-weight:600}
+/* In em, which here is the text size set in the browser: large text on a wider screen is just as tight. */
+@media(max-width:22.4em){th,td{padding-inline:4px}}
+@media(max-width:18.5em){th,td{overflow-wrap:anywhere}}
+@media(max-width:600px){table{font-size:14px}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack-t td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack-t td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink-2)}.stack-t td:empty{display:none}}

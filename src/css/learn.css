@@ -1,0 +1,138 @@
+/* Guide text (.guide): the guide view, and the articles on the website’s pages. A long read. One
+   text column with illustrations beside it from 960px, stacked below. The section-link row sticks under the app header from 900px.
+   --ln-text is the reading measure: 34em holds about 70 characters of Inter at any font size (1ch,
+   the width of a 0, is much wider than an average letter: 64ch held 82). It is an em length, so
+   wherever it is used it scales with that element's own font size, and every running text block
+   below (column, lede, stage text, mistakes, plan steps, timeline) is held to it at every width. */
+.guide{--ln-text:34em;--ln-fig:340px}
+
+/* ----- Title and section links ----- */
+.guide .ln-head{padding-block:clamp(24px,4.5vw,56px) clamp(16px,2.4vw,28px)}
+.guide .ln-head h1{max-width:18ch}
+.guide .ln-lede{font-size:clamp(17px,1.6vw,19px);line-height:1.55;max-width:var(--ln-text);margin:0}
+
+.guide .ln-toc{background:var(--bg);border-block:1px solid var(--line)}
+@media(min-width:900px){.guide .ln-toc{position:sticky;top:var(--ln-top,var(--head-h,61px));z-index:15}}
+.guide .ln-toc-in{position:relative;display:flex;gap:0;margin-inline:-10px;padding-block:6px;scrollbar-width:thin;scroll-padding-inline:24px}
+.guide .ln-toc a{display:flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;text-decoration:none;white-space:nowrap;font-weight:600;font-size:14px;color:var(--ink-2)}
+.guide .ln-toc a:hover{color:var(--ink);background:var(--panel)}
+.guide .ln-toc a[aria-current]{color:var(--ink);background:var(--panel-2)}
+@media(min-width:900px){.guide :is(a,button,h2){scroll-margin-top:72px}}
+
+/* ----- Sections and the text/figure grid ----- */
+.guide .ln-sec{padding-block:clamp(36px,5.5vw,72px);border-top:1px solid var(--line)}
+.guide .ln-sec:first-child{border-top:0}
+.guide .ln-sec h2{max-width:24ch;margin-bottom:.55em}
+.guide .ln-sec h2:focus{outline:none}
+.guide .ln-row{display:grid;grid-template-columns:minmax(0,1fr);gap:24px clamp(32px,4.5vw,72px);align-items:start}
+.guide .ln-row+.ln-row,.guide .ln-row+:is(.ln-stages,.ln-pats,.ln-mis,.ln-weeks,.ln-tl),
+.guide :is(.ln-stages,.ln-pats,.ln-weeks)+.ln-row{margin-top:clamp(24px,3.5vw,40px)}
+@media(min-width:960px){
+  .guide .ln-row{grid-template-columns:minmax(0,var(--ln-text)) minmax(240px,var(--ln-fig))}
+  .guide .ln-row>.ln-text{grid-column:1}
+  .guide :is(.ln-fig,.ln-figs){grid-column:2}
+  /* .ln-row2: text, figure, more text. The figure sits beside both text blocks; on a phone it
+     follows the first one, next to what it illustrates. */
+  .guide .ln-row2{grid-template-rows:auto 1fr}
+  .guide .ln-row2>:is(.ln-fig,.ln-figs){grid-row:1 / span 2}
+}
+.guide .ln-text{max-width:var(--ln-text)}
+.guide .ln-text>:last-child{margin-bottom:0}
+.guide .ln-text h3{margin:1.5em 0 .45em}
+.guide .ln-text>h3:first-child,.guide .ln-text>h2+h3{margin-top:0}
+.guide .ln-text>h2+h3{margin-top:.9em}
+.guide .ln-text :is(ul,ol):not([class])>li{margin-bottom:.4em}
+.guide .ln-text :is(ul,ol):not([class]){padding-inline-start:1.25em;margin:0 0 1em}
+
+.guide .ln-fig{margin:0;width:100%;max-width:420px}
+.guide .ln-figs{display:grid;gap:28px;width:100%;max-width:420px}
+.guide .ln-fig figcaption,.guide .ln-pat figcaption p{font-size:15px;line-height:1.5;color:var(--ink-2)}
+.guide .ln-fig figcaption{margin-top:12px}
+@media(min-width:960px){.guide :is(.ln-fig,.ln-figs){max-width:none}}
+
+.guide .ln-src{font-size:14px;color:var(--ink-2)}
+.guide .ln-example,.guide .ln-recite{background:var(--panel);border-radius:10px;padding:14px 18px}
+.guide .ln-recite{font-weight:600}
+
+/* "Practise" rows of drill buttons: the label, then the buttons, which wrap under each other */
+.guide .ln-go{display:flex;align-items:flex-start;gap:6px 14px;margin-top:22px}
+.guide .ln-go-l{flex:none;font-weight:600;color:var(--ink-2);line-height:44px}
+.guide .ln-go-b{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:559px){.guide .ln-go{flex-direction:column}.guide .ln-go-l{line-height:1.4}}
+.guide .ln-row+.ln-go{margin-top:clamp(24px,3vw,32px)}
+
+/* ----- Roadmap ----- */
+.guide .ln-stages{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.guide .ln-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 40px;padding:clamp(16px,2.4vw,24px);border-radius:var(--radius);background:var(--panel)}
+@media(min-width:960px){.guide .ln-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.guide .ln-stage h3{margin:0 0 6px}
+.guide .ln-stage p{margin:0 0 6px;font-size:15px;max-width:var(--ln-text)}
+.guide .ln-stage p:last-child{margin:0;color:var(--ink-2)}
+.guide .ln-goal{font-weight:600}
+.guide .ln-items{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.guide .ln-item{appearance:none;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.guide .ln-item:hover{border-color:var(--ink)}
+.guide .ln-item-name{font-weight:600}
+.guide .ln-item-meta{font-size:14px;color:var(--ink-2)}
+
+/* ----- Notation ----- */
+.guide .ln-say{max-width:26em;margin:0 0 1.2em}
+.guide .ln-say td{padding-block:8px}
+.guide .ln-say td:first-child{width:6em}
+.guide kbd{font-size:14px;white-space:nowrap}
+
+/* ----- Mating patterns ----- */
+.guide .ln-pats{display:grid;gap:28px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.guide .ln-pat{margin:0}
+.guide .ln-pat h3{margin:14px 0 4px;font-size:17px}
+.guide .ln-pat figcaption p{margin:0}
+@media(max-width:559px){
+  .guide .ln-pats{grid-template-columns:minmax(0,1fr)}
+  .guide .ln-pat{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:14px;align-items:start}
+  .guide .ln-pat h3{margin-top:0}
+  /* on boards this small a coordinate would cover the middle of the piece on its square */
+  .guide .ln-pat .sq:has(.pc) .co{display:none}
+}
+.guide .ln-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 24px;margin:0}
+@media(min-width:640px){.guide .ln-dl{grid-template-columns:11em minmax(0,1fr)}}
+.guide .ln-dl dt{font-weight:700}
+.guide .ln-dl dd{margin:0 0 12px;color:var(--ink-2)}
+
+/* ----- Mistakes ----- */
+.guide .ln-mis{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.guide .ln-mis>li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 40px;padding:18px 0;border-bottom:1px solid var(--line)}
+@media(min-width:760px){.guide .ln-mis>li{grid-template-columns:minmax(0,15em) minmax(0,var(--ln-text))}}
+.guide .ln-mis h3{margin:0;font-size:17px}
+.guide .ln-mis p{margin:0;max-width:var(--ln-text)}
+.guide .ln-mis .ln-fix{margin-top:6px}
+
+/* ----- Four-week plan ----- */
+.guide .ln-weeks{list-style:none;margin:0;padding:0;display:grid}
+.guide .ln-week{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 40px;padding:20px 0 26px;border-top:3px solid var(--ink)}
+.guide .ln-week:first-child{border-color:var(--accent)}
+@media(min-width:900px){.guide .ln-week{grid-template-columns:minmax(0,13em) minmax(0,1.2fr) minmax(0,1fr)}}
+.guide .ln-week-head h3{margin:2px 0 4px}
+.guide .ln-week-n{margin:0;font:800 28px/1 var(--display);font-stretch:85%}
+.guide .ln-week-total{margin:0;font-size:14px;color:var(--ink-2)}
+.guide .ln-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:start}
+.guide .ln-steps>li{display:grid;grid-template-columns:4.2em minmax(0,var(--ln-text));gap:10px;align-items:baseline}
+.guide .ln-min{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide .ln-week-l{margin:0 0 8px;font-weight:600}
+.guide .ln-after{margin:0}
+
+/* ----- History: timeline with one bar per record (games played at once, common scale 0–48) ----- */
+.guide .ln-tl{list-style:none;margin:0;padding:0;max-width:calc(var(--ln-text) + 9em)}
+.guide .ln-tl-item{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 24px;padding:18px 0;border-top:1px solid var(--line)}
+@media(min-width:640px){.guide .ln-tl-item{grid-template-columns:7em minmax(0,1fr)}}
+.guide .ln-tl-when{margin:0;font:800 22px/1.15 var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
+.guide .ln-tl-body h3{margin:0 0 4px;font-size:17px}
+.guide .ln-tl-body p{margin:0 0 6px}
+.guide .ln-tl-body .ln-src{margin:0}
+.guide .ln-bar{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.guide .ln-bar i{flex:none;display:block;height:10px;border-radius:0 4px 4px 0;background:var(--ink-2);width:calc(var(--v) / 49 * (100% - 6em))}
+.guide .ln-bar.ln-rec i{background:var(--accent)}
+
+/* ----- Further study ----- */
+.guide .ln-links{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.guide .ln-links li{margin:0}
+.guide .ln-links a{font-weight:600}

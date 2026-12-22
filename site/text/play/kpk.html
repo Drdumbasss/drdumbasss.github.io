@@ -1,0 +1,56 @@
+<section class="ln-sec">
+  <h2 data-claim="pl-pawn-heading squares">Send your king to one of three squares</h2>
+  <div class="ln-text" data-position="8/3k4/8/2K5/8/4P3/8/8 w - - 0 1">
+    <p>White: king c5, pawn e3. Black: king d7. <span data-claim="pl-three d5 e5 f5">Look at the three squares two ranks ahead of the pawn, on and beside its file: d5, e5 and f5.</span> <span data-claim="pl-only Kd5; pl-puts Kd5">Only Kd5 wins, because it puts your king on one of them:</span></p>
+    <p><span class="notation" data-claim="pl-line Kd5 Ke7 Ke5 Kd7 Kf6 Kc6 e4 Kd7 e5 Ke8 Ke6 Kd8 Kf7">1.Kd5 Ke7 2.Ke5 Kd7 3.Kf6 Kc6 4.e4 Kd7 5.e5 Ke8 6.Ke6 Kd8 7.Kf7</span></p>
+    <p><span data-claim="pl-escort f7 Kd5 Ke7 Ke5 Kd7 Kf6 Kc6 e4 Kd7 e5 Ke8 Ke6 Kd8 Kf7">From f7 your king guards e6, e7 and e8, and the pawn goes through.</span></p>
+    <p><span data-claim="rule pl-pawn-three">With a pawn on the fifth or sixth rank, the three squares are only one rank ahead. With a pawn on the second to fifth rank, a king on one of them wins, whoever is to move, unless the black king can take the pawn at once.</span> <span data-claim="pl-scope">The rules here are for pawns on the b- to g-files, as in every start.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/3k4/8/2K5/8/4P3/8/8 w - - 0 1" data-marks="d5:hint,e5:hint,f5:hint" data-arrows="c5-d5" aria-label="White king c5 and pawn e3, black king d7. d5, e5 and f5 are ringed, and an arrow shows the king going to d5"></div>
+    <figcaption><span data-claim="pl-ahead-picture d5 e5 f5">The three squares for a pawn on e3.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pl-pawn-heading facing">When the kings face each other, let Black move</h2>
+  <div class="ln-text">
+    <p data-position="8/8/4k3/8/4K3/4P3/8/8 w - - 0 1">White: king e4, pawn e3. Black: king e6. <span data-claim="pl-turn">The kings are on one file with one square between them (the opposition), and the side to move has to give way. With Black to move, White wins; with White to move, it is a draw.</span> <span data-claim="pl-spare e2 e3">With the pawn on e2 instead, you have a move to spare: e3 leaves Black to move.</span></p>
+    <p><span data-claim="rule pl-pawn-face">With your king ahead of the pawn, the kings facing each other and Black to move, you always win.</span> <span data-claim="rule pl-pawn-round; pl-line-has 3 Kf6 @1 Kd5 Ke7 Ke5 Kd7 Kf6 Kc6 e4 Kd7 e5 Ke8 Ke6 Kd8 Kf7">If the black king goes straight back, follow it. If it steps aside and the pawn is on your king’s file, go forward on the other side, as with 3.Kf6.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Count when the pawn can run alone</h2>
+  <div class="ln-text" data-position="8/8/1k6/8/6P1/8/8/K7 w - - 0 1">
+    <p>White: king a1, pawn g4. Black: king b6. <span data-claim="pl-race 4 5 2">The pawn needs four moves to g8. The black king is five files and two ranks away and needs five, the larger number.</span> <span data-claim="rule pl-pawn-race">With you to move on a free file, the pawn gets there alone if the black king needs more moves.</span> <span data-claim="pl-wins g5">So g5 wins.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pl-pawn-heading steps">Find your move in three steps</h2>
+  <div class="ln-text" data-position="8/3k4/8/2K5/8/5P2/8/8 w - - 0 1">
+    <ol>
+      <li>If the pawn can run alone, push it.</li>
+      <li>Otherwise take the king move that comes nearest to one of the three squares.</li>
+      <li>If several come equally near, prefer those after which the black king cannot face yours, and of these the one nearest the pawn’s file.</li>
+    </ol>
+    <p><span data-claim="pl-first-move 40">In each of the 40 starts exactly one first move wins, and these steps find it.</span> <span data-claim="pl-keep-on">Repeat them until your king stands on one of the three squares. If the pawn starts on the second to fifth rank, you never lose the win on the way.</span></p>
+    <p>White: king c5, pawn f3. Black: king d7. <span data-claim="pl-equal-steps d4 d5 e5; pl-can-face Kd4 d6; pl-only Kd5">Kd4 and Kd5 come within one step of e5. After Kd4 the black king faces yours from d6. Only Kd5 wins.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Push to the seventh rank without check</h2>
+  <div class="ln-text">
+    <p data-position="4k3/8/3KP3/8/8/8/8/8 w - - 0 1">White: king d6, pawn e6. Black: king e8. <span data-claim="pl-wins e7; pl-leaves e7 f7; pl-then e7,Kf7 Kd7">e7 wins: the black king has to go to f7, and Kd7 brings the pawn through.</span> <span data-claim="pl-with-king f8 e7+ Kd7">With the black king on f8, e7+ only draws, and Kd7 wins.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Say the pawn’s rank and both kings after every move</h2>
+  <div class="ln-text">
+    <p>With nothing to capture, the pawn stays on its file, so its rank and both kings are the whole position.</p>
+    <p><span data-claim="pl-one-win kpk">The target is one win: <b data-target="kpk">promote within 30 moves</b>.</span> <span data-claim="pl-longest kpk 19">With best play 19 are always enough.</span> <span data-claim="pl-computer-holds">If you let the win go, it does not come back: the computer never gives a drawn position away.</span></p>
+  </div>
+</section>

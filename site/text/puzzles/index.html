@@ -1,0 +1,73 @@
+<section class="ln-sec">
+  <h2>How to find a mate in a list of pieces</h2>
+  <div class="ln-text">
+    <p>Read this position twice, look away and say where each piece stands. Then look for the mate.</p>
+    <!-- @puzzle mate1/m1-1xf5act -->
+    <p>If you cannot find it, go through the position in this order:</p>
+    <ol>
+      <li><b>The kings.</b> <span data-claim="pz-at mate1/m1-1xf5act pz-stands f8 bK">The black king, the one you have to mate, is on f8.</span> <span data-claim="pz-at mate1/m1-1xf5act pz-stands g1 wK">The white king is far away on g1.</span></li>
+      <li><b>The squares next to the king.</b> <span data-claim="pz-at mate1/m1-1xf5act pz-around f8 e7 e8 f7 g7 g8">For f8 they are e7, e8, f7, g7 and g8, and all five are empty.</span></li>
+      <li><b>The pawns near it.</b> <span data-claim="pz-at mate1/m1-1xf5act pz-near-king b f6 g6 : e7 f7 g7; pz-at mate1/m1-1xf5act pz-king-to b e8 g8">The white pawns on f6 and g6 attack e7, f7 and g7, so the king can go only to e8 and g8.</span></li>
+      <li><b>The other pieces, each with its lines.</b> <span data-claim="pz-at mate1/m1-1xf5act pz-stands a6 wR; pz-at mate1/m1-1xf5act pz-goes a6 a8">The rook on a6 can go up the a-file to a8, because a7 is empty.</span></li>
+      <li><b>The move.</b> <span data-claim="pz-at mate1/m1-1xf5act pz-after Ra8# check b; pz-at mate1/m1-1xf5act pz-after Ra8# pz-covers a8 e8 g8; pz-at mate1/m1-1xf5act pz-after Ra8# pz-untaken a8; pz-at mate1/m1-1xf5act pz-after Ra8# checkmate">Ra8 gives check and covers e8 and g8. Black can neither take the rook nor put a piece in between, so it is mate.</span></li>
+    </ol>
+    <p>The list also tells you whether a line is open. <span data-claim="pz-at mate1/m1-1xf5act pz-alone 8 f8">To check the eighth rank, look in the list for squares that end in 8: the king on f8 is the only piece there.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What you hold in your head in each set</h2>
+  <div class="ln-text">
+    <p>A list gives you the whole position at once. The moves of a game begin at the normal starting position, and you change your picture with each one.</p>
+    <table class="stack-t">
+      <thead><tr><th scope="col">Set</th><th scope="col">You get</th><th scope="col">You hold</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-l="Set"><a href="/puzzles/mating-patterns/">Mating patterns</a></td>
+          <td data-l="You get" data-claim="pz-set patterns 1 moves">a list, in one puzzle the moves</td>
+          <td data-l="You hold" data-claim="pieces patterns all 16 30">16 to 30 pieces</td>
+        </tr>
+        <tr>
+          <td data-l="Set"><a href="/puzzles/mate-in-one/">Blind mate in one</a></td>
+          <td data-l="You get">a list</td>
+          <td data-l="You hold" data-claim="pieces mate1 all 3 18">3 to 18 pieces</td>
+        </tr>
+        <tr>
+          <td data-l="Set"><a href="/puzzles/mate-in-two/">Blind mate in two</a></td>
+          <td data-l="You get">a list</td>
+          <td data-l="You hold" data-claim="pieces mate2 all 3 18">3 to 18 pieces, then the position after your move and the reply</td>
+        </tr>
+        <tr>
+          <td data-l="Set"><a href="/puzzles/opening-traps/">Opening traps</a></td>
+          <td data-l="You get">the moves</td>
+          <td data-l="You hold" data-claim="length traps all 2 16">2 to 16 moves</td>
+        </tr>
+        <tr>
+          <td data-l="Set"><a href="/puzzles/game-finishes/">Game finishes</a></td>
+          <td data-l="You get">the moves</td>
+          <td data-l="You hold" data-claim="length games all 10 25">10 to 25 moves</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Which set to begin with</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-course first patterns; count sets 5">In <a href="/learn/course/">the course</a>, <a href="/puzzles/mating-patterns/">Mating patterns</a> is the first of the five sets</span>, because a mate is easier to find when you know what it looks like. If the positions there have too many pieces for you, <span data-claim="count puzzles:mate1:1 40; pz-level pieces mate1 1 3 6">take level 1 of <a href="/puzzles/mate-in-one/">Blind mate in one</a> first, with 40 puzzles of 3 to 6 pieces.</span></p>
+    <p><span data-claim="pz-course moves-last">The two sets with moves come last.</span> Reach the target of <a href="/drills/follow-the-moves/">Follow the moves</a>, <span data-target="move-memory">level 4 of 6</span>, before you try them. <span data-claim="pz-level length traps 1 2 5">Then start with level 1 of <a href="/puzzles/opening-traps/">Opening traps</a>, where you follow 2 to 5 moves.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What to do when you are stuck</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>You have lost part of the position.</b> Go back to the king you have to mate, and add only the pieces that reach the squares next to it.</li>
+      <li><b>You do not see the move.</b> Take <span data-claim="label src/content/puzzles.html Hint">Hint</span> before <span data-claim="label src/content/puzzles.html Peek">Peek</span>. <span data-claim="pz-app hints">The first hint names the kind of piece that moves, and the second its square</span>, so you still work from your own picture. <span data-claim="label src/content/puzzles.html Peek">Peek</span> shows you <span data-claim="pz-app peek">the board for three seconds</span>.</li>
+      <li><b>Your move was wrong.</b> <span data-claim="pz-app why">In a mate puzzle the app says why your move does not mate.</span> Find the piece that you had on another square or left out, and correct your picture before you try again.</li>
+      <li><b>You make the same mistake again and again.</b> If you overlook that a line is blocked, do a few runs of <a href="/drills/line-of-sight/">Line of sight</a>. If you forget pieces, do <a href="/drills/position-recall/">Position recall</a>.</li>
+    </ul>
+  </div>
+</section>

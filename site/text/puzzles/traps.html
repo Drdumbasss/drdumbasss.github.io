@@ -1,0 +1,53 @@
+<section class="ln-sec">
+  <h2>Remember only what has moved and what is gone</h2>
+  <div class="ln-text" data-line="e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6">
+    <p><span data-claim="pz-line traps/tr-caro-kann-smothered">One of the lines is 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6.</span> To hold the position after it, you need two short lists:</p>
+    <ul>
+      <li><span data-claim="pz-away w d4 e4 e2"><b>White</b> has a pawn on d4, a knight on e4 and the queen on e2.</span> <span data-claim="pz-no-pawn w e; pz-lost w p">The e-pawn is gone.</span></li>
+      <li><span data-claim="pz-away b c6 d7 f6"><b>Black</b> has a pawn on c6 and knights on d7 and f6.</span> <span data-claim="pz-no-pawn b d; pz-lost b p">The d-pawn is gone.</span></li>
+    </ul>
+    <p><span data-claim="pz-rest">Everything else is still where it began.</span> If the moves come too fast, set the pace to <b data-claim="label src/content/puzzles.html Manual">Manual</b> and call up the next one when both lists are right. <span data-claim="pz-app marks-moves">The view “Empty board” marks the two squares of each move.</span> If you still lose the position, practise with <a href="/drills/follow-the-moves/">Follow the moves</a> first.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Look for the punishment in the last move</h2>
+  <div class="ln-text">
+    <p>The moves stop when it is your turn to punish a mistake. <span data-claim="pz-set traps 10 avoidable; pz-set traps 11 mate">In 10 of the 11 lines that end in mate, a different last move would have prevented it</span>, so examine that move first:</p>
+    <ul>
+      <li><b>What it overlooked.</b> Go back one move and imagine that it is your turn. <span data-claim="pz-set traps 7 threatened; pz-set traps 11 mate">In 7 of the 11 the mate was already a threat.</span></li>
+      <li><b>What it gave up.</b> The piece may have guarded something from the square it left, or closed a line there.</li>
+    </ul>
+    <p><span data-claim="pz-set traps 13 gives-check; count puzzles:traps 15">In 13 of the 15 lines the punishing move gives check</span>, so try your checks before anything else.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>The threat behind the Caro-Kann smothered mate</h2>
+  <div class="ln-text">
+    <p data-claim="pz-line traps/tr-caro-kann-smothered">In the line above, go back one move, to the position after 5.Qe2:</p>
+    <ul>
+      <li data-claim="pz-at traps/tr-caro-kann-smothered@9 pz-boxed b d7 d8 e7 f7 f8">Black’s own pieces fill all five squares around the king: d7, d8, e7, f7 and f8.</li>
+      <li data-claim="pz-at traps/tr-caro-kann-smothered@9 pz-between e2 e8 e4 e7">Only the knight on e4 and the pawn on e7 stand between the queen on e2 and the king on e8.</li>
+      <li data-claim="pz-at traps/tr-caro-kann-smothered@9 pz-threat Nd6#; pz-at traps/tr-caro-kann-smothered pz-after Nd6# pz-pins e2 e7; pz-at traps/tr-caro-kann-smothered pz-after Nd6# illegal exd6">White threatens mate with Nd6, because the pawn on e7 is then pinned and Black cannot play exd6.</li>
+    </ul>
+    <p><span data-claim="pz-at traps/tr-caro-kann-smothered pz-attacks f6 e4">The last move, 5...Ngf6, attacks the knight on e4 and overlooks the threat</span>, <span data-claim="pz-at traps/tr-caro-kann-smothered mates Nd6#">so 6.Nd6 is mate.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="r1bqkb1r/pp1npppp/2pN1n2/8/3P4/8/PPP1QPPP/R1B1KBNR b KQkq - 0 6" data-marks="e8:check" data-arrows="d6-e8,e2-e7:alt" aria-label="The final position of the Caro-Kann smothered mate: the knight on d6 gives check to the king on e8, and the queen on e2 pins the pawn on e7"></div>
+    <figcaption data-claim="pz-solved traps/tr-caro-kann-smothered pz-picture -; checkmate; pz-pins e2 e7">The final position, with Black in checkmate. The queen on e2 pins the pawn on e7.</figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pz-set traps 11 mate; pz-set traps 4 win">Eleven mates and four ways to win material</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-level length traps 1 2 5">Level 1 lines have 2 to 5 moves</span>, <span data-claim="pz-level length traps 2 4 9">level 2 lines 4 to 9</span> and <span data-claim="pz-level length traps 3 7 16">level 3 lines 7 to 16</span>. The set contains:</p>
+    <ul data-claim="pz-names traps mate Fool’s_mate Scholar’s_mate Caro-Kann_smothered_mate Légal_trap Kieninger_trap Englund_Gambit_trap Stafford_Gambit_trap From’s_Gambit_trap Opera_Game_(Morphy,_Paris_1858) Réti_vs_Tartakower_(Vienna_1910) Edward_Lasker_vs_Thomas_(London_1912); pz-names traps win Petrov’s_Defence_trap Blackburne_Shilling_Gambit Siberian_trap Lasker_trap">
+      <li><b>Traps that end in mate:</b> Fool’s mate, Scholar’s mate, Caro-Kann smothered mate, Légal trap, Kieninger trap, Englund Gambit trap, Stafford Gambit trap and From’s Gambit trap.</li>
+      <li><b>Short games that end in mate:</b> Opera Game (Morphy, Paris 1858), Réti vs Tartakower (Vienna 1910) and Edward Lasker vs Thomas (London 1912).</li>
+      <li><b>Traps that win material:</b> Petrov’s Defence trap, Blackburne Shilling Gambit, Siberian trap and Lasker trap. Here you have to find only one move.</li>
+    </ul>
+    <p>The target is <b data-target="traps">8 solved</b>. <span data-claim="pz-beyond traps 4">Level 1 has only four lines, so at least four must come from level 2 or 3.</span></p>
+  </div>
+</section>

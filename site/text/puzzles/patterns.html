@@ -1,0 +1,68 @@
+<section class="ln-sec">
+  <h2 data-claim="pz-most-enough patterns 6">Six pieces are enough for most of these mates</h2>
+  <div class="ln-text">
+    <p><span data-claim="pieces patterns all 16 30">The positions have 16 to 30 pieces</span>, but <span data-claim="pz-set patterns 13 enough 4; count puzzles:patterns 15">in 13 of the 15 the two kings and four others are enough for the mate</span>. To find them, start from the king you have to mate:</p>
+    <ul>
+      <li data-claim="pz-set patterns 14 outside"><b>Its square.</b> In 14 of the 15 mates the king is on the edge or in a corner.</li>
+      <li data-claim="pz-set patterns 14 beside"><b>Its own pieces.</b> In 14 of the 15 one or more of them block a square next to the king.</li>
+      <li><b>Your pieces that attack the other squares.</b> If they cover them all, look for a check.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>How to find Morphy’s mate in a list</h2>
+  <div class="ln-text" data-position="r4r1k/2qb1p1p/p3pn2/1p6/2P5/1P6/PB3P1P/3Q2RK w - - 0 1">
+    <p data-claim="pz-to-move">White: king h1, queen d1, rook g1, bishop b2, pawns a2, b3, c4, f2 and h2. Black: king h8, queen c7, rooks a8 and f8, bishop d7, knight f6, pawns a6, b5, e6, f7 and h7. White to move.</p>
+    <p><span data-claim="pz-stands h8 bK; pz-blocks b h7">The king is in the corner on h8, and its pawn on h7 blocks one square.</span> <span data-claim="pz-no-pawn - g; pz-stands g1 wR; pz-covers g1 g7 g8">There is no pawn on the g-file, so the rook on g1 covers the other two, g7 and g8.</span> <span data-claim="pz-stands b2 wB; blocked b2 h8 f6">The bishop on b2 is on the diagonal to h8, with only the knight on f6 in between.</span> <span data-claim="mates Bxf6#">Bxf6 is mate.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="7k/7p/5B2/8/8/8/8/6RK b - - 0 1" data-marks="h8:check,g7:hint,g8:hint" data-arrows="f6-h8,g1-g8:alt" aria-label="Morphy’s mate without the other pieces: black king h8 and pawn h7, white bishop f6, rook g1 and king h1; g7 and g8 are ringed"></div>
+    <figcaption><span data-claim="pz-at patterns/pat-morphy pz-picture Bxf6# part">Morphy’s mate without the other pieces.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pz-items 6">Clues to six other mates</h2>
+  <div class="ln-text">
+    <p>When you are stuck, find the king’s square in this table, then the other pieces.</p>
+    <table class="stack-t">
+      <thead><tr><th scope="col">In the list</th><th scope="col">Mate to look for</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-lolli pz-stands g8 bK f6 wP">King g8, white pawn f6</td>
+          <td data-l="Mate" data-claim="titled patterns Lolli’s_mate; pz-solved patterns/pat-lolli pz-stands g7 wQ; pz-solved patterns/pat-lolli pz-guarded g7 f6"><b>Lolli’s mate:</b> the queen on g7, guarded by the pawn</td>
+        </tr>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-damiano pz-stands g8 bK g6 wP">King g8, white pawn g6</td>
+          <td data-l="Mate" data-claim="titled patterns Damiano’s_mate; pz-solved patterns/pat-damiano pz-stands h7 wQ; pz-solved patterns/pat-damiano pz-guarded h7 g6"><b>Damiano’s mate:</b> the queen on h7, guarded by the pawn</td>
+        </tr>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-pillsbury pz-stands g8 bK b2 wB d3 wR; pz-at patterns/pat-pillsbury pz-no-pawn b g">King g8, no black g-pawn, white bishop b2, white rook d3</td>
+          <td data-l="Mate" data-claim="titled patterns Pillsbury’s_mate; pz-solved patterns/pat-pillsbury pz-stands g wR; pz-solved patterns/pat-pillsbury pz-covers b2 g7 h8"><b>Pillsbury’s mate:</b> a rook on the g-file; the bishop covers g7 and h8</td>
+        </tr>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-blackburne pz-stands g8 bK b2 wB d3 wB g5 wN; pz-at patterns/pat-blackburne pz-no-pawn b g">King g8, no black g-pawn, white bishops b2 and d3, knight g5</td>
+          <td data-l="Mate" data-claim="titled patterns Blackburne’s_mate; pz-solved patterns/pat-blackburne pz-stands h7 wB; pz-solved patterns/pat-blackburne pz-guarded h7 g5"><b>Blackburne’s mate:</b> a bishop on h7, guarded by the knight</td>
+        </tr>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-greco pz-stands h8 bK g7 bP c4 wB">King h8, black pawn g7, white bishop c4</td>
+          <td data-l="Mate" data-claim="titled patterns Greco’s_mate; pz-sacrifice patterns/pat-greco h7; pz-solved patterns/pat-greco pz-stands h wQ; pz-solved patterns/pat-greco pz-covers c4 g8"><b>Greco’s mate:</b> a rook sacrifice on h7, then the queen on the h-file; the bishop covers g8</td>
+        </tr>
+        <tr>
+          <td data-l="In the list" data-claim="pz-at patterns/pat-hook pz-stands f8 bK f6 wN g5 wP">King f8, white knight f6, white pawn g5</td>
+          <td data-l="Mate" data-claim="titled patterns Hook_mate; pz-solved patterns/pat-hook pz-stands e8 wR; pz-solved patterns/pat-hook pz-guarded e8 f6"><b>Hook mate:</b> a rook on e8, guarded by the knight</td>
+        </tr>
+      </tbody>
+    </table>
+    <p data-claim="pz-names patterns mate Lolli’s_mate Damiano’s_mate Pillsbury’s_mate Blackburne’s_mate Greco’s_mate Hook_mate Morphy’s_mate Back-rank_mate Smothered_mate_(Philidor’s_legacy) Arabian_mate Boden’s_mate Anastasia’s_mate Epaulette_mate Opera_mate Légal’s_mate; pz-guide 7; pz-by-moves patterns/pat-legal">The set also has Back-rank mate, Smothered mate (Philidor’s legacy), Arabian mate, Boden’s mate, Anastasia’s mate, Epaulette mate, Opera mate and Légal’s mate, where you follow the moves. The guide’s chapter <a href="/learn/mating-patterns/">Mating patterns</a> explains the first seven of them.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Learn each mate for both colours</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-set patterns 15 turn w">In all 15 puzzles White gives mate.</span> <span data-claim="rule pz-turn-round">To turn a position round, keep the file of each square and subtract the rank from 9.</span> <span data-claim="pz-solved patterns/pat-morphy pz-reversed h1 wK h2 wP f3 bB g8 bR">Morphy’s mate then has a white king on h1, a white pawn on h2, a black bishop on f3 and a black rook on g8.</span></p>
+    <p>The target is <b data-target="patterns">10 solved</b>. After each puzzle, say what covers or blocks every square next to the king. Solve it again every few days until you see the mate before the list ends.</p>
+  </div>
+</section>

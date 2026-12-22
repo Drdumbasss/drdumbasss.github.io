@@ -1,0 +1,43 @@
+<section class="ln-sec">
+  <h2>What this is</h2>
+  <div class="ln-text">
+    <p>This is a free trainer for blindfold chess that runs in your browser. It has a guide, drills, puzzles given in words and a computer opponent, arranged as a course in <span data-claim="count stages 6">six stages</span>.</p>
+    <!-- @contact -->
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What is stored, and where</h2>
+  <div class="ln-text">
+    <p>Your scores, solved puzzles, games and settings are kept in your browser’s own storage, on your device. <span data-claim="private sent">They are not sent anywhere.</span> If you delete the browser’s data for this site, they are gone. <span data-claim="open-puzzle">The puzzle you have open is kept until you close the tab.</span> The <span data-claim="label src/content/progress.html Copy_progress">Copy progress</span> button on the <a href="/progress/">Progress</a> page <span data-claim="copied drills puzzles games">copies your scores, solved puzzles and finished games, but not the settings</span>.</p>
+    <p data-claim="private cookies watched elsewhere">The site sets no cookies and uses no analytics or advertising. Its fonts, pictures and scripts all come from the site itself.</p>
+    <ul>
+      <li><b>The host.</b> <span data-claim="note GitHub_Pages IP_address">The pages are delivered by GitHub Pages, which logs and stores the IP address of every visitor for security.</span> <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">What GitHub says about it</a></li>
+      <li><b>Speech.</b> Reading aloud and the <span data-claim="label src/content/play.html Speak">Speak</span> button use your browser’s speech functions. <span data-claim="note web_service remote_service">In some browsers the sound of your voice is sent to a web service to be recognized, and some voices that read aloud work through a remote service, which then receives the text.</span> The microphone is only used after you press Speak. <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition" rel="noreferrer">MDN on speech recognition</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService" rel="noreferrer">MDN on voices</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>How it was checked</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>Puzzles.</b> A program that tries every move has gone through all <span data-claim="count puzzles 270">270 puzzles</span>. Where the task is mate, every solution the trainer accepts forces it in the number of moves given, and every move that does so is accepted. In a few opening traps the task is to win instead: there the accepted move is the one the computer rates far above every other.</li>
+      <li><b>Endings.</b> The <span data-claim="count endings 3">three endings</span> are solved completely, so the number of moves that best play needs is exact. The computer defends almost perfectly against the queen and the rook, and in the pawn ending it takes every draw you allow.</li>
+      <li><b>Texts.</b> The squares, distances, positions and scores named in the guide and on these pages are checked by a program before every update.</li>
+      <li><b>History.</b> Every entry in <a href="/learn/history-and-records/">History and records</a> links to its sources. Where they disagree on a date, both versions are given or the date is left open.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Credits</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>Rules of chess:</b> chess.js by Jeff Hlywa, under a <a href="/licences/chess.js.txt">BSD licence</a>.</li>
+      <li><b>Pieces:</b> the Chessnut set by Alexis Luengas, in the smaller files that Lichess made of it, under the <a href="/licences/chessnut-pieces.txt">Apache License</a>. The knight in the site’s sign wears a blindfold that is not part of the set.</li>
+      <li><b>Headings:</b> the typeface Archivo by the Archivo Project Authors, reduced to Latin characters and to the weights used here, under the <a href="/licences/archivo-font.txt">SIL Open Font License</a>.</li>
+      <li><b>Text:</b> the typeface Inter by the Inter Project Authors, reduced in the same way, under the <a href="/licences/inter-font.txt">SIL Open Font License</a>.</li>
+    </ul>
+  </div>
+</section>

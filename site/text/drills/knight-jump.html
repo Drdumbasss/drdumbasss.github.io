@@ -1,0 +1,41 @@
+<section class="ln-sec">
+  <h2>Rule out the wrong pairs first</h2>
+  <div class="ln-text">
+    <p>Check the two names in this order:</p>
+    <ol>
+      <li><b>Letter and number.</b> <span data-claim="rule kn-both-change">A knight’s move changes both the file and the rank.</span> <span data-claim="kn-no c4 c6">If the names share a letter or a number, like c4 and c6, the answer is no.</span></li>
+      <li><b>Colour.</b> <span data-claim="rule knight-colour">A knight lands on the other colour with every move.</span> <span data-claim="kn-no d4 f6; kn-colours d4 f6 same">If the squares have the same colour, like d4 and f6, the answer is no.</span></li>
+      <li><b>Distance.</b> Count the steps between the files and between the ranks. <span data-claim="rule kn-one-two">One and two, in either order, is a jump.</span> <span data-claim="kn-apart f3 g5; kn-yes f3 g5">f3 and g5 are one file and two ranks apart: yes.</span> <span data-claim="kn-apart c3 f5; kn-no c3 f5">c3 and f5 are three files and two ranks apart: no.</span></li>
+    </ol>
+    <p><span data-claim="kn-wrong-shape 2 3 c3 f5">In this drill, three and two is the only wrong distance that passes the first two checks, so look twice at pairs like c3 and f5.</span> If you say no to pairs that are jumps, you are probably counting the square you start from. <span data-claim="kn-file-steps d f">From the d-file to the f-file is two steps.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Learn the jumps from each square as a ring</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule kn-ring">The squares a knight can jump to lie in a ring around it, two steps out. They are every second square of that ring.</span> <span data-claim="kn-clockwise e5 f7 g6 g4 f3 d3 c4 c6 d7">From e5 there are eight, clockwise from the top: f7, g6, g4, f3, d3, c4, c6, d7.</span></p>
+    <p><span data-claim="rule kn-reach">Only the sixteen squares in the middle, c3 to f6, have all eight. Nearer the edge, part of the ring is off the board: on the edge a knight has three or four jumps, and in a corner two.</span> <span data-claim="kn-jumps a1 b3 c2">From a1 they are b3 and c2.</span></p>
+    <p>Each day, say the jumps of a few squares with your eyes closed, in a fixed order, then check them on a board.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/8/4N3/8/8/8/8 w - - 0 1" data-marks="d7:hint,f7:hint,g6:hint,g4:hint,f3:hint,d3:hint,c4:hint,c6:hint,c7:path,e7:path,g7:path,g5:path,g3:path,e3:path,c3:path,c5:path" aria-label="A knight on e5 with the sixteen squares two steps away shaded or ringed; the eight it can jump to are ringed"></div>
+    <figcaption><span data-claim="kn-ring-picture e5 light">The ring around e5. Light and dark squares alternate, and from a dark square the knight reaches the light ones.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Look for forks in the same way</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule kn-attacks">A knight attacks every square it can jump to.</span> After each knight move in a blind game, count the steps from its new square to the king, the queen and the rooks of the other side. <span data-claim="kn-apart c7 a8; kn-apart c7 e8; kn-fork c7 a8 e8">From c7, both a8 and e8 are two files and one rank away, so a white knight there attacks Black’s rook and king on their starting squares.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>How to reach the target</h2>
+  <div class="ln-text">
+    <p>The target is <b data-target="knight-jump">20 correct in 30 s</b>, <span data-claim="kn-seconds-each knight-jump 1.5">a second and a half for each pair</span>, which leaves little time for three checks. It is within reach when the first name brings up its jumps and you see at once whether the second is one of them.</p>
+    <p><span data-claim="kn-wrong-pause 2">A wrong answer costs at least two seconds: the squares are shown on a board while the clock runs on.</span> Take an extra moment when you are not sure.</p>
+    <p>On a computer you can practise with your eyes closed: switch on <span data-claim="label src/drills/knight-jump.js Say_each_pair_aloud">“Say each pair aloud”</span> and answer with the keys <kbd>Y</kbd> and <kbd>N</kbd>.</p>
+  </div>
+</section>

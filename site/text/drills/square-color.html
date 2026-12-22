@@ -1,0 +1,47 @@
+<section class="ln-sec">
+  <h2>How to work out a square’s colour from its name</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule colour-parity">Number the files a = 1 to h = 8 and add the rank. An even total is a dark square, an odd total a light one.</span></p>
+    <ul>
+      <li><span data-claim="sum c6 9; light c6">c6: 3 + 6 = 9, odd, so light.</span></li>
+      <li><span data-claim="sum h4 12; dark h4">h4: 8 + 4 = 12, even, so dark.</span></li>
+      <li><span data-claim="sum b7 9; light b7">b7: 2 + 7 = 9, odd, so light.</span></li>
+    </ul>
+    <p>The rule always works, but it takes a moment for every square. Use it to check yourself at first, then learn to do without it.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Step from a square you already know</h2>
+  <div class="ln-text">
+    <p>You need two facts to begin with: <span data-claim="diag-colour a1 h8 dark">the a1–h8 diagonal is dark from end to end</span>, and <span data-claim="diag-colour h1 a8 light">the h1–a8 diagonal is light</span>. From there, <span data-claim="rule colour-step">one step along a file or a rank changes the colour, and one step along a diagonal keeps it.</span></p>
+    <ul>
+      <li><span data-claim="dark f6; on f6 a1 h8">f6 is on the a1–h8 diagonal, so it is dark.</span> <span data-claim="light f5; neighbour f6 f5 straight">f5 is one step below it, so it is light.</span></li>
+      <li><span data-claim="light c6; on c6 h1 a8">c6 is on the h1–a8 diagonal, so it is light.</span> <span data-claim="light b5; neighbour c6 b5 diagonal">b5 is one diagonal step away, so it is light too.</span></li>
+    </ul>
+    <p>With practice the steps disappear as well, and the name alone brings up the colour.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/8/8/8/8/8/8 w - - 0 1" data-marks="f6:hint,c6:hint" data-arrows="f6-f5:alt,c6-b5" aria-label="Empty board with f6 and c6 ringed, an arrow from f6 down to f5 and one from c6 diagonally to b5"></div>
+    <figcaption><span data-claim="neighbour f6 f5 straight">From f6 to f5 the colour changes.</span> <span data-claim="neighbour c6 b5 diagonal; same-colour c6 b5">From c6 to b5 it stays the same colour.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>What the colour tells you in a blind game</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>Bishops.</b> <span data-claim="sq-bishop-stays f1">White’s bishop from f1 starts on a light square and stays on light squares for the whole game.</span> A pawn on a square of the other colour is safe from it.</li>
+      <li><b>Knights.</b> <span data-claim="rule knight-colour">A knight lands on the other colour with every move.</span> <span data-claim="sq-knight-lands">If it stands on a light square, no light square is one jump away.</span></li>
+      <li><b>Diagonals.</b> <span data-claim="rule diagonal-colour">Squares of different colours never share a diagonal.</span> <span data-claim="sq-no-count">In <a href="/drills/same-diagonal/">Same diagonal?</a> you can then answer no without counting.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What to aim for</h2>
+  <div class="ln-text">
+    <p>The target is <b data-target="square-color">25 correct in 30 s</b>. That is little more than a second for each square, too fast to add up numbers, so reaching it means that you know the colours. After a wrong answer, a small board shows where the square is.</p>
+    <p>You can also have each square read aloud and practise with your eyes closed, which is closer to a blind game. Once you have reached the target, a minute or two a day is enough.</p>
+  </div>
+</section>

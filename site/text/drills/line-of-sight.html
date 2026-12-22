@@ -1,0 +1,46 @@
+<section class="ln-sec">
+  <h2>Take one piece at a time and search the list</h2>
+  <div class="ln-text" data-position="6k1/5p2/8/4n3/8/1B6/6K1/4R3 b - - 0 1">
+    <p class="ln-example"><b>White: king g2, rook e1, bishop b3. Black: king g8, knight e5, pawn f7. Black to move.</b></p>
+    <p>Think of the squares one piece looks at, and search the list for a piece that stands there.</p>
+    <ul>
+      <li><b>Rook.</b> <span data-claim="sq-rook e1 e5 e8">From e1 it looks along the e-file and the first rank. The only other piece there is the knight on e5. The rook attacks it and does not reach e8 behind it.</span></li>
+      <li><b>Bishop.</b> <span data-claim="sq-bishop b3 f7 g8">From b3 its long line goes over c4, d5 and e6 to the pawn on f7 and stops there. So the king on g8 is not in check.</span></li>
+      <li><b>Queen.</b> Treat it as a rook and a bishop on one square.</li>
+      <li><b>Knight.</b> <span data-claim="sq-jumps">It jumps, so pieces in between do not matter.</span> <span data-claim="sq-knight e5 d3 f3 f7">From e5 it attacks d3 and f3, for example, and defends the pawn on f7.</span></li>
+      <li><b>Pawn.</b> <span data-claim="sq-pawn f7">A black pawn attacks diagonally down the board: from f7 the squares e6 and g6, but not f6 in front of it.</span></li>
+      <li><b>King.</b> <span data-claim="sq-king g8 f8 h8 g7 h7 f7">From g8 it covers every square next to it, f8, h8, g7, h7 and f7. So it defends the pawn too.</span></li>
+    </ul>
+    <p>To test for a pin, take the piece off the board. <span data-claim="sq-pinned f7 f6">Without the pawn on f7, the bishop on b3 attacks the king on g8. So the pawn is pinned, and the move f6 is not legal.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="6k1/5p2/8/4n3/8/1B6/6K1/4R3 b - - 0 1" data-arrows="e1-e5,b3-f7" aria-label="White king g2, rook e1 and bishop b3, black king g8, knight e5 and pawn f7, with arrows from the rook to e5 and from the bishop to f7"></div>
+    <figcaption><span data-claim="sq-stops">The rook’s line stops at e5, the bishop’s at f7.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Look at the king before you judge a move</h2>
+  <div class="ln-text" data-position="2r5/8/8/R3k3/8/5KP1/8/8 b - - 0 1">
+    <p>If the king is in check, only moves that end the check are legal.</p>
+    <p class="ln-example"><b>White: king f3, rook a5, pawn g3. Black: king e5, rook c8. Black to move.</b></p>
+    <ul>
+      <li><b>Check.</b> <span data-claim="sq-in-check a5 e5">White has no knight, so look along the file, the rank and the diagonals of the king on e5. The rook on a5 is on its rank, and b5, c5 and d5 are empty, so the king is in check.</span></li>
+      <li><b>King moves.</b> <span data-claim="sq-king-moves e5 a5">d5 is on the line of the rook on a5, and so is f5 once the king has left e5. e4 and f4 are next to the white king. That leaves d4, d6, e6 and f6.</span></li>
+      <li><b>Other moves.</b> <span data-claim="sq-only-block c8 c5">The rook on c8 can only block the line, on c5.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Find the cause of a wrong answer</h2>
+  <div class="ln-text">
+    <p>Compare the board you see after each answer with the one you had in mind:</p>
+    <ul>
+      <li>If a piece stood somewhere else, place each piece of the next list before you read the question.</li>
+      <li>If you missed a piece on a line, compare each square of the line with the list.</li>
+      <li>If a diagonal or a knight jump was wrong, do a few runs of <a href="/drills/same-diagonal/">Same diagonal?</a> or <a href="/drills/knight-jump/">Knight jump?</a></li>
+    </ul>
+    <p>The target is <b data-target="line-of-sight">11 of 12 correct</b>. When you reach it, switch off <span data-claim="label src/drills/line-of-sight.js Show_the_board_after_each_answer">“Show the board after each answer”</span> and switch on <span data-claim="label src/drills/line-of-sight.js Read_each_position_aloud">“Read each position aloud”</span>. Then listen with your eyes closed.</p>
+  </div>
+</section>

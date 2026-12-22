@@ -1,0 +1,51 @@
+<section class="ln-sec">
+  <h2>Two facts give the number for most pairs</h2>
+  <div class="ln-text">
+    <div data-claim="rule kn-table">
+      <p>If the squares are not one jump apart, compare their colours and see how far apart they are.</p>
+      <table class="ln-say">
+        <thead><tr><th scope="col">Colours</th> <th scope="col">At most four files and four ranks apart</th> <th scope="col">Farther apart</th></tr></thead>
+        <tbody>
+          <tr><td>Same</td> <td>2 moves</td> <td>4 moves</td></tr>
+          <tr><td>Different</td> <td>3 moves</td> <td>3 moves</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><span data-claim="light e4 b3; kn-apart e4 b3; kn-moves e4 b3 2">e4 and b3 are both light, three files and one rank apart: 2 moves.</span></li>
+      <li><span data-claim="dark a3 g5; kn-apart a3 g5; kn-moves a3 g5 4">a3 and g5 are both dark, six files and two ranks apart: 4 moves.</span></li>
+      <li><span data-claim="kn-colours c2 f8 different; kn-apart c2 f8; kn-moves c2 f8 3">c2 and f8 have different colours: 3 moves, although they are three files and six ranks apart.</span></li>
+    </ul>
+    <p><span data-claim="rule kn-cover">The limit is four because one jump covers at most two files or two ranks, so two jumps cover four at most.</span></p>
+    <p>If comparing the colours takes you long, practise <a href="/drills/square-colour/">Square colour</a> first.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Learn the exceptions by heart</h2>
+  <div class="ln-text">
+    <p><span data-claim="kn-table-settles 9 10; rule kn-two-more">The table is right for about nine pairs in ten. The others take two moves more than it says:</span></p>
+    <ul>
+      <li><span data-claim="rule kn-diagonal-steps; kn-moves c4 e6 4; kn-moves b2 f6 4"><b>4 moves:</b> two or four steps apart on a diagonal, like c4 to e6 or b2 to f6.</span></li>
+      <li><span data-claim="rule kn-corner-neighbour; kn-moves h8 g7 4"><b>4 moves:</b> a corner and the square diagonally next to it, like h8 to g7.</span></li>
+      <li><span data-claim="rule kn-five; kn-moves g1 g8 5; kn-moves b1 h6 5"><b>5 moves:</b> different colours, and seven files or seven ranks apart, or six and five, like g1 to g8 or b1 to h6.</span></li>
+      <li><span data-claim="rule kn-opposite-corners; kn-moves a8 h1 6"><b>6 moves:</b> opposite corners, like a8 to h1.</span></li>
+    </ul>
+    <p><span data-claim="rule kn-corner-jumps">In the corner a knight has only two jumps.</span> <span data-claim="kn-jumps h8 f7 g6; kn-no-link h8 g7">From h8 they are f7 and g6, and neither is a jump from g7, so two moves are not enough.</span> <span data-claim="kn-colours h8 g7 same; knight h8 g7 4">Since h8 and g7 have the same colour, the next number that fits is 4.</span></p>
+    <p><span data-claim="kn-exceptions-asked 3">The drill asks these pairs on purpose: they are about a third of its questions.</span> <span data-claim="kn-without">Without them you rarely reach the target, <b data-target="knight-distance">9 of 10 correct</b>.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/8/8/8/8/8/1N6 w - - 0 1" data-knight-from="b1" data-marks="a1:path,c1:path,d1:path,e1:path,f1:path,a2:path,b2:path,c2:path,d2:path,e2:path,f2:path,a3:path,b3:path,c3:path,d3:path,e3:path,f3:path,a4:path,b4:path,c4:path,d4:path,e4:path,f4:path,a5:path,b5:path,c5:path,d5:path,e5:path,f5:path,d3:hint,f5:hint" aria-label="A knight on b1; every other square shows how many moves the knight needs to reach it; the squares up to f5 are shaded, with d3 and f5 ringed"></div>
+    <figcaption><span data-claim="kn-near-fours b1 d3 f5">How many moves a knight on b1 needs. The shaded squares are at most four files and four ranks away. Of these, only d3 and f5 take 4: they are two and four steps away on a diagonal.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Find a route to check the number</h2>
+  <div class="ln-text">
+    <p>Before you answer, name a route with the number of moves you have found. Jump towards the second square until the rest is easy to see.</p>
+    <p><span data-claim="route d1 e3 d5; kn-apart d5 e8; kn-colours d5 e8 same; kn-both d5 e8 c7 f6; kn-adds d1 d5 e8">From d1 to e8, start with d1–e3–d5. Now e8 has the same colour as d5 and is one file and three ranks away, so it is 2 more moves, over c7 or f6. That makes 4 in all.</span></p>
+    <p>When the squares are close together, work from both ends instead, as described under <a href="/drills/knight-route/">Knight route</a>.</p>
+    <p><span data-claim="rule knight-colour">A knight lands on the other colour with every move.</span> <span data-claim="rule kn-longer">So if your route is one move longer than the table says, a colour or a jump is wrong. If it is two moves longer, it has a detour, unless the pair is an exception.</span></p>
+  </div>
+</section>

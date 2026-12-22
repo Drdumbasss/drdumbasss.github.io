@@ -1,0 +1,56 @@
+<section class="ln-sec">
+  <h2>Check only when the kings face each other</h2>
+  <div class="ln-text" data-position="8/8/4k3/7R/3K4/8/8/8 w - - 0 1">
+    <p>A rook alone can shut the black king in. To push it back, you need your own king as well.</p>
+    <p>White: king d4, rook h5. Black: king e6. <span data-claim="pl-holds fifth 3">The rook holds the fifth rank, so the black king has only the three ranks beyond it.</span> <span data-claim="pl-mistake Rh6+ f5">A check now is a mistake: after Rh6+ the king steps forward to f5 and is free.</span> <span data-claim="pl-wait Ra5">Wait with Ra5.</span></p>
+    <p><span data-claim="pl-leaves Ra5,Kd6,Ra6+ c7 d7 e7; pl-king-takes Ra5,Kd6 c5 d5 e5">If the king goes to d6, it faces yours, and the check works: your king covers c5, d5 and e5, so after Ra6+ the black king has to go back to c7, d7 or e7.</span></p>
+    <p><span data-claim="rule pl-rook-facing">When the kings face each other like this, a safe check from the side leaves the black king only squares one rank further back. On the edge there is none, and the check is mate.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/3k4/R7/3K4/8/8/8 w - - 0 1" data-marks="c5:path,d5:path,e5:path,c7:hint,d7:hint,e7:hint" data-arrows="a5-a6" aria-label="White king d4 and rook a5, black king d6. An arrow shows the check on a6. c5, d5 and e5 are shaded, c7, d7 and e7 ringed"></div>
+    <figcaption><span data-claim="pl-facing-picture c7 d7 e7">The kings face each other. Your king covers the shaded squares, so Ra6+ leaves only the ringed ones.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Compare the two kings after every move</h2>
+  <div class="ln-text">
+    <p>Start by bringing the rook between the kings, to a safe square on the rank or file that leaves the black king the least room. With the rook on a rank, compare the kings’ squares before each move and play the first row that fits:</p>
+    <table>
+      <thead><tr><th scope="col">The black king stands</th><th scope="col">Your move</th></tr></thead>
+      <tbody>
+        <tr><td>Next to your rook</td><td>Rook to the far end of its rank</td></tr>
+        <tr><td>Two or more ranks beyond the rook</td><td>Rook to the rank in front of it. If the rook would then stand next to the king, first to the far end</td></tr>
+        <tr><td>On your king’s file, two ranks away: d4 and d6</td><td>Check with the rook on the black king’s rank</td></tr>
+        <tr><td>On the next file, two ranks away: d4 and e6</td><td>Wait: rook along its rank, three files or more from the black king, on your king’s side if there is room</td></tr>
+        <tr><td>Anywhere else</td><td>Your king one step towards it, diagonally if it can, but never onto the rook’s rank</td></tr>
+      </tbody>
+    </table>
+    <p>If the rook holds a file, read files for ranks and ranks for files. <span data-claim="pl-table-between">With the table, the rook stands between the kings after every black move.</span> If it does not in your picture, go back to the last move where it did.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Follow one win without a board</h2>
+  <div class="ln-text">
+    <p><span data-claim="pl-rook-table @1 Ra5 Kd6 Ra6+ Kc7 Kc5 Kb7 Rh6 Kc7 Rh7+ Kd8 Kd6 Ke8 Ra7 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#">This win from the first position follows the table.</span> Stop before each white move, compare the kings and say your move.</p>
+    <p><span class="notation" data-claim="pl-line @1 Ra5 Kd6 Ra6+ Kc7 Kc5 Kb7 Rh6 Kc7 Rh7+ Kd8 Kd6 Ke8 Ra7 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#">1.Ra5 Kd6 2.Ra6+ Kc7 3.Kc5 Kb7 4.Rh6 Kc7 5.Rh7+ Kd8 6.Kd6 Ke8 7.Ra7 Kf8 8.Ke6 Kg8 9.Kf6 Kh8 10.Kg6 Kg8 11.Ra8#</span></p>
+    <p><span data-claim="pl-moves check 2,5,11 @1 Ra5 Kd6 Ra6+ Kc7 Kc5 Kb7 Rh6 Kc7 Rh7+ Kd8 Kd6 Ke8 Ra7 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#">The checks on moves 2, 5 and 11 come with the kings facing each other.</span> <span data-claim="pl-moves wait 1,7 @1 Ra5 Kd6 Ra6+ Kc7 Kc5 Kb7 Rh6 Kc7 Rh7+ Kd8 Kd6 Ke8 Ra7 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#">Moves 1 and 7 wait.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Count squares when the king is in a corner</h2>
+  <div class="ln-text" data-position="7k/R7/5K2/8/8/8/8/8 w - - 0 1">
+    <p>White: king f6, rook a7. Black: king h8. <span data-claim="pl-reached 9 @1 Ra5 Kd6 Ra6+ Kc7 Kc5 Kb7 Rh6 Kc7 Rh7+ Kd8 Kd6 Ke8 Ra7 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#">This is the same game after move 9.</span> <span data-claim="stalemates Rg7; pl-rook-takes Rg7 g8 h7">Rg7 would be stalemate: the rook covers g8 and h7, your king guards it, and there is no check.</span> <span data-claim="best Kg6; pl-leaves Kg6 g8">Kg6 is right, because it leaves g8, facing your king.</span></p>
+    <p><span data-claim="rule pl-rook-corner">In this ending, stalemate is only possible when the black king is in a corner.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>The table keeps the limit in most starts</h2>
+  <div class="ln-text">
+    <p><span data-claim="pl-one-win krk; pl-longest krk 16">The target is one win: <b data-target="krk">mate within 16 moves</b>, the most that best play ever needs</span>, and <span data-claim="pl-limits krk 16 24">hard starts allow up to 24</span>.</p>
+    <p><span data-claim="pl-table-safe">Whatever Black replies, the table never loses the rook or gives stalemate.</span> <span data-claim="pl-rook-starts 27 40">Against the best defence it keeps the limit in 27 of the 40 starts.</span></p>
+  </div>
+</section>

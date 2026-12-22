@@ -1,0 +1,58 @@
+<section class="ln-sec">
+  <h2>The starting position shows you every file and rank</h2>
+  <div class="ln-text">
+    <p>Find the file by its letter, then the rank by its number. At the start of a game, the pieces mark both:</p>
+    <ul>
+      <li><b>Files.</b> <span data-claim="rule sq-start-files">The rooks start on the a- and h-files, the knights on b and g, the bishops on c and f, the queens on d and the kings on e.</span></li>
+      <li><b>Ranks.</b> <span data-claim="rule sq-start-ranks">White’s pieces and pawns start on ranks 1 and 2, Black’s on 8 and 7. A double step takes a white pawn over rank 3 to rank 4, and a black pawn over rank 6 to rank 5.</span></li>
+    </ul>
+    <p>So <span data-claim="sq-start-place c7">c7 is on the queenside bishop’s file and the rank of Black’s pawns.</span> <span data-claim="sq-start-place h4">h4 is on the kingside rook’s file and the rank a white pawn reaches with a double step.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="sq-close-heading c3 f3 c6 f6">Learn four squares that are close to all the others</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule sq-near-four">White’s knights usually go first to c3 and f3, Black’s to c6 and f6. No square is more than two files or two ranks from the nearest of these four.</span> Learn these by heart and find the others from there. Seen from White:</p>
+    <ul>
+      <li><span data-claim="sq-from f3 g4">g4: from f3, one file to the right and one rank up.</span></li>
+      <li><span data-claim="sq-from c6 d5">d5: from c6, one file to the right and one rank down.</span></li>
+    </ul>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="8/8/2n2n2/8/8/2N2N2/8/8 w - - 0 1" data-arrows="f3-g4" aria-label="Seen from White: white knights on c3 and f3, black knights on c6 and f6, and an arrow from f3 to g4"></div>
+    <figcaption><span data-claim="sq-arrow">Seen from White, the arrow leads from the knight on f3 to g4.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>What changes on Black’s side</h2>
+  <div class="ln-text">
+    <p data-claim="rule sq-black-side">When you play Black, your king stands to the left of your queen, so the kingside is on your left. Of the four squares, f6 and c6 are now near you, f6 on the left and c6 on the right.</p>
+    <p>The steps turn round with the board: <span data-claim="sq-step-turned f3 g4">from f3 to g4 it is now one file to the left and one rank down.</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="8/8/2n2n2/8/8/2N2N2/8/8 w - - 0 1" data-orientation="black" data-arrows="c6-b5" aria-label="Seen from Black: black knights on f6 and c6 nearest to you, white knights on f3 and c3 further away, and an arrow from c6 to b5"></div>
+    <figcaption><span data-claim="sq-arrow turned">Seen from Black, the arrow at the same place leads from the knight on c6 to b5.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>What a wrong click tells you</h2>
+  <div class="ln-text">
+    <p>After a wrong click, compare the two names on the board:</p>
+    <ul>
+      <li><span data-claim="sq-half-turn g4 b5">b5 instead of g4: you looked from the wrong side, so letter and number are both turned round.</span></li>
+      <li><span data-claim="sq-wrong-edge g4 b4">b4 instead of g4: the rank is right, but you counted the file from the wrong edge.</span> <span data-claim="rule sq-b-and-g">b and g are second from an edge, b on the queenside, g on the kingside.</span></li>
+      <li><span data-claim="sq-one-rank-off g4 g5; rule sq-halves">g5 instead of g4: the file is right and the rank is one off. Rank 4 is in White’s half, rank 5 in Black’s.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Reach the target from White’s side first</h2>
+  <div class="ln-text">
+    <p>The target is <b data-target="find-square">20 correct in 30 s</b>. <span data-claim="sq-seconds-each find-square">That is one and a half seconds for each square.</span> <span data-claim="sq-wrong-costs find-square">A wrong click costs more than a second,</span> because the clock runs on. Go as fast as you can without missing.</p>
+    <p>If you have to search for most squares, set <span data-claim="label src/drills/find-square.js Coordinates">“Coordinates”</span> to <span data-claim="label src/drills/find-square.js Shown">“Shown”</span> for a few runs. When you reach the target from White’s side, set <span data-claim="label src/drills/find-square.js Board_seen_from">“Board seen from”</span> to <span data-claim="label src/drills/find-square.js Black">“Black”</span>. Leave <span data-claim="label src/drills/find-square.js Random">“Random”</span> for last.</p>
+  </div>
+</section>

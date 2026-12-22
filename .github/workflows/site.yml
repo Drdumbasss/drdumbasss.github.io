@@ -1,0 +1,59 @@
+# Tests, builds and publishes the website after every push to main. Needs Settings → Pages →
+# Source: GitHub Actions (README.md).
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    # “Re-run all jobs” leaves the earlier attempt's artifact in the run, and deploy-pages refuses two of
+    # the same name: so the name has the attempt in it, and publish is told which one it is
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # The address the site will have: https://<owner>.github.io/<repository>/ or a custom domain
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: node build-site.mjs --site "$SITE_URL/" --out dist-site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist-site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}

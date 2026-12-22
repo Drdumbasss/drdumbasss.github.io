@@ -1,0 +1,813 @@
+<div class="wrap ln-head">
+  <h1>How to play chess blindfold</h1>
+  <p class="ln-lede">What strong blindfold players actually keep in mind, the board geometry that makes it possible, how to follow moves and play a whole game without the board, and a four-week plan. Most sections link to the drills that train what they explain.</p>
+</div>
+
+<nav class="ln-toc" id="ln-toc" aria-label="Guide sections">
+  <div class="wrap">
+    <div class="ln-toc-in scroll">
+      <a href="#how-it-works">How it works</a>
+      <a href="#roadmap">Course</a>
+      <a href="#notation">Notation</a>
+      <a href="#squares">Squares</a>
+      <a href="#lines">Lines</a>
+      <a href="#knights">Knights</a>
+      <a href="#following-moves">Following moves</a>
+      <a href="#in-game">Playing</a>
+      <a href="#patterns">Patterns</a>
+      <a href="#mistakes">Mistakes</a>
+      <a href="#plan">Plan</a>
+      <a href="#history">History</a>
+      <a href="#further">Further reading</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap ln-body">
+
+<section class="ln-sec" id="how-it-works" aria-labelledby="how-it-works-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="how-it-works-h" tabindex="-1" data-claim="note photograph">Blind players hold relationships, not a photograph</h2>
+      <p>In blindfold chess you play without seeing the board. Each move is given by name, spoken or written, and the position exists only in your head. <span data-claim="note photographic_memory">It looks like a feat of photographic memory. It is not.</span></p>
+      <p><span data-claim="note Alfred_Binet La_Stratégie">The psychologist Alfred Binet put a questionnaire to blindfold players in the magazine <i>La Stratégie</i> in 1892 and published the results in 1893–94. He concluded that blindfold play relies on several kinds of memory, abstract knowledge of the position and verbal recall of the moves, rather than on a photograph-like picture.</span> <span data-claim="note UCLA">Timur Gareyev, who played 48 blindfold games at once in 2016, used a memory palace, a technique in which you store what you want to remember in the rooms of an imagined building. UCLA researchers who studied him concluded that he does not have a photographic memory.</span></p>
+      <p><span data-claim="note William_Chase_and_Herbert_Simon">In a study of 1973 by William Chase and Herbert Simon, a master, a weaker player and a beginner saw positions for five seconds and rebuilt them from memory. With positions from games the master was far ahead. With the same number of pieces placed at random the master did no better than the others; later experiments found that stronger players keep a small lead even there. Chase and Simon concluded that a master remembers familiar groups of pieces instead of single ones.</span> The drill Position recall trains this: a castled king with its pawns, for example, is one group.</p>
+      <p class="ln-src">Sources: <a href="https://www.blindfoldchess.net/blog/2009/03/alekhines-memory-and-blindfold-chess-imagery" rel="noreferrer">blindfoldchess.net</a>, <a href="https://en.chessbase.com/post/memory-techniques-the-chess-equation" rel="noreferrer">ChessBase</a>, <a href="https://www.sciencedirect.com/science/article/abs/pii/0010028573900042" rel="noreferrer">Chase and Simon</a>, <a href="https://bura.brunel.ac.uk/handle/2438/1346" rel="noreferrer">Gobet and Simon</a></p>
+      <p>What you hold is closer to a map than a picture:</p>
+      <ul>
+        <li>where the kings are, and how safe they are;</li>
+        <li>which files, ranks and diagonals are open;</li>
+        <li>which pieces attack and defend what;</li>
+        <li>the moves that led here, which you can replay to rebuild the rest.</li>
+      </ul>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4" data-mode="dots" data-arrows="c4-f7,g5-f7" data-marks="f7:hint" data-claim="after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5" aria-label="Pieces shown only as dots, with arrows from c4 and g5 to f7"></div>
+      <figcaption>Two Knights Defence after <span class="notation" data-moves>1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5</span>, held the way a blind player holds it: where things stand, and the lines that matter. <span data-claim="gd-both-attack c4 g5 f7; only-defender f7 e8">The bishop on c4 and the knight on g5 both attack f7, and only the king on e8 defends it.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3 data-claim="gd-layers">Three layers to build</h3>
+      <ul>
+        <li><b>The board.</b> Square names and colours, diagonals, knight distances. It never changes, so you learn it once, until it is instant. <span data-claim="gd-layer board">Stages 1 and 2</span> of <a href="#roadmap">the course</a> train it.</li>
+        <li><b>The pieces.</b> Where everything stands. It changes one move at a time. <span data-claim="gd-layer pieces">Stages 3 to 5</span> train it.</li>
+        <li><b>The play.</b> What attacks what, and what is threatened. You work it out again after every move. <span data-claim="gd-layer play">Stages 4 to 6</span> train it.</li>
+      </ul>
+      <h3>Calculating a line is blind play too</h3>
+      <p>Every line you calculate in an ordinary game is a short blindfold game: after the first move, the position exists only in your head. So training blind may also help you with the board, but that is not certain. In a small <a href="https://arar.sci.am/dlibra/publication/413254/edition/381887?language=en" rel="noreferrer">pilot study</a>, players who solved tactics blindfold became faster and their rapid ratings rose, while their standard ratings did not change significantly.</p>
+      <p>Coaching guides call seeing the board, the squares and above all the diagonals, the first and critical step, and harder than remembering the moves. That is what the drills here train.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ln-sec" id="roadmap" aria-labelledby="roadmap-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="roadmap-h" tabindex="-1" data-claim="gd-stages">Six stages, each with a target to reach</h2>
+      <p>The course climbs from the empty board to whole games. Each stage has targets; reaching them means the skill is automatic enough to build on. The home page tracks your progress against the same targets, and you can open any exercise at any time.</p>
+    </div>
+  </div>
+  <ol class="ln-stages">
+    <li class="ln-stage" data-stage="1">
+      <div class="ln-stage-text">
+        <h3>Stage 1: Know every square</h3>
+        <p class="ln-goal">Find and name any square at once and know its colour, from either side of the board.</p>
+        <p>Every move you hear names a square. If placing it costs effort, none is left for the position.</p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="drills" data-id="find-square"><span class="ln-item-name">Find the square</span><span class="ln-item-meta" data-target="find-square">20 correct in 30 s</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="name-square"><span class="ln-item-name">Name the square</span><span class="ln-item-meta" data-target="name-square">15 correct in 30 s</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="square-color"><span class="ln-item-name">Square colour</span><span class="ln-item-meta" data-target="square-color">25 correct in 30 s</span></button></li>
+      </ul>
+    </li>
+    <li class="ln-stage" data-stage="2">
+      <div class="ln-stage-text">
+        <h3>Stage 2: See lines and jumps</h3>
+        <p class="ln-goal">Trace diagonals to the edge and plan knight routes without a board.</p>
+        <p>Diagonals are hard to trace and knight jumps cannot be traced at all. These drills turn both into facts you recall instead of squares you count.</p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="drills" data-id="same-diagonal"><span class="ln-item-name">Same diagonal?</span><span class="ln-item-meta" data-target="same-diagonal">20 correct in 30 s</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="diagonal-end"><span class="ln-item-name">Diagonal ends</span><span class="ln-item-meta" data-target="diagonal-end">9 of 10 correct</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="knight-jump"><span class="ln-item-name">Knight jump?</span><span class="ln-item-meta" data-target="knight-jump">20 correct in 30 s</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="knight-distance"><span class="ln-item-name">Knight distance</span><span class="ln-item-meta" data-target="knight-distance">9 of 10 correct</span></button></li>
+        <li><button type="button" class="ln-item" data-go="drills" data-id="knight-route"><span class="ln-item-name">Knight route</span><span class="ln-item-meta" data-target="knight-route">7 of 8 correct</span></button></li>
+      </ul>
+    </li>
+    <li class="ln-stage" data-stage="3">
+      <div class="ln-stage-text">
+        <h3>Stage 3: Pieces in your head</h3>
+        <p class="ln-goal">Hold a few pieces in mind and see what each one attacks, including blocked lines.</p>
+        <p>This is the first step from single squares to a position: you hold a few pieces at once and see which lines between them are open.</p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="drills" data-id="line-of-sight"><span class="ln-item-name">Line of sight</span><span class="ln-item-meta" data-target="line-of-sight">11 of 12 correct</span></button></li>
+      </ul>
+    </li>
+    <li class="ln-stage" data-stage="4">
+      <div class="ln-stage-text">
+        <h3>Stage 4: Follow the moves</h3>
+        <p class="ln-goal">Keep an accurate picture of the board while moves are read to you.</p>
+        <p>You do the same in every blind game. The drill <span data-claim="levels move-memory plies 4 20">starts with 4 single moves and goes up to 20</span>.</p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="drills" data-id="move-memory"><span class="ln-item-name">Follow the moves</span><span class="ln-item-meta" data-target="move-memory">level 4 of 6</span></button></li>
+      </ul>
+    </li>
+    <li class="ln-stage" data-stage="5">
+      <div class="ln-stage-text">
+        <h3>Stage 5: Solve without a board</h3>
+        <p class="ln-goal">Rebuild positions from memory and solve puzzles given only in words.</p>
+        <p>First you study a position on a board and rebuild it from memory. Then you get words alone: mates to find, and traps and short games to follow from the first move.</p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="drills" data-id="recall"><span class="ln-item-name">Position recall</span><span class="ln-item-meta" data-target="recall">level 4 of 6</span></button></li>
+        <li><button type="button" class="ln-item" data-go="puzzles" data-id="patterns"><span class="ln-item-name">Mating patterns</span><span class="ln-item-meta" data-target="patterns">10 solved</span></button></li>
+        <li><button type="button" class="ln-item" data-go="puzzles" data-id="mate1"><span class="ln-item-name">Blind mate in one</span><span class="ln-item-meta" data-target="mate1">25 solved</span></button></li>
+        <li><button type="button" class="ln-item" data-go="puzzles" data-id="mate2"><span class="ln-item-name">Blind mate in two</span><span class="ln-item-meta" data-target="mate2">12 solved</span></button></li>
+        <li><button type="button" class="ln-item" data-go="puzzles" data-id="traps"><span class="ln-item-name">Opening traps</span><span class="ln-item-meta" data-target="traps">8 solved</span></button></li>
+        <li><button type="button" class="ln-item" data-go="puzzles" data-id="games"><span class="ln-item-name">Game finishes</span><span class="ln-item-meta" data-target="games">8 solved</span></button></li>
+      </ul>
+    </li>
+    <li class="ln-stage" data-stage="6">
+      <div class="ln-stage-text">
+        <h3>Stage 6: Play blind</h3>
+        <p class="ln-goal">Mate with queen and rook, win a pawn ending, then play whole games with the board hidden.</p>
+        <p>You need all of it at once here, against an opponent who answers. Start with the basic mates, then fade the board step by step. <span data-claim="endgame-limits kqk krk">Hard starts of the queen and rook mates allow a few more moves than the targets listed here; the game shows the limit for each start.</span></p>
+      </div>
+      <ul class="ln-items">
+        <li><button type="button" class="ln-item" data-go="play" data-id="kqk"><span class="ln-item-name">Queen mate</span><span class="ln-item-meta" data-target="kqk">mate within 10 moves</span></button></li>
+        <li><button type="button" class="ln-item" data-go="play" data-id="krk"><span class="ln-item-name">Rook mate</span><span class="ln-item-meta" data-target="krk">mate within 16 moves</span></button></li>
+        <li><button type="button" class="ln-item" data-go="play" data-id="kpk"><span class="ln-item-name">Pawn ending</span><span class="ln-item-meta" data-target="kpk">promote within 30 moves</span></button></li>
+        <li><button type="button" class="ln-item" data-go="play" data-mode="game"><span class="ln-item-name">Win a blind game</span><span class="ln-item-meta" data-target="blind-game">win at “Move list only” or harder</span></button></li>
+      </ul>
+    </li>
+  </ol>
+</section>
+
+<section class="ln-sec" id="notation" aria-labelledby="notation-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="notation-h" tabindex="-1">Notation is how every move reaches you</h2>
+      <p>In a blind game every move arrives as words, so reading and saying notation has to be as easy as reading a sentence.</p>
+      <h3>A square is a file and a rank</h3>
+      <p data-claim="gd-files-ranks">Files are the columns a to h, from White’s left to right. Ranks are the rows 1 to 8, counted from White’s side. A square is its file then its rank: e4. White starts on ranks 1 and 2, Black on 7 and 8.</p>
+      <h3>A move is a piece and a square</h3>
+      <ul>
+        <li><span data-claim="gd-san pieces">Pieces are capital letters: K king, Q queen, R rook, B bishop, N knight.</span> <span data-claim="move start e4 P e4">Pawns have none: <span class="notation">e4</span> means a pawn moves to e4</span>.</li>
+        <li data-claim="gd-san capture"><span class="notation">x</span> marks a capture: <span class="notation">Nxe5</span>. A pawn capture names the file the pawn left: <span class="notation">exd5</span>.</li>
+        <li data-claim="gd-san check"><span class="notation">+</span> is check and <span class="notation">#</span> is checkmate: <span class="notation">Qh5+</span>, <span class="notation">Qxf7#</span>.</li>
+        <li data-claim="gd-san castle"><span class="notation">O-O</span> castles kingside, <span class="notation">O-O-O</span> queenside.</li>
+        <li data-claim="gd-san promotion"><span class="notation">=</span> marks a promotion: <span class="notation">e8=Q</span>.</li>
+        <li data-claim="gd-san passant">En passant is written like any pawn capture, <span class="notation">exd6</span>, sometimes followed by e.p.</li>
+        <li data-claim="gd-san two">When two pieces of the same kind can reach the square, add the file the moving one starts from, <span class="notation">Nbd7</span>, or its rank if they share a file, <span class="notation">R1e2</span>.</li>
+        <li data-claim="gd-numbers">Moves are numbered in pairs, <span class="notation">1.e4 e5 2.Nf3 Nc6</span>, and <span class="notation">12...Nf6</span> is Black’s 12th move.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3>Say the piece, then the square</h3>
+      <p>Name the piece and the square. Add “takes” for a capture and “check” after a check. These are the words this app uses when it reads a move to you. Only the drill Follow the moves also says “pawn” before the move of a pawn.</p>
+      <table class="ln-say">
+        <thead><tr><th scope="col">Written</th><th scope="col">Spoken</th></tr></thead>
+        <tbody>
+          <tr><td class="notation">e4</td><td data-claim="say e4">e4</td></tr>
+          <tr><td class="notation">Nf3</td><td data-claim="say Nf3">knight f3</td></tr>
+          <tr><td class="notation">Bxc6</td><td data-claim="say Bxc6">bishop takes c6</td></tr>
+          <tr><td class="notation">exd5</td><td data-claim="say exd5">e-pawn takes d5</td></tr>
+          <tr><td class="notation">Qh5+</td><td data-claim="say Qh5+">queen h5, check</td></tr>
+          <tr><td class="notation">Nbd7</td><td data-claim="say Nbd7">b-knight to d7</td></tr>
+          <tr><td class="notation">O-O</td><td data-claim="say O-O">castles kingside</td></tr>
+          <tr><td class="notation">e8=Q</td><td data-claim="say e8=Q">e8, promotes to queen</td></tr>
+        </tbody>
+      </table>
+      <p data-claim="gd-radio knight_to_foxtrot_three Nf3">Several file letters rhyme: b, c, d, e and g all end in an “ee” sound. When a letter is misheard, use the radio alphabet: alpha, bravo, charlie, delta, echo, foxtrot, golf, hotel. Voice input in this app understands it too, so <kbd data-claim="parse start Nf3">knight to foxtrot three</kbd> plays Nf3.</p>
+      <h3>Type or say your moves in this app</h3>
+      <p>Wherever the app asks for a move, type it and press <kbd>Enter</kbd>. Any of these forms works:</p>
+      <ul>
+        <li><b>Notation:</b> <kbd data-claim="parse start Nf3">Nf3</kbd> <kbd data-claim="parse open exd5">exd5</kbd> <kbd data-claim="parse castle O-O">O-O</kbd> <kbd data-claim="parse promo e8=Q">e8=Q</kbd>. Lower case works too, as in <kbd data-claim="parse start Nf3">nf3</kbd>, but <span data-claim="b-ambiguous">type a capital B for a bishop: a lower-case b can also mean the b-pawn</span>.</li>
+        <li><b>Coordinates</b>, the square a piece leaves and the square it goes to: <kbd data-claim="parse start Nf3">g1f3</kbd> <kbd data-claim="parse start e4">e2-e4</kbd>, and <kbd data-claim="parse promo e8=Q">e7e8q</kbd> to promote.</li>
+        <li><b>Words:</b> <kbd data-claim="parse start Nf3">knight to f3</kbd> <kbd data-claim="parse open exd5">e takes d5</kbd> <kbd data-claim="parse castle O-O">castle kingside</kbd> <kbd data-claim="parse promo e8=Q">e8 queen</kbd>.</li>
+        <li><b>Your voice:</b> where voice input is available, a <span data-claim="ui play play-mic">Speak</span> button appears beside the move box. Press it and say the move in words; the app shows what it heard.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="ln-sec" id="squares" aria-labelledby="squares-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="squares-h" tabindex="-1">Know each square’s place and colour without counting</h2>
+      <p>Hearing f7 should bring up its place and its colour at once, from either side of the board. A handful of anchors gets you there, and the drills make them automatic.</p>
+      <h3>Corners and queens fix the colours</h3>
+      <ul>
+        <li><span data-claim="dark a1; gd-left-corner a1 h8">a1 is dark. Each player has a dark square in the left-hand corner: a1 for White, h8 for Black.</span></li>
+        <li><span data-claim="gd-right-corner h1 a8">Light on the right: the right-hand corners, h1 for White and a8 for Black, are light.</span></li>
+        <li><span data-claim="piece d1 wQ start; piece d8 bQ start; own-colour d1 start; own-colour d8 start">The queen starts on her own colour: <span data-claim="light d1">the white queen on d1, a light square</span>, <span data-claim="dark d8">the black queen on d8, a dark one</span>.</span></li>
+      </ul>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" data-marks="h1:hint,a8:hint,d1:hint,d8:hint" aria-label="Starting position with h1, a8, d1 and d8 ringed"></div>
+      <figcaption><span data-claim="gd-ringed-corners h1 a8">The ringed corners h1 and a8 are light.</span> <span data-claim="gd-queens-stand d1 d8">The white queen stands on light d1, the black queen on dark d8.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="ln-row ln-row2">
+    <div class="ln-text">
+      <h3>Each long diagonal is a single colour</h3>
+      <ul>
+        <li data-claim="gd-long-diagonals colours">The long diagonals each have one colour: <span data-claim="diag-colour a1 h8 dark">a1–h8 is all dark</span>, <span data-claim="diag-colour h1 a8 light">h1–a8 all light</span>.</li>
+        <li data-claim="gd-long-diagonals centre">They cross in the centre: <span data-claim="dark d4 e5">d4 and e5 are dark</span>, <span data-claim="light e4 d5">e4 and d5 light</span>.</li>
+      </ul>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="8/8/8/8/8/8/8/8 w - - 0 1" data-arrows="a1-h8:alt,h1-a8" data-marks="d4:hint,e5:hint,e4:hint,d5:hint" aria-label="Empty board with arrows along the two long diagonals and the four centre squares ringed"></div>
+      <figcaption data-claim="gd-long-diagonals arrows">The arrows follow the two long diagonals: <span data-claim="diag-colour a1 h8 dark">a1–h8, all dark</span>, and <span data-claim="diag-colour h1 a8 light">h1–a8, all light</span>.</figcaption>
+    </figure>
+    <div class="ln-text">
+      <h3>The parity rule works for any square</h3>
+      <p><span data-claim="rule colour-parity">Number the files a = 1 to h = 8 and add the rank. An even total is a dark square, an odd total a light one.</span></p>
+      <ul>
+        <li><span data-claim="sum e4 9; light e4">e4: 5 + 4 = 9, odd, so light.</span></li>
+        <li><span data-claim="sum g5 12; dark g5">g5: 7 + 5 = 12, even, so dark.</span></li>
+        <li><span data-claim="sum b8 10; dark b8">b8: 2 + 8 = 10, even, so dark.</span></li>
+      </ul>
+      <p><span data-claim="rule colour-oddeven">A shortcut: when the file number and the rank are both odd or both even, <span data-claim="dark c5 b2">the square is dark (c5, b2)</span>; when one is odd and the other even, <span data-claim="light a2 b1">it is light (a2, b1)</span>.</span></p>
+    </div>
+  </div>
+
+  <div class="ln-row ln-row2">
+    <div class="ln-text">
+      <h3 data-claim="gd-weak-points f7 f2">f7 and f2 are the weak points</h3>
+      <p><span data-claim="only-defender f7 e8 f2 e1 start">At the start, f7 and f2 are the weak points: each is defended only by its king, on e8 or e1.</span> <span data-claim="light f7">f7 is light</span>, <span data-claim="dark f2">f2 dark</span>. That is why <span data-claim="light c4; diagonal c4 f7">a light-squared bishop on c4 aims at f7</span>, and <span data-claim="dark c5; diagonal c5 f2">a dark-squared bishop on c5 at f2</span>.</p>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4" data-arrows="c4-f7,c5-f2:alt" data-claim="after e4 e5 Nf3 Nc6 Bc4 Bc5" aria-label="Italian Game: arrows from the bishop on c4 to f7 and from the bishop on c5 to f2"></div>
+      <figcaption>Italian Game after <span class="notation" data-moves>1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5</span>. <span data-claim="attacks c4 f7; attacks c5 f2; same-colour c4 f7 c5 f2; only-defender f7 e8 f2 e1">The bishop on c4 hits f7 and the one on c5 hits f2, the weak pawn on its own colour. Both pawns are still guarded only by their kings, on e8 and e1.</span></figcaption>
+    </figure>
+    <div class="ln-text">
+      <h3>From Black’s side the board turns around</h3>
+      <p><span data-claim="view black a1 top-right; view black h8 bottom-left">Seen from Black, the board turns around: a1 is the top right-hand corner, h8 the bottom left, and the files run from h to a, left to right.</span> <span data-claim="gd-names-stay">Names and colours do not change, only where they sit in your view.</span> When you play Black, picture the board from Black’s side, and drill it that way: <span data-claim="option find-square side; option name-square side">Find the square and Name the square have the setting “Board seen from”, with the values “White”, “Black” and “Random”.</span> Square colour asks without a board, so it trains both sides at once.</p>
+    </div>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="drills" data-id="square-color">Square colour</button>
+      <button type="button" class="btn" data-go="drills" data-id="find-square">Find the square</button>
+      <button type="button" class="btn" data-go="drills" data-id="name-square">Name the square</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="lines" aria-labelledby="lines-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="lines-h" tabindex="-1">Diagonals and lines follow simple counting rules</h2>
+      <h3>Same diagonal means equal steps</h3>
+      <p><span data-claim="rule diagonal-equal-steps">Two squares share a diagonal when they are as many files apart as ranks apart.</span> <span data-claim="diagonal b2 g7; steps b2 g7 5 5">b2 and g7: 5 files and 5 ranks, so the same diagonal.</span> <span data-claim="not-diagonal b2 g8; steps b2 g8 5 6">b2 and g8: 5 files and 6 ranks, so not.</span></p>
+      <p><span data-claim="rule diagonal-colour">A quicker first check: a diagonal never changes colour, so squares of different colours never share one.</span> <span data-claim="dark b2">b2 is dark</span> and <span data-claim="light g8">g8 light</span>.</p>
+      <h3>Diagonals are named by their ends</h3>
+      <p><span data-claim="gd-diagonal-names">Players name a diagonal by its two end squares: the long diagonals a1–h8 and h1–a8, the a2–g8 diagonal that a bishop on c4 uses against f7, the c1–h6 diagonal of White’s dark-squared bishop.</span> <span data-claim="rule two-diagonals; on c4 a2 g8; on c4 f1 a6; ends f1 a6">Every square except the four corners lies on two diagonals: a bishop on c4 stands on a2–g8 and f1–a6.</span></p>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="8/8/8/8/8/8/8/2B5 w - - 0 1" data-marks="h6:hint,a3:hint,b2:path" data-labels="d2:1,e3:2,f4:3,g5:4,h6:5" data-claim="labels-steps c1" aria-label="A bishop on c1; the squares d2 to h6 are numbered 1 to 5, and h6 and a3 are ringed"></div>
+      <figcaption><span data-claim="gd-two-diagonals c1 h6 a3">A bishop on c1 sits on two diagonals, c1–h6 and c1–a3, both dark like c1. Each step moves one file and one rank, so h6 is 5 files and 5 ranks away.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3>A diagonal ends at the nearer edge</h3>
+      <p><span data-claim="rule diagonal-ends">Count how far the square is from the edge in the direction you are going: files to the side edge, ranks to the top or bottom edge. The smaller number is how far the diagonal runs, and that edge is where it ends.</span></p>
+      <ul>
+        <li><span data-claim="ray d2 up-right h6 4">From d2 going up and right: 4 files to the h-file, 6 ranks to the 8th rank. It ends after 4 steps, on h6.</span></li>
+        <li><span data-claim="ray e4 down-left b1 3">From e4 going down and left: 4 files to the a-file, 3 ranks to the 1st rank. It ends after 3 steps, on b1.</span></li>
+      </ul>
+      <h3>A line is open or blocked</h3>
+      <p>Squares with the same letter share a file; squares with the same number share a rank. A rook or queen sees along them up to the first piece in the way. <span data-claim="between d1 d8 6">A line is open only if every square between is empty: from d1 to d8, that is the 6 squares d2 to d7.</span> The same holds for a bishop or queen on a diagonal, where the letter and the number both change with every step: <span data-claim="gd-between-diagonal b2 g7">from b2 to g7, that is the 4 squares c3, d4, e5 and f6.</span></p>
+    </div>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="drills" data-id="same-diagonal">Same diagonal?</button>
+      <button type="button" class="btn" data-go="drills" data-id="diagonal-end">Diagonal ends</button>
+      <button type="button" class="btn" data-go="drills" data-id="line-of-sight">Line of sight</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="knights" aria-labelledby="knights-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="knights-h" tabindex="-1">Knight distances come down to a few facts</h2>
+      <p><span data-claim="gd-knight-lines">A knight does not move along a line, so you cannot trace it.</span> Learn its distances as facts, and plan routes with a method.</p>
+      <h3>Facts to know by heart</h3>
+      <ul>
+        <li><span data-claim="rule knight-colour">Every jump changes the colour of the knight’s square. An odd number of moves ends on the other colour and an even number on the same one, so squares of the same colour are 2, 4 or 6 moves apart, and squares of different colours 1, 3 or 5.</span></li>
+        <li><span data-claim="rule knight-orthogonal; knight e4 e5 3">A square straight next to the knight, like e4 to e5, takes 3 moves.</span></li>
+        <li><span data-claim="rule knight-diagonal; knight e4 f5 2; knight a1 b2 4">A square diagonally next to it, like e4 to f5, takes 2, except a corner and its diagonal neighbour, like a1 to b2, which takes 4.</span></li>
+        <li><span data-claim="rule knight-two-diagonal; knight e4 g6 4; rule knight-two-straight; knight e4 e6 2">Two squares away diagonally, like e4 to g6, takes 4 moves; two squares away in a straight line, like e4 to e6, takes 2.</span></li>
+        <li><span data-claim="rule knight-max; knight a1 h8 6">Corner to opposite corner, a1 to h8, takes 6, the most any two squares need.</span></li>
+        <li>For most other pairs that are not one jump apart, the colours decide. <span data-claim="rule kn-table">On the same colour the knight needs 2 moves if the squares are at most four files and four ranks apart, and 4 if they are farther apart. On different colours it needs 3.</span></li>
+        <li>The exceptions take two moves more: <span data-claim="gd-knight-exceptions a1 e5 a1 h1">4 for squares four steps apart on a diagonal, like a1 and e5, and 5 for squares of different colours that are seven files or seven ranks apart, or six and five, like a1 and h1.</span></li>
+      </ul>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="8/8/8/8/3N4/8/8/8 w - - 0 1" data-knight-from="d4" aria-label="A knight on d4; every other square shows how many moves the knight needs to reach it"></div>
+      <figcaption><span data-claim="knight d4 d5 3; knight d4 e5 2">How many moves a knight on d4 needs to reach each square. The straight neighbour d5 takes 3, the diagonal neighbour e5 takes 2.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3>Plan a route from both ends</h3>
+      <ul>
+        <li>Get the count first, from the facts above.</li>
+        <li>List the squares one jump from the start, and the squares one jump from the target.</li>
+        <li><span data-claim="gd-two-lists">A square on both lists gives a two-move route; a jump from one list to the other gives three.</span> For four, look for a square that is one jump from a square on each list.</li>
+      </ul>
+      <p class="ln-example"><span data-claim="knight c3 c4 3; jumps c3 a2 a4 b1 b5 d1 d5 e2 e4; jumps c4 a3 a5 b2 b6 d2 d6 e3 e5; route c3 e4 d2 c4">Example: c3 to c4 are straight neighbours, so 3 moves. One jump from c3: a2, a4, b1, b5, d1, d5, e2, e4. One jump from c4: a3, a5, b2, b6, d2, d6, e3, e5. From e4 the knight jumps to d2, so the route is c3–e4–d2–c4.</span></p>
+      <p><span data-claim="gd-regroup b1 d2 f1 g3">A well-known regrouping in closed positions takes three moves, b1–d2–f1–g3, and brings the queen’s knight to the kingside.</span></p>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="8/8/8/8/8/8/8/N7 w - - 0 1" data-knight-from="a1" aria-label="A knight on a1; every other square shows how many moves the knight needs to reach it"></div>
+      <figcaption><span data-claim="knight a1 b2 4; knight a1 h8 6">From the corner a1, the diagonal neighbour b2 takes 4 moves and the opposite corner h8 takes 6.</span></figcaption>
+    </figure>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="drills" data-id="knight-jump">Knight jump?</button>
+      <button type="button" class="btn" data-go="drills" data-id="knight-distance">Knight distance</button>
+      <button type="button" class="btn" data-go="drills" data-id="knight-route">Knight route</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="following-moves" aria-labelledby="following-moves-h">
+  <div class="ln-row ln-row2">
+    <div class="ln-text">
+      <h2 id="following-moves-h" tabindex="-1">Follow a game by updating only what changed</h2>
+      <p>Following moves that are read to you is the core skill of blind play. Do not try to see the whole board again after every move. Change what moved, then check what that changed.</p>
+      <h3>After each move, ask</h3>
+      <ul>
+        <li>What moved, and from where to where?</li>
+        <li>What does it attack now?</li>
+        <li>What did it uncover? A piece that moves can open a line for a bishop, rook or queen behind it.</li>
+        <li>What does it no longer guard?</li>
+      </ul>
+    </div>
+    <figure class="ln-fig">
+      <div class="static-board" data-fen="r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3" data-marks="f1:last,b5:last" data-arrows="b5-c6,f3-e5,c6-e5:alt" data-claim="after e4 e5 Nf3 Nc6 Bb5" aria-label="Position after 3.Bb5, with arrows from b5 to c6, from f3 to e5 and from c6 to e5"></div>
+      <figcaption><span class="notation" data-moves>1.e4 e5 2.Nf3 Nc6 3.Bb5</span>, read with those questions. <span data-claim="gd-moved f1 b5; attacks b5 c6; only-defender e5 c6">What moved: the bishop, from f1 to b5. What it attacks: the knight on c6, the only defender of e5.</span> <span data-claim="castle-next w O-O">What it cleared: f1 is empty, so White can castle on the next move.</span> What it no longer guards: <span data-claim="gd-guards-no-more g2">the pawn on g2, because from b5 the bishop does not reach it.</span></figcaption>
+    </figure>
+    <div class="ln-text">
+      <h3>Keep a skeleton and landmarks</h3>
+      <ul>
+        <li><b>Count material</b> after every capture: “even”, “White a pawn up”.</li>
+        <li><b>Pawns are the skeleton.</b> <span data-claim="gd-pawns-forward">They move rarely and never backwards.</span> Fix where they stand first, then hang the pieces on them.</li>
+        <li><b>Landmarks:</b> where both kings are, the open files, the long diagonals, any piece aimed at a king.</li>
+        <li><b>Picture openings move by move.</b> When you follow an opening you know, see each move happen instead of reciting the sequence. The whole opening then becomes one familiar picture.</li>
+      </ul>
+      <h3>When the picture fades, replay</h3>
+      <p>Go back to move one and replay the game in your head. The moves are easier to hold than the position, and replaying them rebuilds it.</p>
+    </div>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="drills" data-id="move-memory">Follow the moves</button>
+      <button type="button" class="btn" data-go="drills" data-id="recall">Position recall</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="in-game" aria-labelledby="in-game-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="in-game-h" tabindex="-1">In a blind game, slow down and check the board</h2>
+      <h3>Set yourself up</h3>
+      <ul>
+        <li><b>Play openings you know.</b> Familiar positions are already in memory, so your effort goes into the new moves.</li>
+        <li><b>Start small.</b> Win the queen mate, the rook mate and the pawn ending blind first, in that order. Then play reduced material: the starting positions include “<span data-claim="setup pawns">Kings and pawns</span>”, “<span data-claim="setup rooks">Rooks and pawns</span>” and “<span data-claim="setup minors">Minor pieces and pawns</span>”.</li>
+        <li><b>Fade the board in steps:</b> “<span data-claim="blind 0">Full board</span>”, “<span data-claim="blind 1">Dots</span>” <span data-claim="gd-dots">(you see where the pieces stand but not what they are)</span>, “<span data-claim="blind 2">Empty board</span>”, “<span data-claim="blind 3">Move list only</span>”, then “<span data-claim="blind 4">Fully blind</span>”.</li>
+      </ul>
+      <h3>Check the board in a fixed order</h3>
+      <p>Every few moves, and before any big decision, recite the position in a fixed order: king, queen, rooks, bishops, knights, then pawns from the a-file to the h-file. First your pieces, then your opponent’s. For example:</p>
+      <p class="ln-recite" data-claim="recital">King g1, queen d1, rooks a1 and f1, bishops c4 and e3, knight f3, pawns a2, b2, c3, d4, f2, g2 and h2.</p>
+      <p>If you cannot finish the list, stop and rebuild before you move: replay the moves, or open the <span data-claim="ui play play-aid-mine">My pieces</span> or <span data-claim="ui play play-aid-all">All pieces</span> list in the game. <span data-claim="board-look mine all">Each use counts as a board look in your result</span>, so the help stays honest. In a game at “<span data-claim="blind 2">Empty board</span>” or harder, the app also stops every ten moves and asks you where one of your pieces stands, unless you switch “<span data-claim="ui-has play play-quiz-row">Board check every 10 moves</span>” off before you start. <span data-claim="quiz-tap">Type the square, or at “<span data-claim="blind 2">Empty board</span>” pick it on the board.</span></p>
+    </div>
+  </div>
+
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3>Check every move before you play it</h3>
+      <ul>
+        <li><b>Is it legal?</b> The piece really stands there, its path is clear, and your king is not left in check.</li>
+        <li><b>Is it safe?</b> What attacks the square you are going to, and what does the moving piece stop guarding?</li>
+        <li><b>What did the last move change?</b> Ask the questions from <a href="#following-moves">Following moves</a> about your opponent’s move before you choose yours.</li>
+        <li><b>Checks, captures, threats:</b> list them, for both sides.</li>
+      </ul>
+      <h3>What the app tells you after a move</h3>
+      <ul>
+        <li><b>Your move in words.</b> A move typed in words or spoken is shown back with both squares, for example <span data-claim="echo start Nf3">“You played: knight g1 to f3.”</span>, so a misheard move does not go unnoticed. With “<span data-claim="ui play play-voice-wrap">Speak moves</span>” ticked, a spoken move is also said back before the computer’s answer: <span data-claim="spoken start Nf3 Nf6">“You played knight g1 to f3. Computer: knight f6.”</span></li>
+        <li><b>A refused move.</b> At “<span data-claim="blind 3">Move list only</span>” and “<span data-claim="blind 4">Fully blind</span>”, an illegal move gets only a short answer, such as <span data-claim="refusal">“That move isn’t legal here.”</span> The full reason could tell you where pieces stand, so it appears only when you press <span data-claim="ui play play-why">Explain</span> or type <kbd data-claim="command explain">why</kbd>. <span data-claim="board-look explain">That counts as a board look too.</span></li>
+      </ul>
+      <h3>Habits that save games</h3>
+      <ul>
+        <li><b>Simplify when unsure.</b> Every trade leaves less to remember.</li>
+        <li><b>Watch the pawns.</b> Under time pressure players lose track of pieces, pawns first. Include the pawns in every board check.</li>
+        <li><b>Zoom in.</b> Work on the part of the board where the play is, rather than <span data-claim="gd-all-squares">all 64 squares</span> at once, then do a full board check before you commit.</li>
+        <li><b>Review afterwards.</b> When a game ends, the app shows the board and lets you step through every move. Find the first moment your picture and the real board differed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="play" data-id="kqk">Queen mate</button>
+      <button type="button" class="btn" data-go="play" data-id="krk">Rook mate</button>
+      <button type="button" class="btn" data-go="play" data-id="kpk">Pawn ending</button>
+      <button type="button" class="btn dark" data-go="play" data-mode="game">Play a blind game</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="patterns" aria-labelledby="patterns-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="patterns-h" tabindex="-1">Recognize mating patterns from a description</h2>
+      <p>Blind, you cannot scan the board for a mate: the pattern has to come to you from a few words. Learn each one as a sentence that says where the king is, what hems it in, and which piece gives the check.</p>
+    </div>
+  </div>
+  <div class="ln-pats">
+    <figure class="ln-pat">
+      <div class="static-board" data-fen="4R1k1/5ppp/8/8/8/8/5PPP/6K1 b - - 1 1" data-arrows="e1-e8" data-marks="g8:check" data-claim="mate" aria-label="Back-rank mate: a white rook on e8 checks the black king on g8, which is shut in by its pawns on f7, g7 and h7"></div>
+      <figcaption>
+        <h3>Back-rank mate</h3>
+        <p><span data-claim="gd-back-rank">A rook or queen checks along the back rank, and the king’s own pawns block its escape: here a rook on e8 against a king on g8 behind pawns on f7, g7 and h7.</span></p>
+      </figcaption>
+    </figure>
+    <figure class="ln-pat">
+      <div class="static-board" data-fen="6rk/5Npp/8/8/8/8/8/6K1 b - - 1 1" data-arrows="g5-f7" data-marks="h8:check" data-claim="mate" aria-label="Smothered mate: a white knight on f7 checks the black king on h8, surrounded by its rook on g8 and pawns on g7 and h7"></div>
+      <figcaption>
+        <h3>Smothered mate</h3>
+        <p><span data-claim="gd-smothered">A knight checks a king whose every flight square is taken by its own pieces: the king on h8, a rook on g8, pawns on g7 and h7, the knight on f7.</span></p>
+      </figcaption>
+    </figure>
+    <figure class="ln-pat">
+      <div class="static-board" data-fen="7k/7R/5N2/8/8/8/8/6K1 b - - 1 1" data-arrows="a7-h7" data-marks="h8:check" data-claim="mate" aria-label="Arabian mate: a white rook on h7 checks the black king on h8, protected by a knight on f6"></div>
+      <figcaption>
+        <h3>Arabian mate</h3>
+        <p><span data-claim="gd-arabian">Rook and knight against a king in the corner on h8: the rook on h7 checks from the square next to it and covers g7, and the knight on f6 guards both the rook and g8.</span></p>
+      </figcaption>
+    </figure>
+    <figure class="ln-pat">
+      <div class="static-board" data-fen="2kr4/3n4/B1p5/8/5B2/8/8/6K1 b - - 1 1" data-arrows="d3-a6" data-marks="c8:check" data-claim="mate" aria-label="Boden's mate: white bishops on a6 and f4 mate the black king on c8, which is blocked by its rook on d8 and knight on d7"></div>
+      <figcaption>
+        <h3>Boden’s mate</h3>
+        <p><span data-claim="gd-two-bishops">Two bishops on crossing diagonals mate a king boxed in by its own pieces, often after it castled queenside: here the king on c8, hemmed in by its rook on d8 and knight on d7. The bishop on a6 checks along b7, and the one on f4 covers b8 and c7.</span></p>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="ln-row">
+    <div class="ln-text">
+      <h3>More patterns to know by name</h3>
+      <dl class="ln-dl">
+        <dt>Anastasia’s mate</dt>
+        <dd>A knight takes the king’s flight squares while a rook or queen mates along the edge file; the king’s own pawn closes the last gap.</dd>
+        <dt>Epaulette mate</dt>
+        <dd>The king is boxed in on both sides by its own pieces, often its rooks, and a queen gives mate from in front.</dd>
+        <dt>Opera mate</dt>
+        <dd>A rook mates on the back rank, protected by a bishop, while one of the defender’s own pieces blocks the king’s escape.</dd>
+        <dt>Two-rook mate</dt>
+        <dd>Two rooks, or a queen and a rook, take turns to give check and push the king to the edge one rank at a time.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="puzzles" data-id="patterns">Mating patterns</button>
+      <button type="button" class="btn" data-go="puzzles" data-id="mate1">Blind mate in one</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="mistakes" aria-labelledby="mistakes-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="mistakes-h" tabindex="-1">Most blind errors are of a few kinds, each with a fix</h2>
+      <p>Knowing them in advance makes them much easier to catch.</p>
+    </div>
+  </div>
+  <ul class="ln-mis">
+    <li>
+      <h3>Ghost pieces</h3>
+      <div>
+        <p>A captured piece lives on in your picture and later seems to defend or block something.</p>
+        <p class="ln-fix"><b>Fix:</b> when you hear “takes”, say which piece left the board, and recount the material.</p>
+      </div>
+    </li>
+    <li>
+      <h3>Drifting pawns</h3>
+      <div>
+        <p>Pawn moves are small and easy to miss; after a few exchanges you no longer know which ones advanced.</p>
+        <p class="ln-fix"><b>Fix:</b> recite the pawns file by file, a to h, at every board check.</p>
+      </div>
+    </li>
+    <li>
+      <h3>Mixing up the b- and g-files</h3>
+      <div>
+        <p>b and g are each the second file from an edge, so they swap places when the board turns around, and spoken aloud the letters rhyme.</p>
+        <p class="ln-fix"><b>Fix:</b> tie each letter to its side of the board: <span data-claim="gd-knight-squares b1 g1">the knight on b1 starts on the queen’s side, the one on g1 on the king’s side.</span> Say bravo and golf, and practise from Black’s side as well.</p>
+      </div>
+    </li>
+    <li>
+      <h3>Misjudged edge diagonals</h3>
+      <div>
+        <p><span data-claim="gd-near-edge b1 h7 h8">Near the edge a diagonal easily ends a square early or late in your head: a bishop on b1 reaches h7, not h8, which belongs to the long diagonal a1–h8.</span></p>
+        <p class="ln-fix"><b>Fix:</b> count to the nearer edge, as in <a href="#lines">Lines</a>, and run the Diagonal ends drill.</p>
+      </div>
+    </li>
+    <li>
+      <h3>Forgetting the castled rook</h3>
+      <div>
+        <p><span data-claim="castle w O-O g1 f1; castle w O-O-O c1 d1; castle b O-O g8 f8; castle b O-O-O c8 d8">Castling moves two pieces. After O-O the king is on g1 and the rook on f1 (g8 and f8 for Black); after O-O-O, the king is on c1 and the rook on d1 (c8 and d8).</span></p>
+        <p class="ln-fix"><b>Fix:</b> when you hear “castles”, move the rook as well, out loud.</p>
+      </div>
+    </li>
+    <li>
+      <h3>En passant</h3>
+      <div>
+        <p><span data-claim="en-passant e5 d5 d6">The captured pawn is not on the square the capturing pawn lands on. When a white pawn on e5 takes en passant after …d5, it lands on d6 and the black pawn disappears from d5.</span></p>
+        <p class="ln-fix"><b>Fix:</b> the move is said like any other pawn capture, so watch for a pawn that takes on an empty square. <span data-claim="gd-en-passant-fix">First take off the pawn that just moved two squares, then put the capturing pawn on the square it skipped.</span></p>
+      </div>
+    </li>
+    <li>
+      <h3>Promotions</h3>
+      <div>
+        <p data-claim="gd-promotes">A pawn vanishes and a new piece appears, and it is not always a queen.</p>
+        <p class="ln-fix"><b>Fix:</b> say the new piece and its square aloud, and take the pawn off your list.</p>
+      </div>
+    </li>
+    <li>
+      <h3>Long forcing lines</h3>
+      <div>
+        <p>A run of checks and captures changes many squares at once, and the picture breaks.</p>
+        <p class="ln-fix"><b>Fix:</b> when the sequence ends, do a full board check and count the material before you move.</p>
+      </div>
+    </li>
+  </ul>
+  <div class="ln-go">
+    <span class="ln-go-l">Practise</span>
+    <span class="ln-go-b">
+      <button type="button" class="btn" data-go="drills" data-id="find-square">Find the square</button>
+      <button type="button" class="btn" data-go="drills" data-id="diagonal-end">Diagonal ends</button>
+      <button type="button" class="btn" data-go="drills" data-id="move-memory">Follow the moves</button>
+    </span>
+  </div>
+</section>
+
+<section class="ln-sec" id="plan" aria-labelledby="plan-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="plan-h" tabindex="-1" data-claim="gd-plan heading">Four weeks of short daily sessions</h2>
+      <p>Practise five or six days a week, 20 to 25 minutes at a time: a warm-up, the main work, and a short finish. Move on when you reach the targets, not when the week ends; some weeks will take longer, and that is fine.</p>
+    </div>
+  </div>
+  <ol class="ln-weeks">
+    <li class="ln-week">
+      <div class="ln-week-head">
+        <p class="ln-week-n">Week 1</p>
+        <h3>Squares become instant</h3>
+        <p class="ln-week-total" data-claim="minutes 20">20 minutes a day</p>
+      </div>
+      <ul class="ln-steps">
+        <li><span class="ln-min" data-min="5">5 min</span><span>Square colour, about five runs.</span></li>
+        <li><span class="ln-min" data-min="10">10 min</span><span>Find the square, then Name the square, about five runs each. Begin from White’s side. When you reach a target there, set “Board seen from” to “Black”.</span></li>
+        <li><span class="ln-min" data-min="5">5 min</span><span>Read <a href="#notation">Notation</a> and <a href="#squares">Squares</a> in this guide, or replay an opening you know in your head.</span></li>
+      </ul>
+      <div class="ln-week-goal">
+        <p class="ln-week-l">Move on when you reach</p>
+        <ul class="ln-items">
+          <li><button type="button" class="ln-item" data-go="drills" data-id="square-color"><span class="ln-item-name">Square colour</span><span class="ln-item-meta" data-target="square-color">25 correct in 30 s</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="find-square"><span class="ln-item-name">Find the square</span><span class="ln-item-meta" data-target="find-square">20 correct in 30 s</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="name-square"><span class="ln-item-name">Name the square</span><span class="ln-item-meta" data-target="name-square">15 correct in 30 s</span></button></li>
+        </ul>
+      </div>
+    </li>
+    <li class="ln-week">
+      <div class="ln-week-head">
+        <p class="ln-week-n">Week 2</p>
+        <h3>Lines and knight jumps</h3>
+        <p class="ln-week-total" data-claim="minutes 20">20 minutes a day</p>
+      </div>
+      <ul class="ln-steps">
+        <li><span class="ln-min" data-min="5">5 min</span><span>Square colour, to warm up.</span></li>
+        <li><span class="ln-min" data-min="10">10 min</span><span>One day the two diagonal drills, the next the three knight drills.</span></li>
+        <li><span class="ln-min" data-min="5">5 min</span><span>Queen mate, at “<span data-claim="blind 0">Full board</span>” or “<span data-claim="blind 1">Dots</span>”.</span></li>
+      </ul>
+      <div class="ln-week-goal">
+        <p class="ln-week-l">Move on when you reach</p>
+        <ul class="ln-items">
+          <li><button type="button" class="ln-item" data-go="drills" data-id="same-diagonal"><span class="ln-item-name">Same diagonal?</span><span class="ln-item-meta" data-target="same-diagonal">20 correct in 30 s</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="diagonal-end"><span class="ln-item-name">Diagonal ends</span><span class="ln-item-meta" data-target="diagonal-end">9 of 10 correct</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="knight-jump"><span class="ln-item-name">Knight jump?</span><span class="ln-item-meta" data-target="knight-jump">20 correct in 30 s</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="knight-distance"><span class="ln-item-name">Knight distance</span><span class="ln-item-meta" data-target="knight-distance">9 of 10 correct</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="knight-route"><span class="ln-item-name">Knight route</span><span class="ln-item-meta" data-target="knight-route">7 of 8 correct</span></button></li>
+        </ul>
+      </div>
+    </li>
+    <li class="ln-week">
+      <div class="ln-week-head">
+        <p class="ln-week-n">Week 3</p>
+        <h3>Pieces and moves in your head</h3>
+        <p class="ln-week-total" data-claim="minutes 20">20 minutes a day</p>
+      </div>
+      <ul class="ln-steps">
+        <li><span class="ln-min" data-min="5">5 min</span><span>Knight distance or Diagonal ends, to warm up.</span></li>
+        <li><span class="ln-min" data-min="10">10 min</span><span>Line of sight, then Follow the moves.</span></li>
+        <li><span class="ln-min" data-min="5">5 min</span><span>Queen mate at “<span data-claim="blind 2">Empty board</span>”, or a few puzzles from Mating patterns. The app counts a win at any setting, so move on only when you have won at “<span data-claim="blind 2">Empty board</span>”.</span></li>
+      </ul>
+      <div class="ln-week-goal">
+        <p class="ln-week-l">Move on when you reach</p>
+        <ul class="ln-items">
+          <li><button type="button" class="ln-item" data-go="drills" data-id="line-of-sight"><span class="ln-item-name">Line of sight</span><span class="ln-item-meta" data-target="line-of-sight">11 of 12 correct</span></button></li>
+          <li><button type="button" class="ln-item" data-go="drills" data-id="move-memory"><span class="ln-item-name">Follow the moves</span><span class="ln-item-meta" data-target="move-memory">level 4 of 6</span></button></li>
+          <li><button type="button" class="ln-item" data-go="play" data-id="kqk"><span class="ln-item-name">Queen mate</span><span class="ln-item-meta" data-target="kqk">mate within 10 moves</span></button></li>
+        </ul>
+      </div>
+    </li>
+    <li class="ln-week">
+      <div class="ln-week-head">
+        <p class="ln-week-n">Week 4</p>
+        <h3>Solve and play blind</h3>
+        <p class="ln-week-total" data-claim="minutes 25">25 minutes a day</p>
+      </div>
+      <ul class="ln-steps">
+        <li><span class="ln-min" data-min="5">5 min</span><span>Follow the moves, at a level you pass.</span></li>
+        <li><span class="ln-min" data-min="10">10 min</span><span>Position recall, then Blind mate in one.</span></li>
+        <li><span class="ln-min" data-min="10">10 min</span><span>Rook mate or Pawn ending, at “<span data-claim="blind 2">Empty board</span>” or harder. To end the week, a game with “<span data-claim="setup pawns">Kings and pawns</span>” at “<span data-claim="blind 3">Move list only</span>”.</span></li>
+      </ul>
+      <div class="ln-week-goal">
+        <p class="ln-week-l">Move on when you reach</p>
+        <ul class="ln-items">
+          <li><button type="button" class="ln-item" data-go="drills" data-id="recall"><span class="ln-item-name">Position recall</span><span class="ln-item-meta" data-target="recall">level 4 of 6</span></button></li>
+          <li><button type="button" class="ln-item" data-go="puzzles" data-id="mate1"><span class="ln-item-name">Blind mate in one</span><span class="ln-item-meta" data-target="mate1">25 solved</span></button></li>
+          <li><button type="button" class="ln-item" data-go="play" data-id="krk"><span class="ln-item-name">Rook mate</span><span class="ln-item-meta" data-target="krk">mate within 16 moves</span></button></li>
+          <li><button type="button" class="ln-item" data-go="play" data-id="kpk"><span class="ln-item-name">Pawn ending</span><span class="ln-item-meta" data-target="kpk">promote within 30 moves</span></button></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <div class="ln-row">
+    <div class="ln-text">
+      <p class="ln-after">After four weeks, keep the five-minute warm-up, solve a few blind puzzles, and play a blind game a few times a week, raising the computer level or the blindness one step at a time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ln-sec" id="history" aria-labelledby="history-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="history-h" tabindex="-1">From three boards in 1783 to 49 in 2026</h2>
+      <p><span data-claim="note Florence">Blindfold play is older than modern chess: the first known blindfold games in Europe were played in Florence in 1265 or 1266, more than two centuries before the queen and bishop took their modern moves in the late 15th century.</span> The bars show how many blindfold games a player took on at once; the red one is the official record. Where sources disagree on a date, both are given or the date is left open.</p>
+      <p class="ln-src">Sources for Florence: <a href="https://en.wikipedia.org/wiki/Blindfold_chess" rel="noreferrer">Wikipedia</a>, <a href="https://sites.google.com/site/caroluschess/modern-history/blindfold-chess" rel="noreferrer">Carolus Chess</a>. For the modern moves: <a href="https://en.chessbase.com/post/scachs-damor-poem-part-1" rel="noreferrer">ChessBase</a>.</p>
+    </div>
+  </div>
+  <ol class="ln-tl">
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1783</p>
+      <div class="ln-tl-body">
+        <h3>Philidor, London</h3>
+        <p data-claim="note Philidor">Philidor plays blindfold games at once at the chess club in St James’s Street (Parsloe’s), in May 1783. Sources give the day as 9 or 27 May.</p>
+        <p class="ln-bar" data-claim="boards 3"><i style="--v:3"></i><span>3 boards</span></p>
+        <p class="ln-src"><a href="https://en.chessbase.com/post/philidor-at-300-chess-master-musician-and-pioneer" rel="noreferrer">ChessBase</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1858</p>
+      <div class="ln-tl-body">
+        <h3>Paul Morphy, Paris</h3>
+        <p data-claim="score 8 6 2 0">At the Café de la Régence, Morphy plays blindfold against eight of the strongest players in Paris at once: 6 wins and 2 draws.</p>
+        <p class="ln-bar" data-claim="boards 8"><i style="--v:8"></i><span>8 boards</span></p>
+        <p class="ln-src"><a href="https://en.wikipedia.org/wiki/Blindfold_chess" rel="noreferrer">Wikipedia</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1893–94</p>
+      <div class="ln-tl-body">
+        <h3>Alfred Binet’s survey</h3>
+        <p data-claim="note Binet La_Stratégie">Binet publishes the results of his survey of blindfold players, begun with a questionnaire in <i>La Stratégie</i> in 1892. He concludes that they rely on abstract knowledge of the position and verbal recall of the moves, not a photograph-like picture.</p>
+        <p class="ln-src"><a href="https://www.blindfoldchess.net/blog/2009/03/alekhines-memory-and-blindfold-chess-imagery" rel="noreferrer">blindfoldchess.net</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1900–02</p>
+      <div class="ln-tl-body">
+        <h3>Harry Nelson Pillsbury</h3>
+        <p><span data-claim="boards-text 20">20 boards in Philadelphia on 28 April 1900, a record then.</span> <span data-claim="score 21 3 11 7">In Hanover on 2 August 1902, 21 blindfold games against players from the tournament’s reserve section, a near-master field: 3 wins, 11 draws and 7 losses.</span> <span data-claim="score 22 17 4 1">In Moscow in December 1902, 22 games: 17 wins, 4 draws and 1 loss.</span></p>
+        <p class="ln-bar" data-claim="boards 22"><i style="--v:22"></i><span>22 boards</span></p>
+        <p class="ln-src"><a href="https://en.chessbase.com/post/the-truly-universal-simultaneous-master" rel="noreferrer">ChessBase</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1930</p>
+      <div class="ln-tl-body">
+        <h3>A ban in the USSR</h3>
+        <p data-claim="note USSR Hearst_and_Knott">Simultaneous blindfold exhibitions are officially banned in the USSR as a health hazard, according to a single source. Hearst and Knott’s book, listed under <a href="#further">Further reading</a>, suggests that the health risks claimed for blindfold play have been much exaggerated.</p>
+        <p class="ln-src"><a href="https://en.wikipedia.org/wiki/Blindfold_chess" rel="noreferrer">Wikipedia</a>, <a href="https://www.chesshistory.com/winter/extra/blindfold1.html" rel="noreferrer">Edward Winter’s review of the book</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1933</p>
+      <div class="ln-tl-body">
+        <h3>Alexander Alekhine, Chicago</h3>
+        <p data-claim="score 32 19 9 4">At the Chicago World’s Fair on 16 July 1933: 19 wins, 9 draws and 4 losses. Wikipedia’s article on blindfold chess gives 1934, but 1933 is better supported.</p>
+        <p class="ln-bar" data-claim="boards 32"><i style="--v:32"></i><span>32 boards</span></p>
+        <p class="ln-src"><a href="https://en.wikipedia.org/wiki/1933_in_chess" rel="noreferrer">Wikipedia</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1937</p>
+      <div class="ln-tl-body">
+        <h3>George Koltanowski, Edinburgh</h3>
+        <p data-claim="score 34 24 10 0">On 20 September 1937: 24 wins, 10 draws and no losses, in about 13½ hours.</p>
+        <p class="ln-bar" data-claim="boards 34"><i style="--v:34"></i><span>34 boards</span></p>
+        <p class="ln-src"><a href="https://www.chessscotland.com/documents/history/Koltanowski1937.htm" rel="noreferrer">Chess Scotland</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1947</p>
+      <div class="ln-tl-body">
+        <h3>Miguel Najdorf, São Paulo</h3>
+        <p data-claim="score 45 39 4 2">39 wins, 4 draws and 2 losses. The record stands until 2011.</p>
+        <p class="ln-bar" data-claim="boards 45"><i style="--v:45"></i><span>45 boards</span></p>
+        <p class="ln-src"><a href="https://en.chessbase.com/post/remembering-miguel-najdorf" rel="noreferrer">ChessBase</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">1992–2011</p>
+      <div class="ln-tl-body">
+        <h3>The Amber tournament</h3>
+        <p data-claim="note Monaco">An invitation-only event for the world’s best players, held in Monaco and nearby. From the second edition, in 1993, every pairing plays one rapid and one blindfold game.</p>
+        <p class="ln-src"><a href="https://en.wikipedia.org/wiki/Amber_chess_tournament" rel="noreferrer">Wikipedia</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">2011</p>
+      <div class="ln-tl-body">
+        <h3>Marc Lang, Sontheim an der Brenz</h3>
+        <p data-claim="score 46 25 19 2">In Germany, on 26–27 November 2011: 25 wins, 19 draws and 2 losses.</p>
+        <p class="ln-bar" data-claim="boards 46"><i style="--v:46"></i><span>46 boards</span></p>
+        <p class="ln-src"><a href="https://www.blindfoldchess.net/blog/2011/12/marc-lang-new-world-record-46-games" rel="noreferrer">blindfoldchess.net</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">2016</p>
+      <div class="ln-tl-body">
+        <h3>Timur Gareyev, Las Vegas</h3>
+        <p data-claim="score 48 35 7 6">At the University of Nevada, Las Vegas, on 3–4 December 2016: 35 wins, 7 draws and 6 losses in nearly 20 hours. Gareyev rides an exercise bike while he plays. Guinness World Records recognizes the result in March 2017, and it is still the official record.</p>
+        <p class="ln-bar ln-rec" data-claim="boards 48"><i style="--v:48"></i><span>48 boards</span></p>
+        <p class="ln-src"><a href="https://www.chess.com/news/view/timur-gareyev-plays-blindfold-on-48-boards-5729" rel="noreferrer">Chess.com</a>, <a href="https://en.chessbase.com/post/48-blindfold-boards-the-tale-behind-the-record" rel="noreferrer">ChessBase</a></p>
+      </div>
+    </li>
+    <li class="ln-tl-item">
+      <p class="ln-tl-when" data-claim="gd-entry">2026</p>
+      <div class="ln-tl-body">
+        <h3>Axel Smith, Lund</h3>
+        <p data-claim="score 49 35 12 2">In Sweden, in May 2026: 35 wins, 12 draws and 2 losses in more than 29 hours. That is one board more than Gareyev, but it is not an official record, because the opponents were allowed breaks.</p>
+        <p class="ln-bar" data-claim="boards 49"><i style="--v:49"></i><span>49 boards</span></p>
+        <p class="ln-src"><a href="https://www.chess.com/news/view/axel-smith-completes-49-board-blindfold-simul" rel="noreferrer">Chess.com</a>, <a href="https://schack.se/nyhet/sverige/2026/05/axel-smith-om-sitt-inofficiella-varldsrekord/" rel="noreferrer">Swedish Chess Federation</a></p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section class="ln-sec" id="further" aria-labelledby="further-h">
+  <div class="ln-row">
+    <div class="ln-text">
+      <h2 id="further-h" tabindex="-1">Go further with one book and a few good sites</h2>
+      <ul class="ln-links">
+        <li data-claim="note Eliot_Hearst_and_John_Knott McFarland"><b>The book:</b> Eliot Hearst and John Knott, <i>Blindfold Chess: History, Psychology, Techniques, Champions, World Records and Important Games</i> (McFarland, 2009).</li>
+        <li><a href="https://www.blindfoldchess.net/" rel="noreferrer">blindfoldchess.net</a>, Hearst and Knott’s site, with articles on history and records.</li>
+        <li><a href="https://www.blindfoldchess.net/s/blindfold-chess-the-memory-factor-and-mnemonic-techniques-by-john-knott.pdf" rel="noreferrer">John Knott on memory and mnemonic techniques</a> (PDF).</li>
+        <li data-claim="note IM_Kostya_Kavutskiy"><a href="https://lichess.org/video/6w-f16kVz6k" rel="noreferrer">The Top 3 Methods to improve your Visualization</a>, a video by IM Kostya Kavutskiy on Lichess.</li>
+        <li data-claim="note 7_levels"><a href="https://www.chess.com/blog/AdviceCabinet/7-levels-of-blindfold-chess-exercises-for-everyone" rel="noreferrer">7 levels of blindfold chess exercises</a>, a graded set ending with analysing your own games without a board.</li>
+        <li><a href="https://www.chess.com/blog/Chesser1492x/how-to-build-your-blindfold-skills" rel="noreferrer">How to build your blindfold skills</a>, a step-by-step plan.</li>
+        <li><a href="https://www.chess.com/blog/LeeEuler/learning-to-play-blindfold-chess" rel="noreferrer">Learning to play blindfold chess</a>, a player’s account of learning coordinates, colours and the basic endgames.</li>
+        <li><a href="https://lichess.org/training/coordinate" rel="noreferrer">Lichess coordinate trainer</a>, extra practice for stage 1.</li>
+        <li data-claim="note Gareyev"><a href="https://en.chessbase.com/post/48-blindfold-boards-the-tale-behind-the-record" rel="noreferrer">48 blindfold boards: the tale behind the record</a>, on Gareyev’s preparation.</li>
+        <li><a href="https://en.wikipedia.org/wiki/Blindfold_chess" rel="noreferrer">Blindfold chess on Wikipedia</a>, an overview of the history and records.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>

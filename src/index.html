@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blindfold chess trainer</title>
+<meta name="claude:search" content="An interactive course for learning blindfold chess, playing without seeing the board. You work through visualization drills (square colours, diagonals, knight jumps, following moves read aloud), solve mate puzzles given only as lists of pieces, and play games and endgames against a computer while the board is hidden, typing or speaking your moves. Clean black, white and grey chessboards with a red blindfold accent. Also called a chess visualization trainer or blind chess course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*@css*/
+/* main.js focuses a view's heading after a navigation, for screen readers: a heading is not a control, so no ring */
+.view :is(h1,h2)[tabindex="-1"]:focus-visible{outline:none}
+</style>
+</head>
+<body>
+<!-- @sprite -->
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="Blindfold chess trainer, home">
+      <svg class="mark" width="34" height="34" viewBox="0 0 800 800" aria-hidden="true"><use class="mk-l" href="#pc-bN"/><use class="mk-d" href="#pc-wN"/><path class="mark-band" d="M140 345 L655 268 L655 343 L140 420 Z M650 285 C700 300 740 330 770 380 L735 398 C710 360 680 335 640 325 Z M648 305 C670 350 680 400 680 460 L642 462 C640 410 632 365 615 335 Z"/></svg>
+      <span>Blindfold chess trainer</span>
+    </a>
+    <nav class="nav scroll" aria-label="Sections">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#learn" data-nav="learn">Guide</a>
+      <a href="#drills" data-nav="drills">Drills</a>
+      <a href="#puzzles" data-nav="puzzles">Puzzles</a>
+      <a href="#play" data-nav="play">Play blind</a>
+      <a href="#progress" data-nav="progress">Progress</a>
+    </nav>
+    <div class="platform"><claude-share></claude-share><claude-comment></claude-comment><claude-people></claude-people></div>
+  </div>
+</header>
+
+<main id="app">
+  <section class="view" id="v-home" data-view="home">
+<!-- @include content/home.html -->
+  </section>
+  <section class="view guide" id="v-learn" data-view="learn" hidden>
+<!-- @include content/learn.html -->
+  </section>
+  <section class="view" id="v-drills" data-view="drills" hidden>
+<!-- @include content/drills.html -->
+  </section>
+  <section class="view" id="v-puzzles" data-view="puzzles" hidden>
+<!-- @include content/puzzles.html -->
+  </section>
+  <section class="view" id="v-play" data-view="play" hidden>
+<!-- @include content/play.html -->
+  </section>
+  <section class="view" id="v-progress" data-view="progress" hidden>
+<!-- @include content/progress.html -->
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><span id="store-note">Progress is saved in this browser</span><span id="sync-note"></span>. Chess rules by <a href="https://github.com/jhlywa/chess.js">chess.js</a> (BSD 2-clause). Pieces: Chessnut by Alexis Luengas (<a href="https://github.com/LexLuengas/chessnut-pieces">Apache License 2.0</a>). Computer opponent and puzzles built for this trainer.</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

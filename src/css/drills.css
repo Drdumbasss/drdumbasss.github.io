@@ -1,0 +1,287 @@
+/* ===== Drills view (src/views/drills.js, src/drills/*.js) ===== */
+
+/* ----- picker ----- */
+#v-drills .dr-hero{display:grid;gap:16px 48px;align-items:end;margin-bottom:clamp(18px,3vw,30px)}
+@media(min-width:880px){#v-drills .dr-hero{grid-template-columns:minmax(0,1fr) 300px}}
+#v-drills .dr-hero h1{margin-bottom:.25em}
+#v-drills .dr-lead{font-size:18px;color:var(--ink-2);margin:0}
+#v-drills .dr-overall{display:grid;gap:8px}
+#v-drills .dr-overall-num{margin:0;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-overall-num b{font:800 32px/1 var(--display);font-stretch:85%;color:var(--ink);margin-right:4px}
+
+#v-drills .dr-stage{display:grid;gap:12px 48px;padding-block:clamp(22px,3vw,32px);border-top:1px solid var(--line)}
+@media(min-width:880px){#v-drills .dr-stage{grid-template-columns:280px minmax(0,1fr)}}
+#v-drills .dr-kicker{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-stage h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:8px}
+#v-drills .dr-stage-goal{color:var(--ink-2);margin:0 0 14px;font-size:15px}
+#v-drills .dr-stage-prog{display:grid;gap:6px;max-width:240px;font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-stage-prog .meter,#v-drills .dr-item-side .meter{height:6px}
+#v-drills .dr-stage-more{margin:12px 12px 0;font-size:15px;color:var(--ink-2)}
+#v-drills .dr-stage-cta{display:grid;gap:12px;justify-items:start;align-content:start;padding:16px 12px 0}
+#v-drills .dr-stage-cta p{margin:0;color:var(--ink-2)}
+
+#v-drills .dr-list{list-style:none;margin:0;padding:0}
+#v-drills .dr-list>li+li{border-top:1px solid var(--line)}
+#v-drills .dr-item{appearance:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main go" "side state";
+  gap:10px 16px;align-items:center;width:100%;margin:0;padding:16px 12px;border:0;border-radius:12px;background:transparent;
+  color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .12s}
+@media(min-width:640px){#v-drills .dr-item{grid-template-columns:minmax(0,1fr) 180px 100px 18px;grid-template-areas:"main side state go"}}
+#v-drills .dr-item:hover{background:var(--panel)}
+#v-drills .dr-item-main{grid-area:main;display:grid;gap:3px}
+#v-drills .dr-item-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-weight:700;font-size:18px;line-height:1.25}
+#v-drills .dr-item-len{font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+#v-drills .dr-item-blurb{color:var(--ink-2);font-size:15px;line-height:1.45}
+#v-drills .dr-item-side{grid-area:side;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+#v-drills .dr-item-state{grid-area:state;justify-self:end}
+#v-drills .dr-item-go{grid-area:go;justify-self:end;font-size:20px;color:var(--ink-2);transition:transform .15s,color .15s}
+#v-drills .dr-item:hover .dr-item-go{transform:translateX(3px);color:var(--ink)}
+
+/* ----- runner: info column + card ----- */
+#v-drills .dr-run{display:grid;gap:clamp(16px,3vw,40px);align-items:start}
+@media(min-width:960px){
+  #v-drills .dr-run{grid-template-columns:minmax(0,330px) minmax(0,1fr)}
+  #v-drills .dr-info{position:sticky;top:76px}
+}
+#v-drills .dr-back{margin:0 0 10px -14px;padding:0 14px;color:var(--ink-2)}
+#v-drills .dr-back:hover{color:var(--ink)}
+#v-drills .dr-title{font-size:clamp(32px,4vw,44px);margin-bottom:12px}
+#v-drills :is(.dr-title,.dr-card):focus{outline:none}
+#v-drills .dr-blurb{font-size:17px;margin-bottom:10px}
+#v-drills .dr-how{font-size:15px;margin-bottom:10px}
+#v-drills .dr-how-tap{display:none}
+#v-drills .dr-tip{font-size:15px;color:var(--ink-2);border-left:3px solid var(--accent);padding-left:12px;margin-bottom:0}
+#v-drills .dr-options{display:grid;gap:14px;margin:20px 0 0}
+#v-drills .dr-opt{display:grid;gap:6px;justify-items:start}
+#v-drills .dr-opt-label{font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-opt-check{display:flex;font-size:15px;line-height:1.35;min-height:44px}
+#v-drills .dr-opt-check input{flex:none}
+#v-drills .dr-options button[disabled],#v-drills .dr-options input[disabled]{cursor:not-allowed;opacity:.55}
+/* forced colours: the options of a running drill in the system's disabled colour (the chosen one
+   keeps a box), not only faded */
+@media (forced-colors:active){
+  #v-drills .dr-options button[disabled]{opacity:1;color:GrayText}
+  #v-drills .dr-options button[disabled][aria-pressed=true]{background:Canvas;color:GrayText;box-shadow:inset 0 0 0 2px GrayText}
+  #v-drills .dr-opt-check:has(input[disabled]){color:GrayText}
+}
+#v-drills .dr-best{display:grid;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+#v-drills .dr-best-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+#v-drills .dr-best .meter{height:6px}
+#v-drills .dr-best-last{margin:0;font-size:14px;color:var(--ink-2)}
+@media(max-width:959px){
+  /* one column: title and how-to first, then the card (Start in view), then tip, options, best */
+  #v-drills .dr-run{row-gap:0}
+  #v-drills .dr-info,#v-drills .dr-more{display:contents}
+  #v-drills .dr-back{justify-self:start}
+  #v-drills .dr-card{order:1;margin-top:8px}
+  #v-drills .dr-tip{order:2;margin-top:24px}
+  #v-drills .dr-options{order:3}
+  #v-drills .dr-best{order:4}
+  #v-drills .dr-runner[data-state=running] .dr-card{margin-top:4px}
+  #v-drills .dr-runner[data-state=running] .dr-more,
+  #v-drills .dr-runner[data-state=running] .dr-kicker{display:none}
+  #v-drills .dr-runner[data-state=running] .dr-title{font-size:24px;margin-bottom:0}
+  #v-drills .dr-runner[data-state=running] .dr-back{margin-bottom:2px}
+}
+
+#v-drills .dr-card{--dr-pad:clamp(14px,2.4vw,28px);background:var(--panel);border-radius:18px;padding:var(--dr-pad);min-width:0}
+/* During a run the script places the page (alignCard). The browser's own anchoring would move it when a
+   line below the task goes, such as “Preparing the position…”. */
+html:has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
+/* phones, also held sideways: score, clock and Stop stay in view while the page scrolls. A run
+   starts with the card at the top of the screen (drills.js startRun); it is at least a screen
+   tall, so the page can always scroll that far. */
+@media(max-width:759px),(max-height:479px){
+  #v-drills .dr-runner[data-state=running] .dr-card{min-height:100vh;min-height:100svh}
+  #v-drills .dr-runner[data-state=running] .dr-top{position:sticky;top:0;z-index:5;margin:calc(-1 * var(--dr-pad)) calc(-1 * var(--dr-pad)) 0;
+    padding:calc(var(--dr-pad) - 4px) var(--dr-pad) 0;border-radius:18px 18px 0 0;background:var(--panel)}
+  #v-drills .dr-runner[data-state=running] .dr-bar{margin-bottom:14px}
+}
+#v-drills .dr-hud{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-bottom:10px}
+#v-drills .dr-hud p{margin:0}
+#v-drills .dr-hud-score{display:flex;align-items:baseline;gap:6px}
+#v-drills .dr-hud-score b{font:800 32px/1 var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
+#v-drills .dr-hud-score span{font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-hud-mid{flex:1;font-size:15px;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-hud-time{font:800 32px/1 var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
+#v-drills .dr-hud-time.low{color:var(--accent-text)}
+#v-drills .dr-stop{min-height:44px;padding:0 14px;color:var(--ink-2)}
+#v-drills .dr-bar{height:4px;margin-bottom:clamp(16px,2.4vw,24px)}
+#v-drills .dr-bar>i{transition:width .1s linear}
+
+#v-drills .dr-screen{display:grid;justify-items:center;align-content:center;text-align:center;gap:6px;padding:clamp(28px,6vw,64px) 4px;min-height:clamp(260px,40vh,380px)}
+#v-drills .dr-screen:focus{outline:none}
+#v-drills .dr-start-what{margin:0;font:800 clamp(36px,5vw,52px)/1 var(--display);font-stretch:82%}
+#v-drills .dr-start-sub{margin:6px 0 20px;max-width:46ch;color:var(--ink-2)}
+#v-drills .dr-start-note{margin:0 0 8px;font-weight:600}
+#v-drills .dr-go{min-width:min(240px,100%)}
+#v-drills .dr-keys{margin:12px 0 0;font-size:14px;color:var(--ink-2)}
+#v-drills .dr-continue .dr-keys{margin:0}
+
+/* ----- play area (shared by the drill modules) ----- */
+#v-drills .dr-q{display:grid;gap:14px;justify-items:center;text-align:center}
+#v-drills .dr-ask{margin:0;font-weight:600;color:var(--ink-2)}
+#v-drills .dr-prompt{margin:0;overflow-wrap:anywhere}
+#v-drills .dr-q-plain .dr-prompt:not(.md){font-size:clamp(56px,10vw,104px)}
+#v-drills .dr-q-plain .dr-prompt.md{max-width:18ch;line-height:1.05}
+#v-drills .dr-qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
+#v-drills .dr-q-board .dr-prompt{font-size:clamp(44px,6vw,64px)}
+#v-drills .dr-boardbox{width:100%;max-width:520px}
+#v-drills .dr-side.flip{animation:dr-flip .9s ease-out}
+@keyframes dr-flip{0%,35%{background:var(--accent);color:var(--accent-ink)}100%{background:var(--panel-2);color:var(--ink-2)}}
+/* explanation board after a wrong answer (data-fit: --dr-other is measured when it is shown,
+   drills.js fitBox): it fits on the screen with the question and the feedback when it can */
+#v-drills .dr-mini{width:min(240px,72%,max(120px,100vh - var(--dr-other,480px)));width:min(240px,72%,max(120px,100svh - var(--dr-other,480px)))}
+#v-drills .dr-dockspot{display:contents}
+#v-drills .dr-dock{display:grid;gap:8px;justify-items:center;width:100%;margin-top:14px;text-align:center}
+#v-drills .dr-dockspot>.dr-dock,#v-drills .dr-q .dr-dock{margin-top:0}
+#v-drills .dr-feedback{margin:0;max-width:62ch;text-wrap:pretty}
+#v-drills .dr-status{margin:0;font-size:14px;color:var(--ink-2)}
+#v-drills .dr-status:empty{display:none}
+#v-drills .dr-continue{display:flex;align-items:center;gap:10px}
+
+/* answer buttons */
+#v-drills .dr-answers-host,#v-drills .dr-entry-host{display:flex;justify-content:center;width:100%}
+#v-drills .dr-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:520px}
+#v-drills .dr-answers[data-n="6"]{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:540px}
+#v-drills .dr-ans{width:100%;padding:0 12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#v-drills .dr-ans kbd,#v-drills .dr-end-actions kbd{background:transparent;color:inherit;border-color:currentColor}
+#v-drills .dr-num{font:800 26px/1 var(--display);padding:0}
+#v-drills .dr-swatch{width:22px;height:22px;flex:none;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line-2)}
+#v-drills .dr-swatch.l{background:var(--sq-l)}
+#v-drills .dr-swatch.d{background:var(--sq-d)}
+/* touch screens: no key hints, and the how-to line in tap wording (a module's `tap` text) */
+@media(hover:none) and (pointer:coarse){
+  #v-drills .dr-ans kbd,#v-drills .dr-end-actions kbd,#v-drills .dr-startscreen .dr-keys,
+  #v-drills .dr-continue .dr-keys,#v-drills .dr-how-keys,#v-drills .dr-stop kbd{display:none}
+  #v-drills .dr-how-tap{display:inline}
+}
+
+/* square entry + keypads */
+#v-drills .dr-entry{display:grid;gap:12px;justify-items:center;width:100%}
+/* the answer slots centred, Clear beside them */
+#v-drills .dr-entry-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px;width:100%}
+#v-drills .dr-entry-top .dr-entry-show{grid-column:2}
+#v-drills .dr-entry-top .dr-clear{justify-self:start}
+#v-drills .dr-entry-show{display:flex;gap:6px}
+#v-drills .dr-slot{display:grid;place-items:center;width:58px;height:66px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line-2);font:800 38px/1 var(--display);font-stretch:85%;color:var(--ink)}
+#v-drills .dr-slot.empty::after{content:'';width:22px;height:3px;border-radius:2px;background:var(--line-2);align-self:end;margin-bottom:14px}
+#v-drills .dr-entry-show.good .dr-slot{border-color:var(--good);color:var(--good)}
+#v-drills .dr-entry-show.bad .dr-slot{border-color:var(--bad);color:var(--accent-text)}
+/* the files on one row, the ranks on the next. Touch screens where 8 keys of 44px do not fit
+   in the card: the keypad spans the screen (1px apart, the keys are 44px wide from 359px up);
+   narrower than that, four keys to a row */
+#v-drills .dr-keypad{display:grid;gap:6px;width:100%;max-width:540px}
+#v-drills .dr-keyrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(pointer:coarse) and (min-width:359px){
+  @container (max-width:393px){
+    #v-drills .dr-keypad{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);gap:1px}
+    #v-drills .dr-keyrow{gap:1px}
+    #v-drills .dr-key{border-radius:6px}
+  }
+}
+@media(pointer:coarse) and (max-width:358px){#v-drills .dr-keyrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#v-drills .dr-key{appearance:none;min-width:0;min-height:46px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);font:700 20px/1 var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#v-drills .dr-key:hover{border-color:var(--ink)}
+#v-drills .dr-key:active{background:var(--panel-2)}
+#v-drills .dr-key[disabled]{opacity:.45;cursor:not-allowed}
+#v-drills .dr-clear{min-height:44px}
+
+/* Name the square (.dr-ns) and Find the square (.dr-fs): the board, the answer and the
+   feedback fit on one screen, so nothing needs scrolling during the timed run. The board is
+   data-fit: it takes the room the rest leaves (--dr-other, measured by drills.js fitBox; the
+   var() fallbacks are rough guesses). The feedback keeps room for the two lines of a wrong
+   answer. Wide cards: the board on the left, question, answer and feedback beside it. */
+#v-drills .dr-drill{container-type:inline-size}
+#v-drills .dr-ns .dr-boardbox{width:min(100%,max(180px,100vh - var(--dr-other,410px)));width:min(100%,max(180px,100svh - var(--dr-other,410px)))}
+#v-drills .dr-fs .dr-boardbox{width:min(100%,max(200px,100vh - var(--dr-other,300px)));width:min(100%,max(200px,100svh - var(--dr-other,300px)))}
+#v-drills :is(.dr-ns,.dr-fs) .dr-feedback{min-height:3.1em}
+/* the question and the side on one line on 360px phones */
+#v-drills .dr-ns .dr-qhead{column-gap:10px}
+@container (max-width:319px){
+  #v-drills .dr-ns .dr-ask{font-size:15px}
+  #v-drills .dr-ns .dr-side{padding-inline:8px}
+}
+@container (min-width:520px){
+  #v-drills :is(.dr-ns,.dr-fs){grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;justify-items:stretch;text-align:left}
+  #v-drills :is(.dr-ns,.dr-fs)>*,#v-drills :is(.dr-ns,.dr-fs) .dr-dock{grid-column:2}
+  #v-drills :is(.dr-ns,.dr-fs)>.dr-boardbox{grid-column:1;grid-row:1 / -1}
+  #v-drills .dr-ns>.dr-boardbox{width:min(520px,100cqi - 240px,max(180px,100vh - var(--dr-other,216px)));width:min(520px,100cqi - 240px,max(180px,100svh - var(--dr-other,216px)))}
+  #v-drills .dr-fs>.dr-boardbox{width:min(520px,100cqi - 194px,max(200px,100vh - var(--dr-other,216px)));width:min(520px,100cqi - 194px,max(200px,100svh - var(--dr-other,216px)))}
+  #v-drills :is(.dr-ns,.dr-fs) .dr-qhead{justify-content:flex-start}
+  #v-drills .dr-fs .dr-qhead{flex-direction:column;align-items:flex-start;gap:6px}
+  #v-drills :is(.dr-ns,.dr-fs) .dr-dock{justify-items:start;text-align:left}
+  #v-drills .dr-ns .dr-entry{justify-items:stretch}
+  #v-drills .dr-ns .dr-entry-top{display:flex}
+  #v-drills .dr-ns .dr-keyrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* short screens (a phone with its browser bars showing, a small laptop window): a tighter play
+   area, so that the board keeps its size and the column beside it fits */
+@media(max-height:640px){
+  #v-drills .dr-q{gap:10px}
+  #v-drills .dr-entry{gap:8px}
+  #v-drills .dr-slot{width:50px;height:52px;font-size:32px}
+  #v-drills .dr-slot.empty::after{margin-bottom:10px}
+  @container (min-width:520px){
+    #v-drills .dr-ns .dr-keypad,#v-drills .dr-ns .dr-keyrow{gap:4px}
+    #v-drills .dr-ns .dr-key{min-height:44px}
+  }
+}
+/* a phone held sideways: a low score bar, questions on one line where they fit, and in Name the square
+   the letters and the numbers in one row each, so that both rows of keys stay in view */
+@media(min-width:560px) and (max-height:479px){
+  #v-drills .dr-runner[data-state=running] .dr-top{padding-top:4px}
+  #v-drills .dr-runner[data-state=running] .dr-hud{margin-bottom:4px}
+  #v-drills .dr-q-plain .dr-prompt.md{max-width:none}
+  @container (min-width:570px){
+    #v-drills .dr-ns>.dr-boardbox{width:min(100cqi - 400px,max(180px,100vh - var(--dr-other,216px)));width:min(100cqi - 400px,max(180px,100svh - var(--dr-other,216px)))}
+    #v-drills .dr-ns .dr-keyrow{grid-template-columns:repeat(8,minmax(0,1fr))}
+  }
+}
+
+/* knight route */
+#v-drills .dr-route{display:grid;gap:10px;width:100%;max-width:560px}
+#v-drills .dr-route-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#v-drills .dr-route-row .input{letter-spacing:.02em}
+#v-drills .dr-route-tools{display:flex;gap:8px;justify-content:center}
+
+/* line of sight */
+#v-drills .dr-los{gap:16px}
+#v-drills .dr-los-pos{width:100%;max-width:640px;padding:16px 20px;border-radius:12px;background:var(--bg);text-align:left;font-size:clamp(17px,2vw,20px);line-height:1.5}
+#v-drills .dr-los-pos p{margin:0;max-width:none}
+#v-drills .dr-los-pos .dr-los-move{margin-top:6px;font-size:16px;color:var(--ink-2)}
+#v-drills .dr-los-q{margin:0;max-width:26ch;font:800 clamp(24px,3vw,32px)/1.15 var(--display);font-stretch:85%}
+/* the board after an answer is data-fit (drills.js fitBox): with the question when there is room */
+#v-drills .dr-los-board{display:none;width:min(360px,100%,max(160px,100vh - var(--dr-other,0px)));width:min(360px,100%,max(160px,100svh - var(--dr-other,0px)))}
+#v-drills .dr-los-board.shown{display:block}
+@media(min-width:560px) and (max-height:479px){
+  #v-drills .dr-los{gap:12px}
+  #v-drills .dr-los-pos{padding:10px 16px}
+  #v-drills .dr-los-q{max-width:none}
+}
+/* wide screens: the board sits beside the question, hidden under the veil until you answer */
+@media(min-width:1180px){
+  #v-drills .dr-los[data-board=on]{grid-template-columns:minmax(0,1fr) 290px;column-gap:28px;align-items:start}
+  #v-drills .dr-los[data-board=on]>*,#v-drills .dr-los[data-board=on] .dr-dock{grid-column:1}
+  #v-drills .dr-los[data-board=on]>.dr-los-board{display:block;grid-column:2;grid-row:1 / span 8;justify-self:center;
+    width:min(100%,max(160px,100vh - var(--dr-other,0px)));width:min(100%,max(160px,100svh - var(--dr-other,0px)))}
+}
+
+/* ----- results ----- */
+#v-drills .dr-endscreen{gap:10px}
+#v-drills .dr-end-title{margin:0;font-weight:700;color:var(--ink-2)}
+#v-drills .dr-end-score{margin:0;display:grid;justify-items:center;gap:4px}
+#v-drills .dr-end-score b{font:800 clamp(76px,12vw,120px)/.9 var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+#v-drills .dr-end-score span{font-weight:600;color:var(--ink-2)}
+#v-drills .dr-end-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 0}
+#v-drills .dr-end-verdict{margin:4px 0 0;max-width:46ch}
+#v-drills .dr-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 32px;margin:6px 0}
+#v-drills .dr-stats div{display:grid;gap:2px}
+#v-drills .dr-stats dt{font-size:14px;color:var(--ink-2)}
+#v-drills .dr-stats dd{margin:0;font-weight:700;font-size:18px}
+#v-drills .dr-review{width:100%;max-width:600px;margin-top:6px;padding:14px 18px;border-radius:12px;background:var(--bg);text-align:left}
+#v-drills .dr-review h2{margin:0 0 8px;font:700 16px/1.25 var(--font)}
+#v-drills .dr-review ul{display:grid;gap:6px;margin:0;padding-left:18px;font-size:15px;line-height:1.45}
+#v-drills .dr-review li{max-width:none}
+#v-drills .dr-review-more{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+#v-drills .dr-end-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+@media(max-width:479px){#v-drills .dr-end-actions .btn{flex:1 1 100%}}

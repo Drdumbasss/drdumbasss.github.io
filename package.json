@@ -1,0 +1,21 @@
+{
+  "name": "blindfold-chess-trainer",
+  "version": "1.0.0",
+  "description": "Blindfold chess trainer: guide, drills, blind puzzles and blind games vs computer",
+  "scripts": {
+    "build": "node build.mjs",
+    "site": "node build-site.mjs",
+    "preview": "node tools/serve.mjs",
+    "test": "node --test --test-reporter=spec \"test/*.test.mjs\""
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "esbuild": "0.28.2"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}

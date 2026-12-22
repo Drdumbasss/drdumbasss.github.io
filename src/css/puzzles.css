@@ -1,0 +1,220 @@
+/* ===== Puzzles view (src/views/puzzles.js) ===== */
+
+/* ----- set picker ----- */
+#v-puzzles .pz-hero{display:grid;gap:16px 48px;align-items:end;margin-bottom:clamp(18px,3vw,30px)}
+@media(min-width:880px){#v-puzzles .pz-hero{grid-template-columns:minmax(0,1fr) 300px}}
+#v-puzzles .pz-hero h1{margin-bottom:.25em}
+#v-puzzles .pz-lead{font-size:18px;color:var(--ink-2);margin:0}
+#v-puzzles .pz-overall{display:grid;gap:8px}
+#v-puzzles .pz-overall p{margin:0}
+#v-puzzles .pz-overall-num{font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-overall-num b{font:800 32px/1 var(--display);font-stretch:85%;color:var(--ink);margin-right:4px}
+#v-puzzles .pz-overall-sub{font-size:14px;color:var(--ink-2)}
+#v-puzzles .pz-sets-tip{margin:18px 12px 0}
+
+#v-puzzles .pz-setlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#v-puzzles .pz-setlist>li{border-bottom:1px solid var(--line)}
+#v-puzzles .pz-si{appearance:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main go" "side state";
+  gap:10px 16px;align-items:center;width:100%;margin:6px 0;padding:16px 12px;border:0;border-radius:12px;background:transparent;
+  color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .12s}
+@media(min-width:700px){#v-puzzles .pz-si{grid-template-columns:minmax(0,1fr) 200px 112px 18px;grid-template-areas:"main side state go"}}
+#v-puzzles .pz-si:hover{background:var(--panel)}
+#v-puzzles .pz-si[disabled]{cursor:default;opacity:.6}
+#v-puzzles .pz-si[disabled]:hover{background:transparent}
+#v-puzzles .pz-si-main{grid-area:main;display:grid;gap:3px}
+#v-puzzles .pz-si-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-weight:700;font-size:19px;line-height:1.25}
+#v-puzzles .pz-si-len{font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+#v-puzzles .pz-si-blurb{color:var(--ink-2);font-size:15px;line-height:1.45;max-width:62ch}
+#v-puzzles .pz-si-side{grid-area:side;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+#v-puzzles .pz-si-side .meter{height:6px}
+#v-puzzles .pz-si-state{grid-area:state;justify-self:end}
+#v-puzzles .pz-si-go{grid-area:go;justify-self:end;font-size:20px;color:var(--ink-2);transition:transform .15s,color .15s}
+#v-puzzles .pz-si:hover .pz-si-go{transform:translateX(3px);color:var(--ink)}
+#v-puzzles .pz-si[disabled] .pz-si-go{visibility:hidden}
+
+/* ----- set header ----- */
+#v-puzzles .pz-back{margin:0 0 8px -14px;padding:0 14px;color:var(--ink-2)}
+#v-puzzles .pz-back:hover{color:var(--ink)}
+#v-puzzles .pz-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:clamp(14px,2.4vw,22px)}
+#v-puzzles .pz-head-text{min-width:min(100%,280px)}
+#v-puzzles .pz-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-state:empty{display:none}
+#v-puzzles .pz-title{margin:0;font-size:clamp(30px,4vw,44px)}
+#v-puzzles .pz-title:focus{outline:none}
+#v-puzzles .pz-head-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#v-puzzles .pz-step{display:flex;gap:4px}
+#v-puzzles .pz-step .btn{min-width:44px;padding:0 12px;font-size:20px}
+#v-puzzles .pz-intro{margin:-4px 0 clamp(16px,2.4vw,24px);max-width:70ch;color:var(--ink-2)}
+
+/* ----- solving area ----- */
+#v-puzzles .pz-split{margin-bottom:clamp(36px,6vw,64px)}
+#v-puzzles .pz-stage{display:grid;gap:16px}
+#v-puzzles .pz-side{display:flex;flex-direction:column;gap:18px}
+#v-puzzles .pz-side-top:empty{display:none}
+
+/* the card: the position in words, or the move being read */
+#v-puzzles .pz-card{display:grid;gap:18px;align-content:start;background:var(--panel);border-radius:18px;padding:clamp(18px,3vw,32px)}
+#v-puzzles .pz-card p{margin:0;max-width:none}
+#v-puzzles .pz-goal{font:800 clamp(25px,3vw,34px)/1.08 var(--display);font-stretch:85%;text-wrap:balance}
+#v-puzzles .pz-pos-rows{display:grid;gap:14px}
+#v-puzzles .pz-row{display:grid;gap:4px}
+#v-puzzles .pz-who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-who .dot{width:14px;height:14px;flex:none}
+#v-puzzles .pz-who .dot.b{box-shadow:inset 0 0 0 1.5px var(--ink-2)}  /* stays visible on a dark panel */
+#v-puzzles .pz-pcs{display:flex;flex-wrap:wrap;gap:2px 18px;font:700 clamp(28px,3.6vw,40px)/1.2 var(--display);font-stretch:90%;font-variant-numeric:tabular-nums;letter-spacing:.005em}
+#v-puzzles .pz-pcs span{white-space:nowrap}
+#v-puzzles .pz-seq{display:grid;gap:6px}
+#v-puzzles .pz-seq-moves{display:flex;flex-wrap:wrap;gap:4px 16px;font:600 clamp(21px,2.4vw,26px)/1.35 var(--font);font-variant-numeric:tabular-nums}
+#v-puzzles .pz-mp,#v-puzzles .pz-nb{white-space:nowrap}
+#v-puzzles .pz-mn{color:var(--ink-2);font-weight:500}
+#v-puzzles .pz-revealed{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--line-2)}
+#v-puzzles .pz-sofar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-top:14px;border-top:1px solid var(--line-2)}
+#v-puzzles .pz-sofar-moves{display:inline-flex;flex-wrap:wrap;gap:2px 14px;font:700 clamp(20px,2.4vw,24px)/1.3 var(--font);font-variant-numeric:tabular-nums}
+
+/* a smaller card beside a board */
+#v-puzzles .pz-card.is-small{gap:14px;padding:16px 18px;border-radius:14px}
+#v-puzzles .pz-card.is-small .pz-goal{font-size:clamp(22px,2.4vw,26px)}
+#v-puzzles .pz-card.is-small .pz-pos-rows{gap:8px}
+#v-puzzles .pz-card.is-small .pz-pcs{font-size:clamp(19px,2vw,22px);gap:2px 12px}
+#v-puzzles .pz-card.is-small .pz-seq-moves{font-size:17px;gap:2px 12px}
+#v-puzzles .pz-card.is-small .pz-sofar-moves{font-size:18px}
+#v-puzzles .pz-card.is-small .pz-revealed,#v-puzzles .pz-card.is-small .pz-sofar{padding-top:10px}
+
+/* listening phase */
+#v-puzzles .pz-card-listen{min-height:clamp(240px,34vw,380px);align-content:center}
+#v-puzzles .pz-card-listen.is-small{min-height:0}
+#v-puzzles .pz-l-top{display:grid;gap:8px}
+#v-puzzles .pz-l-top .meter{height:5px;max-width:320px}
+#v-puzzles .pz-l-count{font-size:15px;font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-l-big{font:800 clamp(52px,7vw,84px)/1 var(--display);font-stretch:80%}
+#v-puzzles .pz-l-text{font-size:17px;max-width:46ch}
+#v-puzzles .pz-l-move{display:grid;gap:8px}
+#v-puzzles .pz-l-san{font:800 clamp(64px,10vw,120px)/.95 var(--display);font-stretch:78%;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#v-puzzles .pz-l-words{font-size:clamp(20px,2.6vw,28px);font-weight:600}
+#v-puzzles .pz-l-then{font-size:15px;color:var(--ink-2)}
+#v-puzzles .pz-card.is-small .pz-l-big{font-size:clamp(40px,5vw,56px)}
+#v-puzzles .pz-card.is-small .pz-l-san{font-size:clamp(48px,6vw,72px)}
+#v-puzzles .pz-card.is-small .pz-l-words{font-size:20px}
+
+#v-puzzles .pz-listen{display:grid;gap:16px;justify-items:start}
+#v-puzzles .pz-listen-btns .btn[hidden]{display:none}
+#v-puzzles .pz-l-start{min-width:min(260px,100%)}
+#v-puzzles .pz-opt{display:grid;gap:6px;justify-items:start}
+#v-puzzles .pz-opt-label{font-size:14px;font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-l-all{margin-left:-14px}
+#v-puzzles .pz-keys{margin:0;max-width:60ch}
+#v-puzzles .pz-keys kbd{font-size:12px}
+
+/* reply / own move */
+#v-puzzles .pz-last{display:grid;gap:2px;padding:14px 18px;border-radius:14px;background:var(--panel)}
+#v-puzzles .pz-last p{margin:0;max-width:none}
+#v-puzzles .pz-last-label{font-size:15px;font-weight:600;color:var(--ink-2)}
+#v-puzzles .pz-last.mine .pz-last-label{color:var(--good)}
+#v-puzzles .pz-last-san{font:800 clamp(40px,5vw,56px)/1.05 var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+#v-puzzles .pz-last-words{font-size:18px;font-weight:600}
+
+/* move entry */
+#v-puzzles .pz-solve{display:grid;gap:16px}
+#v-puzzles .pz-entry{display:grid;gap:6px}
+#v-puzzles .pz-entry .lab{margin:0}
+#v-puzzles .pz-entry-row{display:flex;gap:8px}
+#v-puzzles .pz-entry-row .input{flex:1 1 auto;width:auto;min-width:0;text-overflow:ellipsis}
+#v-puzzles .pz-entry-row .btn{flex:none;min-height:56px;padding:0 16px}
+#v-puzzles .pz-mic[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#v-puzzles .pz-heard{margin:0}
+#v-puzzles .pz-feedback{margin:0;min-height:1.55em;text-wrap:pretty}
+
+/* aids */
+#v-puzzles .pz-aids{display:flex;flex-wrap:wrap;gap:8px}
+#v-puzzles .pz-aids .btn{min-height:44px;padding:0 14px;font-size:15px}
+#v-puzzles .pz-aids .btn[hidden]{display:none}
+#v-puzzles .pz-aids .n{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;padding:0 .35em;border-radius:99px;background:var(--panel-2);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+#v-puzzles .pz-aids .n:empty{display:none}
+#v-puzzles .pz-aid-out{margin:0;padding:12px 16px;border-left:4px solid var(--accent);border-radius:10px;background:var(--accent-soft);font-size:17px;font-weight:600}
+#v-puzzles .pz-voice{margin-top:-4px;font-size:15px}
+
+/* result */
+#v-puzzles .pz-done{display:grid;gap:10px}
+#v-puzzles .pz-done:focus{outline:none}
+#v-puzzles .pz-done p{margin:0;max-width:none}
+#v-puzzles .pz-done h2{margin:0}
+#v-puzzles .pz-done-line{font-size:clamp(20px,2.4vw,24px);font-variant-numeric:tabular-nums}
+#v-puzzles .pz-done-alt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:17px}
+#v-puzzles .pz-done-alt .notation{font-variant-numeric:tabular-nums}
+#v-puzzles .pz-done-note{font-size:17px;max-width:60ch}
+#v-puzzles .pz-done-actions{margin-top:6px}
+#v-puzzles .pz-done-actions kbd{background:transparent;color:inherit;border-color:currentColor;margin-left:2px}
+
+/* ----- the set's puzzles ----- */
+#v-puzzles .pz-nav{padding-top:clamp(22px,3vw,32px);border-top:1px solid var(--line)}
+#v-puzzles .pz-nav-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 32px;margin-bottom:14px}
+#v-puzzles .pz-nav-head h2{margin:0;font-size:clamp(22px,2.6vw,28px)}
+#v-puzzles .pz-nav-prog{display:grid;gap:6px;min-width:min(100%,260px);font-size:15px;color:var(--ink-2)}
+#v-puzzles .pz-nav-prog p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#v-puzzles .pz-nav-prog b{font:800 24px/1 var(--display);font-stretch:85%;color:var(--ink)}
+#v-puzzles .pz-nav-prog .meter{height:6px}
+#v-puzzles .pz-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:14px}
+#v-puzzles .pz-unsolved{font-size:15px}
+#v-puzzles .pz-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#v-puzzles .pz-cell{appearance:none;position:relative;display:grid;place-items:center;width:100%;min-height:52px;padding:0 0 6px;border-radius:10px;
+  border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .12s,background .12s}
+#v-puzzles .pz-cell:hover{border-color:var(--ink)}
+/* The state is not shown by colour alone: tried cells have a dashed edge, solved ones a solid
+   edge and a tick (borders, so they also survive forced colours). The tick (5x8px with its
+   borders: pseudo-elements keep content-box) sits in the top right corner, clear of the number
+   (whose digits start about 16.5px down): about 4px from a digit and 2px from the edge, even
+   for a three-digit number in the narrowest (52px) cell. */
+#v-puzzles .pz-cell.tried{background:var(--accent-soft);border:2px dashed var(--accent);color:var(--ink)}
+#v-puzzles .pz-cell.solved{background:var(--good-soft);border:2px solid var(--good);color:var(--good)}
+#v-puzzles .pz-cell.solved::after{content:'';position:absolute;top:3px;right:5px;width:3px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#v-puzzles .pz-cell[aria-current=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+#v-puzzles .pz-lv{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+#v-puzzles .pz-lv i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
+#v-puzzles .pz-empty{margin:4px 0 0}
+#v-puzzles .pz-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 0}
+#v-puzzles .pz-key{position:relative;display:inline-block;width:16px;height:16px;border-radius:4px;margin-left:8px;border:1.5px solid var(--line-2);background:var(--bg)}
+#v-puzzles .pz-key:first-child{margin-left:0}
+#v-puzzles .pz-key.solved{background:var(--good-soft);border:2px solid var(--good)}
+#v-puzzles .pz-key.solved::after{content:'';position:absolute;top:0;left:4px;width:4px;height:8px;border:solid var(--good);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#v-puzzles .pz-key.tried{background:var(--accent-soft);border:2px dashed var(--accent)}
+
+/* ----- peek overlay (Words view) ----- */
+#v-puzzles .pz-peek{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);cursor:pointer}
+#v-puzzles .pz-peek-box{display:grid;gap:10px;width:min(520px,100%,calc(100vh - 110px));width:min(520px,100%,calc(100svh - 110px));padding:12px;border-radius:16px;background:var(--bg);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+#v-puzzles .pz-peek-cap{margin:0;text-align:center;font-weight:600;color:var(--ink-2)}
+
+/* ----- touch and small screens ----- */
+@media(pointer:coarse){
+  #v-puzzles .pz-keys,#v-puzzles .pz-done-actions kbd{display:none}
+  #v-puzzles .seg button{min-height:44px}
+}
+@media(max-width:879px){
+  /* One column: the card (placed above the board by puzzles.js), the board, then the answer.
+     After the puzzle the result comes first, right above the board with the solution. */
+  #v-puzzles .pz-split[data-phase=done] .pz-side,#v-puzzles .pz-split[data-phase=shown] .pz-side{order:-1}
+  #v-puzzles .pz-split[data-phase=done] .pz-voice,#v-puzzles .pz-split[data-phase=shown] .pz-voice{display:none}
+  #v-puzzles .pz-board{max-width:max(280px,min(620px,calc(100vh - 300px)));max-width:max(280px,min(620px,calc(100svh - 300px)));width:100%;margin-inline:auto}
+}
+@media(max-width:479px){
+  #v-puzzles .pz-head-tools{width:100%;justify-content:space-between;gap:8px}
+  #v-puzzles .pz-views button{padding:0 10px}
+  #v-puzzles .pz-step .btn{padding:0 10px}
+  #v-puzzles .pz-entry-row .btn{padding:0 12px}
+  #v-puzzles .pz-done-actions .btn{flex:1 1 auto}
+}
+@media(max-width:399px){
+  /* The level filter stays one row of four (it would wrap "Level 3" alone inside the pill). */
+  #v-puzzles .pz-levels{display:flex;flex-wrap:nowrap;width:100%}
+  #v-puzzles .pz-levels button{flex:1 1 auto;min-width:0;padding:0 8px}
+  /* Room for the whole placeholder ("Nf3 or knight f3") beside Speak and Play. */
+  #v-puzzles .pz-entry-row{gap:6px}
+  #v-puzzles .pz-entry-row .input{padding-inline:8px}
+  #v-puzzles .pz-entry-row .btn{padding:0 10px}
+}
+@media(forced-colors:active){
+  /* Shadows and backgrounds are dropped: the open puzzle gets an outline; the level dots and the
+     pressed Speak button get system colours. */
+  #v-puzzles .pz-cell[aria-current=true]{outline:3px solid Highlight;outline-offset:2px}
+  #v-puzzles .pz-lv i{background:CanvasText}
+  #v-puzzles .pz-mic[aria-pressed=true]{background:Highlight;border-color:Highlight;color:HighlightText}
+}

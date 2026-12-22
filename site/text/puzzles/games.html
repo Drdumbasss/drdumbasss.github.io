@@ -1,0 +1,47 @@
+<section class="ln-sec">
+  <h2>Each game stops where one side can force mate</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-always games computer">These are games between two computer players</span>, <span data-claim="pz-always games stops">cut at the first position in which the side to move can force mate in at most two moves</span>. <span data-claim="pz-set games 6 mates 1; count puzzles:games 40">In 6 of the 40 it is mate in one.</span> <span data-claim="pz-set games 40 gives-check">In all 40 the mate begins with a check</span>, so go through your checks first.</p>
+    <p><span data-claim="pz-level length games 1 10 13">Level 1 games have 10 to 13 moves</span>, <span data-claim="pz-level length games 2 13 19">level 2 games 13 to 19</span> and <span data-claim="pz-level length games 3 19 25">level 3 games 19 to 25</span>. <span data-claim="pz-always games book">Each game begins with the moves of the opening in its title</span>, so start with an opening you know.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Go over the position when the captures stop</h2>
+  <div class="ln-text" data-line="e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8">
+    <p>Press <span data-claim="label src/content/puzzles.html Pause">Pause</span> and go over the whole board after every fifth move and when a series of captures is over. <span data-claim="pz-line games/gm-1rghiqj begins">One of the games begins like this:</span></p>
+    <p><span class="notation">1.e4 e5 2.Nf3 Nc6 3.Bb5 Nf6 4.O-O Nxe4 5.d4 Nd6 6.Bxc6 dxc6 7.dxe5 Nf5 8.Qxd8+ Kxd8</span></p>
+    <ul>
+      <li><b>What is gone.</b> <span data-claim="pz-lost w q b p">White has lost the queen, a bishop and a pawn</span>, <span data-claim="pz-lost b q n p">Black the queen, a knight and a pawn</span>.</li>
+      <li><b>What has moved.</b> <span data-claim="pz-away w g1 f1 f3 e5">White has the king on g1, a rook on f1, a knight on f3 and a pawn on e5.</span> <span data-claim="pz-away b d8 f5 c6">Black has the king on d8, a knight on f5 and a pawn on c6.</span> <span data-claim="pz-rest">All the other pieces are still where they started.</span></li>
+      <li><b>Which files are open.</b> <span data-claim="pz-no-pawn - d; pz-can Rd1+">There is no pawn on the d-file, so White can play Rd1 with check.</span></li>
+    </ul>
+    <p>If you lose the position later, begin again from here.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="r1bk1b1r/ppp2ppp/2p5/4Pn2/8/5N2/PPP2PPP/RNB2RK1 w - - 0 9" data-marks="g1:last,f1:last,f3:last,e5:last,d8:last,f5:last,c6:last" data-arrows="f1-d1" aria-label="The position after eight moves. Marked are the pieces that have moved: white king g1, rook f1, knight f3 and pawn e5, black king d8, knight f5 and pawn c6. An arrow shows the check on d1"></div>
+    <figcaption data-claim="pz-picture -; legal Rd1+; pz-after Rd1+ check b">The position after eight moves. The pieces that have moved are marked, and the arrow shows the check Rd1.</figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>The same game to its end</h2>
+  <div class="ln-text">
+    <p>Follow the game without looking at the board above. Go over the position again after the last move, then find the mate.</p>
+    <!-- @puzzle games/gm-1rghiqj -->
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>How to find a piece you have lost</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-app moves-stay">The moves stay on the screen after the reading.</span> Follow only the missing piece through them, and leave the others alone:</p>
+    <ul>
+      <li><b>Its last move gives its square.</b> <span data-claim="pz-travels games/gm-1rghiqj f8 c5 b6">In the game above, Black’s bishop goes from f8 to c5 and then to b6.</span></li>
+      <li><b>It may have been captured there.</b> <span data-claim="pz-retakes games/gm-1rghiqj c6">White’s bishop takes on c6, and a pawn takes it on the same square.</span></li>
+      <li><b data-claim="rule pz-pawn-files">A pawn changes files only by capturing.</b> If a pawn seems to be on the wrong file, look for the capture that brought it there.</li>
+    </ul>
+    <p>If that does not help, open <span data-claim="label src/content/puzzles.html Piece_list">Piece list</span>, compare it with your picture and look for the move where the two went apart. Try the captures first, and castling, where the rook moves too.</p>
+    <p>The target is <b data-target="games">8 solved</b>. If you can follow ten moves and still find the mate, you are ready for <a href="/play/">Play blind</a>, where you also choose the moves. Begin with <a href="/play/queen-mate/">Queen mate</a>, <span data-claim="pz-ending kqk 3">which has only three pieces</span>.</p>
+  </div>
+</section>

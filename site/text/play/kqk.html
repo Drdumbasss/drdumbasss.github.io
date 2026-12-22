@@ -1,0 +1,46 @@
+<section class="ln-sec">
+  <h2>Drive the king to the edge by copying its steps</h2>
+  <div class="ln-text" data-position="8/8/4k3/8/8/8/1Q6/K7 w - - 0 1">
+    <p>White: king a1, queen b2. Black: king e6.</p>
+    <p><span data-claim="rule pl-queen-safe">Look for squares a <a href="/drills/knight-jump/">knight’s move</a> from the black king. There the queen gives no check and cannot be taken, and the king cannot cross her file or her rank.</span> <span data-claim="pl-knight-squares d4 g7">From b2 she can reach two, d4 and g7.</span> <span data-claim="pl-shuts g7 36 a1 f6">On g7 she shuts the king into the 36 squares from a1 to f6</span>, <span data-claim="pl-shuts d4 16 e5 h8">on d4 into the 16 from e5 to h8</span>. <span data-claim="pl-smaller Qd4">Choose the smaller part: Qd4.</span></p>
+    <p>From now on the queen makes the same step as the king. <span data-claim="pl-copy e6 e7 d4 d5">If it goes up to e7, she goes up to d5.</span> <span data-claim="pl-copy e7 f6 d5 e4">If it then goes to f6, she goes to e4.</span> <span data-claim="pl-copies Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8">She is a knight’s move away again each time, and the king ends up on the edge:</span></p>
+    <p><span class="notation" data-claim="pl-line Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8">1.Qd4 Ke7 2.Qd5 Kf6 3.Qe4 Kf7 4.Qe5 Kg6 5.Qf4 Kg7 6.Qf5 Kg8</span></p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/8/4k3/8/3Q4/8/8/K7 b - - 0 1" data-marks="e5:path,f5:path,g5:path,h5:path,e6:path,f6:path,g6:path,h6:path,e7:path,f7:path,g7:path,h7:path,e8:path,f8:path,g8:path,h8:path" data-arrows="e6-e7,d4-d5:alt" aria-label="White king a1 and queen d4, black king e6. The squares from e5 to h8 are shaded, and two arrows show the king going to e7 and the queen to d5"></div>
+    <figcaption><span data-claim="pl-copy-picture">The king cannot leave the shaded squares. The arrows show 1...Ke7 and 2.Qd5.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>At the edge, take the next line and stay there</h2>
+  <div class="ln-text" data-position="7k/8/8/5Q2/8/8/8/K7 w - - 0 1">
+    <p>As soon as the king is on an edge, stop copying. The queen goes to the line beside that edge, as near to the king as she can without standing next to it, and stays there. <span data-claim="pl-next-line Qd7 f8,g8,h8 @1 Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8">After 7.Qd7 the king can only move between f8, g8 and h8.</span></p>
+    <p>White: king a1, queen f5. Black: king h8. <span data-claim="pl-instead 6 Kh8 @1 Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8">This is the same game with 6...Kh8.</span> <span data-claim="stalemates Qg6; pl-copied Qg6 g7; rule pl-queen-corner">Copying the step with Qg6 is stalemate, as always when the queen is a knight’s move from a king in the corner.</span> <span data-claim="pl-next-line Qg5 h7,h8">Qg5 is right and leaves h7 and h8.</span></p>
+    <p><span data-claim="pl-on-edge kqk 17 40">In 17 of the 40 starts the king is on an edge already</span>, so you begin with this step. If the queen cannot reach her square, take another one a knight’s move from the king, unless the king is in a corner. If there is none, take the safe square nearest to the king that gives no check.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Then bring your own king and mate</h2>
+  <div class="ln-text">
+    <p><span class="notation" data-claim="pl-line @1 Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8 Qd7 / Kh8 Kb2 Kg8 Kc3 Kf8 Kd4 Kg8 Ke5 Kf8 Kf6 Kg8 Qg7#">7...Kh8 8.Kb2 Kg8 9.Kc3 Kf8 10.Kd4 Kg8 11.Ke5 Kf8 12.Kf6 Kg8 13.Qg7#</span></p>
+    <p><span data-claim="pl-mates-on f6 d7 Qg7:g8,h8 Qf7:f8">From f6 your king protects the queen: Qg7 is mate with the black king on g8 or h8, Qf7 with it on f8.</span> <span data-claim="pl-one-check @1 Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8 Qd7 Kh8 Kb2 Kg8 Kc3 Kf8 Kd4 Kg8 Ke5 Kf8 Kf6 Kg8 Qg7#">The only check in the game is the mate.</span></p>
+    <p>Before every move without check, name a square the black king can still go to. If there is none, the move is stalemate.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Check the queen’s square against the king’s</h2>
+  <div class="ln-text">
+    <p>While the queen copies, the computer’s last move tells you where the black king is, so you can only lose track of the queen. Say both after each of your moves. <span data-claim="pl-pair f6 e4 @1 Qd4 Ke7 Qd5 Kf6 Qe4 Kf7 Qe5 Kg6 Qf4 Kg7 Qf5 Kg8">In “king f6, queen e4” the squares are one file and two ranks apart and have different colours, as after every copied step.</span> If a pair does not fit, go back to the last one that did and copy the king’s step again.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What the move limit leaves you</h2>
+  <div class="ln-text">
+    <p><span data-claim="pl-one-win kqk; pl-longest kqk 10">The target is one win: <b data-target="kqk">mate within 10 moves</b>, the most that best play ever needs.</span> <span data-claim="pl-limits kqk 10 15">Hard starts allow up to 15.</span></p>
+    <p><span data-claim="pl-queen-starts 33 40">If your king wastes no move, the method keeps the limit in 33 of the 40 starts, whatever Black does.</span> <span data-claim="pl-limit @1 kqk 15; pl-queen-method @1 d4 13; pl-queen-larger @1 g7 16">The first position above allows 15 moves: after 1.Qd4 you need at most 13, after 1.Qg7 up to 16.</span> With your king already near the black king, look for a quicker mate first.</p>
+  </div>
+</section>

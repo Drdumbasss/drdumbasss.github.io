@@ -1,0 +1,40 @@
+<section class="ln-sec">
+  <h2>Find a mate against every reply</h2>
+  <div class="ln-text" data-position="5R2/2P5/p3k3/4P3/5K2/P1n5/8/8 w - - 0 1">
+    <p data-claim="pz-to-move">White: king f4, rook f8, pawns a3, c7 and e5. Black: king e6, knight c3, pawn a6. White to move.</p>
+    <p><span data-claim="pz-stands e6 bK; pz-king-to b d5 d7 e7">The king on e6 can go to d5, d7 and e7.</span> <span data-claim="pz-promotes c7 c8 d7">The pawn on c7 can promote with check, and from c8 the queen also covers d7.</span> <span data-claim="pz-after c8=Q+ pz-replies Kd5 Ke7; pz-after c8=Q+ pz-each-own">After c8=Q Black has two replies, Kd5 and Ke7, and each needs its own mate.</span></p>
+    <ul>
+      <li data-claim="pz-after c8=Q+,Kd5 mates Rd8#; pz-after c8=Q+,Kd5,Rd8# pz-covers d8 d4 d6; pz-after c8=Q+,Kd5,Rd8# pz-covers c8 c4 c5 c6 e6; pz-after c8=Q+,Kd5,Rd8# pz-covers f4 e4 e5">After <b>Kd5</b>, Rd8 is mate. The rook covers d4 and d6, the queen covers c4, c5, c6 and e6, and the white king covers e4 and e5.</li>
+      <li data-claim="pz-after c8=Q+,Ke7 mates Qe8#; pz-after c8=Q+,Ke7,Qe8# pz-next b e8 f8; pz-after c8=Q+,Ke7,Qe8# pz-mutual e8 f8">After <b>Ke7</b>, Qe8 is mate. The king is next to the queen on e8 and the rook on f8, but can take neither, because they guard each other.</li>
+    </ul>
+    <p><span data-claim="pz-app one-reply">The app plays only one reply.</span> Look for a mate against the others as well before you enter your first move. If it fails, <span data-claim="pz-app stops">the app names a reply that stops the mate, unless they all do</span>. Picture the position after that reply.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="2Q2R2/8/p3k3/4P3/5K2/P1n5/8/8 b - - 0 1" data-marks="e6:check,d5:target,e7:target" data-arrows="c8-e6" aria-label="The position after the pawn has become a queen on c8. The queen gives check to the king on e6, which can go to d5 or e7"></div>
+    <figcaption data-claim="pz-picture c8=Q+; pz-king-to b d5 e7; check b">The position after c8=Q. The queen gives check, and the king can go only to d5 or e7.</figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>After the reply, change the list in your head</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-app list-stays">The list on the screen still shows the first position, with the two moves below it.</span> <span data-claim="pz-at mate2/m2-0z7mf1u pz-after c8=Q+,Kd5 pz-changed c7 c8 e6 d5">After c8=Q Kd5, the pawn on c7 has become a queen on c8, and the king has gone from e6 to d5. Everything else is where the list puts it.</span> Say what has changed, then go round the king’s new squares as in <a href="/puzzles/mate-in-one/">Blind mate in one</a>. If you lose the second position, go back to the list and make the two moves again.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Try the checks first, then captures, then quiet moves</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-set mate2 43 first check; count puzzles:mate2 80; pz-most-replies check 6">In 43 of the 80 puzzles the first move is a check, with at most six replies.</span> <span data-claim="pz-set mate2 13 first capture">Captures without check begin another 13.</span> <span data-claim="pz-most-replies quiet 22">A quiet first move, neither check nor capture, leaves up to 22 replies</span>, so look at quiet moves last.</p>
+    <p><span data-claim="pz-set mate2 24 first quiet">The other 24 puzzles begin with a quiet move.</span> <span data-claim="pz-set mate2:1 11 first quiet; count puzzles:mate2:1 16">At level 1 most first moves are quiet, 11 of the 16.</span> <span data-claim="pz-set mate2 12 prepared">In 12 of the 24 you mate after every reply with a check that was possible from the start but left the king a way out.</span> So when a check fails, note where the king went and look for a move that covers that square.</p>
+    <p><span data-claim="pz-kind mate2/m2-140n6ck prepared; pz-at mate2/m2-140n6ck pz-checks 1 1">The next puzzle is of this kind. White has one check, and it leaves the king one square.</span></p>
+    <!-- @puzzle mate2/m2-140n6ck -->
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>What it means to reach the target</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-same-pieces mate2 mate1 3 6 7 10 12 18">The three levels have as many pieces as in <a href="/puzzles/mate-in-one/">Blind mate in one</a>: 3 to 6, 7 to 10 and 12 to 18.</span> The target is <b data-target="mate2">12 solved</b>. Each puzzle asks for a mate in a position that is not in the list, the one after your move and the reply. In an ordinary game you need the same skill to calculate two moves ahead.</p>
+  </div>
+</section>

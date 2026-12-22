@@ -1,0 +1,204 @@
+/* Play blind (src/views/play.js): setup, game screen, result and review. */
+
+/* ----- setup ----- */
+#v-play .play-intro h1{margin-bottom:.2em}
+#v-play .play-intro p{margin:0}
+#v-play fieldset.play-field{border:0;margin:0;padding:0;min-width:0}
+#v-play .play-field legend{padding:0;margin-bottom:8px;font-weight:600;font-size:15px}
+#v-play .play-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#v-play .play-cards.two{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#v-play .play-card{appearance:none;display:grid;gap:2px;align-content:start;width:100%;min-height:44px;padding:11px 14px;
+  text-align:left;border:1.5px solid var(--line-2);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;
+  transition:border-color .12s,background .12s}
+#v-play .play-card b{font-weight:700;font-size:16px;line-height:1.25}
+#v-play .play-card span{font-size:14px;line-height:1.4;color:var(--ink-2)}
+#v-play .play-card:hover{border-color:var(--ink)}
+#v-play .play-card[aria-pressed=true]{border-color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--ink)}
+#v-play .play-card[aria-pressed=true] b::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);vertical-align:2px}
+#v-play .play-card .play-card-status{font-weight:600}
+#v-play .play-card .play-card-status:empty{display:none}
+#v-play .play-card .play-card-status.ok{color:var(--good)}
+#v-play .play-mode{align-self:flex-start}
+#v-play .play-levels{display:flex;flex-wrap:nowrap;width:100%;max-width:440px}
+#v-play .play-levels button{flex:1 1 0;min-width:0;padding:0 4px}
+#v-play .play-level-desc{margin:8px 0 0;min-height:1.55em}
+#v-play .play-checks .check.off{color:var(--ink-2);cursor:default}
+#v-play .play-resume p{margin:0 0 12px}
+#v-play .play-preview-cap{margin:10px 0 0;text-align:center;max-width:none}
+/* each has its column: with order:-1 the form, which comes first, would stand on the left until the preview has loaded */
+@media(min-width:880px){#v-play .play-setup .play-preview-col{grid-area:1/1}#v-play .play-setup .play-options{grid-area:1/2}}
+@media(max-width:879px){#v-play .play-setup .play-preview-col{max-width:380px}}
+
+/* ----- game header ----- */
+#v-play .play-head{margin-bottom:clamp(14px,2.4vw,24px)}
+#v-play .play-head-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#v-play .play-title{margin:0;font-size:clamp(28px,4vw,40px)}
+#v-play .play-title:focus{outline:none}
+#v-play .play-clock{flex:none;font:700 17px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+#v-play .play-meta{margin:6px 0 0;max-width:none;color:var(--ink-2);font-size:15px}
+
+/* ----- board column ----- */
+#v-play .play-left{display:flex;flex-direction:column;gap:14px}
+@media(max-width:879px){
+  #v-play .play-left{max-width:max(260px,min(620px,calc(100vh - 360px)));max-width:max(260px,min(620px,calc(100svh - 360px)))}
+  /* the veiled band is short, so it can use the full width */
+  #v-play .play-left.compact{max-width:none}
+  #v-play .play-left.compact .board.peeking{width:100%;max-width:max(240px,min(620px,calc(100vh - 400px)));max-width:max(240px,min(620px,calc(100svh - 400px)));margin-inline:auto}
+}
+@media(min-width:880px){#v-play .play-left{max-width:min(620px,calc(100vh - 110px))}}
+/* Phone held sideways: board on the left sized to the screen height, input on the right. */
+@media(max-width:879px) and (min-width:560px) and (orientation:landscape){
+  #v-play .play-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #v-play .play-left{max-width:max(220px,calc(100vh - 84px));max-width:max(220px,calc(100svh - 84px))}
+  #v-play .play-left.compact .board.peeking{max-width:max(220px,calc(100vh - 84px));max-width:max(220px,calc(100svh - 84px))}
+}
+/* Levels 3-4: the veiled board shrinks to a band until a peek opens it. */
+#v-play .play-board .board.veiled{aspect-ratio:auto;height:clamp(104px,16vw,190px)}
+#v-play .play-board .board.veiled .board-veil .band{top:31%;height:38%;transform:rotate(-4deg)}
+@media(max-height:479px){
+  #v-play .play-board .board.veiled{height:104px}
+}
+/* A low screen: the whole board under the two lines above it (104px with the gaps); a hidden one takes the full width. */
+@media(min-width:560px) and (max-height:479px){
+  #v-play .play-left,#v-play .play-left.compact .board.peeking{max-width:max(220px,calc(100vh - 104px));max-width:max(220px,calc(100svh - 104px))}
+  #v-play .play-left.compact{max-width:none}
+}
+
+/* ----- last move ----- */
+#v-play .play-last{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#v-play .play-last p{margin:0;max-width:none}
+#v-play .play-last-label{font-weight:600;font-size:15px;color:var(--ink-2)}
+/* The move and words lines keep their room when empty (the computer thinking before its first
+   move, a pawn move with no words), so the panel, and the move box below it, keep still all game. */
+#v-play .play-last-san{min-height:1.02em;font:800 clamp(40px,6vw,64px)/1.02 var(--display);font-stretch:80%;letter-spacing:-.01em;white-space:pre-line;overflow-wrap:anywhere}
+#v-play .play-last-words{min-height:1.55em;font-size:19px;font-weight:600}
+#v-play .play-last.start .play-last-san{font-size:clamp(28px,3.6vw,38px);line-height:1.15}
+/* endgames keep room for the two-line start position all through, the move centred in it */
+#v-play .play-last.eg .play-last-san{display:flex;align-items:center;min-height:calc(2.3 * clamp(28px,3.6vw,38px))}
+#v-play .play-last.thinking .play-last-san,#v-play .play-last.thinking .play-last-words{color:var(--ink-2)}
+#v-play .play-last.thinking .play-last-label::after{content:'';display:inline-block;width:1.4em;animation:play-dots 1.2s steps(1,end) infinite}
+@keyframes play-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#v-play .play-left .play-last{padding:4px 2px 0}
+#v-play .play-left .play-last-san{font-size:clamp(52px,8.4vw,104px)}
+#v-play .play-left .play-last.start .play-last-san{font-size:clamp(30px,4.4vw,48px)}
+#v-play .play-left .play-last.eg .play-last-san{min-height:calc(2.3 * clamp(30px,4.4vw,48px))}
+#v-play .play-left .play-last-words{font-size:clamp(19px,2.2vw,24px)}
+#v-play .play-repeat{margin-top:2px;margin-left:-14px}
+/* A low screen: Say it again stands beside the label, not in a row of its own, so that the move box stays in view below. */
+@media(max-height:479px){
+  #v-play .play-last{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  #v-play .play-last p{grid-column:1 / -1}
+  #v-play .play-last .play-last-label{grid-column:1;white-space:nowrap}
+  #v-play .play-last .play-repeat{grid-area:1 / 2;margin:-10px 0}
+}
+
+/* ----- goal (endgames) and board check ----- */
+#v-play .play-goal{display:grid;gap:6px}
+#v-play .play-goal p{margin:0}
+#v-play .play-goal-text{font-weight:600}
+#v-play .play-quiz{padding:12px 16px;border-left:4px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+#v-play .play-quiz p{margin:0 0 6px;max-width:none}
+#v-play .play-quiz p.play-quiz-last{margin-bottom:2px;font-size:15px;font-weight:600;color:var(--ink-2)}
+#v-play .play-quiz-last b{color:var(--ink)}
+#v-play .play-quiz-q{font-size:19px}
+#v-play .play-quiz .btn.ghost{margin-left:-14px}
+/* Say it again, beside I don’t know while a board check is open */
+#v-play .play-quiz .btn.ghost + .btn.ghost{margin-left:0;margin-top:0}
+
+/* ----- move entry ----- */
+#v-play .play-entry{display:grid;gap:6px}
+#v-play .play-entry-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+#v-play .play-entry .lab{margin:0}
+#v-play .play-entry .lab.accent{color:var(--accent-text)}
+#v-play .play-entry-goal{font-variant-numeric:tabular-nums}
+#v-play .play-entry-row{display:flex;gap:8px}
+#v-play .play-entry-row .input{flex:1 1 auto;width:auto;min-width:0;text-overflow:ellipsis}
+#v-play .play-entry-row .btn{flex:none;min-height:56px;padding:0 16px}
+/* A narrow move box (a phone held sideways, text zoomed to 200%, a 320px phone): closer spacing keeps
+   the whole placeholder ('e4 or Nf3') in view beside Speak and Play, as in Puzzles. */
+#v-play .play-entry{container-type:inline-size}
+@container (max-width:319px){
+  #v-play .play-entry-row{gap:6px}
+  #v-play .play-entry-row .input{padding-inline:8px}
+  #v-play .play-entry-row .btn{padding:0 10px}
+}
+#v-play .play-mic[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#v-play .play-heard{margin:0}
+#v-play .play-fb{display:flex;align-items:center;gap:4px 12px}
+#v-play .play-entry .feedback{flex:1 1 auto;margin:0;min-height:1.55em}
+#v-play .play-why{flex:none;padding:0 14px;font-size:15px}
+#v-play .play-hint{margin:-4px 0 0;max-width:none}
+#v-play .play-hint kbd{font-size:12px}
+/* On a phone held upright the move box stays at the bottom of the screen; held sideways it would cover the move above it. */
+@media(max-width:879px) and (min-height:480px){
+  #v-play .play-entry{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:8px 0 max(8px,env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:879px){
+  #v-play .play-entry .play-quiz{padding:8px 14px}
+  #v-play .play-entry .play-quiz-q{font-size:17px}
+}
+/* the goal panel is in view beside the board; on narrow and on low screens the count sits in the move box,
+   and on low ones the panel stands below it, where it cannot push it out of view */
+@media(min-width:880px) and (min-height:480px){#v-play .play-entry-goal{display:none}}
+@media(max-height:479px){
+  #v-play .play-goal{order:1}
+  #v-play .play-entry ~ *{order:2}
+}
+
+/* ----- aids ----- */
+#v-play .play-aids .btn{min-height:44px;padding:0 14px;font-size:15px}
+#v-play .play-aids .n,#v-play .play-why .n{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;padding:0 .35em;border-radius:99px;background:var(--panel-2);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+#v-play .play-aids .n:empty,#v-play .play-why .n:empty{display:none}
+#v-play .play-aids .btn[aria-pressed=true] .n{background:var(--bg)}
+#v-play .play-counts{margin:8px 0 0}
+#v-play .play-aid-out{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--panel)}
+#v-play .play-aid-out p{margin:0 0 4px;max-width:none}
+#v-play .play-aid-out p:last-child{margin:0}
+#v-play .play-aid-title{font-weight:700}
+
+/* ----- move list ----- */
+#v-play .play-moves-h{margin:0 0 8px;font:700 17px/1.3 var(--font)}
+#v-play .play-moves{position:relative;max-height:min(38vh,300px);overflow:auto;padding:8px 10px;border-radius:10px;background:var(--panel);align-items:center;
+  grid-template-columns:2.6em minmax(4.5em,8em) minmax(4.5em,8em);justify-content:start}
+#v-play .play-moves .mv{justify-self:start;padding:2px 8px;border-radius:6px}
+#v-play .play-moves .mv.cur{background:var(--ink);color:var(--bg)}
+#v-play .play-moves button.mv{appearance:none;min-height:40px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+#v-play .play-moves button.mv:hover{background:var(--panel-2)}
+#v-play .play-moves button.mv.cur{background:var(--ink);color:var(--bg)}
+#v-play .play-moves-empty{grid-column:1/-1;margin:0}
+#v-play .play-foot{margin-top:4px}
+#v-play .play-voice{margin-left:auto}
+
+/* ----- result and review ----- */
+#v-play .play-result{display:grid;gap:10px}
+#v-play .play-result:focus{outline:none}
+#v-play .play-result h2{margin:0}
+#v-play .play-result p{margin:0}
+#v-play .play-res-kind{justify-self:start}
+#v-play .play-res-detail{font-size:17px}
+#v-play .play-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;margin:6px 0}
+#v-play .play-stats dt{font-size:14px;color:var(--ink-2)}
+#v-play .play-stats dd{margin:0;font:800 30px/1.1 var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
+#v-play .play-review{display:grid;gap:6px}
+#v-play .play-review-btns{flex-wrap:nowrap}
+#v-play .play-review-btns .btn{flex:1 1 0;min-width:0;padding:0 8px}
+/* unavailable at either end of the game: aria-disabled keeps them focusable, so the look comes from
+   colours, not opacity, which would fade the focus ring too */
+#v-play .play-review-btns .btn[aria-disabled=true],#v-play .play-review-btns .btn[aria-disabled=true]:hover{color:var(--ink-2);border-color:var(--line);background:transparent;cursor:not-allowed}
+@media (forced-colors:active){#v-play .play-review-btns .btn[aria-disabled=true]{color:GrayText;border-color:GrayText}}
+#v-play .play-review-pos{margin:0;text-align:center;max-width:none}
+@media(pointer:coarse){
+  #v-play .play-keys{display:none}
+  /* 44px touch targets (base .seg buttons are 38px) */
+  #v-play .seg button{min-height:44px}
+  #v-play .play-moves button.mv{min-height:44px;min-width:44px}
+}
+/* eight levels do not fit one row of 44px targets on a narrow phone: two rows of four */
+@media(pointer:coarse) and (max-width:459px){#v-play .play-levels{display:grid;grid-template-columns:repeat(4,1fr);border-radius:24px}}
+/* Forced colours (Windows contrast themes) drop the chosen card's background, ring and dot: it takes
+   the system highlight, like the pressed buttons (base.css). */
+@media (forced-colors:active){
+  #v-play .play-card[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  #v-play .play-card[aria-pressed=true] span,#v-play .play-card[aria-pressed=true] .play-card-status.ok{color:HighlightText}
+  #v-play .play-card[aria-pressed=true] b::before{background:HighlightText}
+}

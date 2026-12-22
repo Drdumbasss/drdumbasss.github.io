@@ -1,0 +1,59 @@
+<section class="ln-sec">
+  <h2>Why a line goes wrong in your head</h2>
+  <div class="ln-text" data-line="e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4">
+    <p>While you calculate, the board in front of you still shows the old position, and you have to hold the new one against it. This line of the <span data-claim="line-of Ruy_Lopez">Ruy Lopez</span> shows what can go wrong:</p>
+    <p class="notation">1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 dxc6 5.Nxe5 Qd4</p>
+    <p><span data-claim="vz-counted Nxe5">White planned it up to 5.Nxe5 and counted a pawn won.</span> But <span data-claim="attacks d4 e5 e4; regains e5 e4">from d4 the queen attacks the knight on e5 and the pawn on e4, and White can’t save both</span>. One of these mistakes is enough to miss it:</p>
+    <ul>
+      <li><b>A piece that has moved still seems to be there.</b> <span data-claim="came dxc6 d7 c6; empty d7; piece c6 bP">The pawn on c6 came from d7. That square is empty now</span>, though the board still shows a pawn on it.</li>
+      <li><b>You do not notice that a line has opened.</b> <span data-claim="empty d7 d6 d5; came Qd4 d8 d4">With d7, d6 and d5 empty, the queen goes from d8 to d4 in one move.</span></li>
+      <li><b>You stop a move too early.</b> A line ends only where neither side has a capture, a check or a threat that changes the material.</li>
+    </ul>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="r1b1kbnr/1pp2ppp/p1p5/4N3/3qP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 6" data-marks="d8:last,d4:last,e5:hint,e4:hint" aria-label="The Ruy Lopez line after Black’s queen has gone from d8 to d4, with rings on the knight on e5 and the pawn on e4" data-claim="rings-attacked d4"></div>
+    <figcaption><span data-claim="vz-before c6">The position White had to see before taking on c6.</span> <span data-claim="attacks d4 e5 e4">From d4 the queen attacks e5 and e4.</span></figcaption>
+  </figure>
+</section>
+<section class="ln-sec">
+  <h2>Test yourself with one line</h2>
+  <div class="ln-text">
+    <p>Read the moves once, at an even pace, without a board and without going back.</p>
+    <div class="ln-example page-puzzle">
+      <p data-line="d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5"><span class="notation">1.d4 d5 2.c4 dxc4 3.e3 b5 4.a4 c6 5.axb5 cxb5</span></p>
+      <p><b data-claim="vz-to-win">White to move: win at least a piece.</b></p>
+      <details><summary>Show the answer</summary><p data-line="d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3"><span data-claim="vz-in-words"><span class="notation">6.Qf3</span>, in words: queen to f3.</span> <span data-claim="attacks f3 a8; between-all f3 a8 e4 d5 c6 b7">From f3 the queen attacks the rook on a8, because all the squares between them are empty: e4, d5, c6 and b7.</span> <span data-claim="costs-piece">Black loses at least a piece, whatever the reply.</span></p></details>
+    </div>
+    <p>What went wrong tells you what to train:</p>
+    <ul>
+      <li>You had to think where a square is. Begin with <a href="/drills/find-the-square/">Find the square</a>.</li>
+      <li>You were not sure which pawns were gone. <a href="/drills/follow-the-moves/">Follow the moves</a> <span data-claim="levels move-memory plies 4 20">starts with 4 single moves and goes up to 20</span>.</li>
+      <li>You had the pieces right and did not see the diagonal. Train lines with <a href="/drills/line-of-sight/">Line of sight</a>.</li>
+      <li>You found the move. In <a href="/puzzles/mate-in-two/">Blind mate in two</a> you also have to see the reply and the position after it.</li>
+    </ul>
+  </div>
+</section>
+<section class="ln-sec">
+  <h2 data-claim="vz-routine">A ten-minute routine</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>Three minutes of squares and lines.</b> Take <a href="/drills/square-colour/">Square colour</a> one day and <a href="/drills/line-of-sight/">Line of sight</a> the next. If you have to work out where a diagonal goes, the position fades while you count.</li>
+      <li><b>Four minutes of moves.</b> Take the highest level of <a href="/drills/follow-the-moves/">Follow the moves</a> that you pass, then try the one above it.</li>
+      <li><b>Three minutes of positions in words.</b> Solve two or three from <a href="/puzzles/mate-in-one/">Blind mate in one</a>.</li>
+    </ul>
+    <p>The <a href="/learn/course/">course</a> has <span data-claim="count stages 6">six stages</span>. <span data-claim="last-stage Play_blind">The last one, Play blind,</span> is about endings and whole games without a board. If you only want to calculate better, you can leave it out.</p>
+  </div>
+</section>
+<section class="ln-sec">
+  <h2>Use it when you study</h2>
+  <div class="ln-text">
+    <p>Books, tactics sites and your own games give you a line to see every few minutes. Do not move the pieces until you have finished it:</p>
+    <ol>
+      <li>Say the whole line, your moves and the replies.</li>
+      <li>After each move, name what left its square, what it attacks now and which line has opened. <a href="/learn/following-moves/">Following moves</a> explains this habit.</li>
+      <li>In a long line, stop halfway and name every piece that has moved. Go on from that position, not from the first one.</li>
+      <li>Play the moves on a board and compare. Write down what you had wrong. After a week the notes show which drill you need.</li>
+    </ol>
+    <p>In a game, look at the board as usual. You only need the picture in your head for moves that have not been played.</p>
+  </div>
+</section>

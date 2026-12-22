@@ -1,0 +1,61 @@
+<div class="wrap band dr-picker" id="dr-picker">
+  <header class="dr-hero">
+    <div class="dr-hero-text">
+      <h1>Drills</h1>
+      <p class="dr-lead">Short, scored exercises that build the board in your head, from naming squares to tracking pieces you cannot see. A drill counts as mastered when you reach its target.</p>
+    </div>
+    <div class="dr-overall" id="dr-overall"></div>
+  </header>
+  <div class="dr-stages" id="dr-stages"></div>
+</div>
+
+<div class="wrap band dr-runner" id="dr-runner" data-state="idle" hidden>
+  <div class="dr-run">
+    <div class="dr-info">
+      <button type="button" class="btn ghost dr-back" id="dr-back"><span aria-hidden="true">←</span> All drills</button>
+      <p class="dr-kicker" id="dr-stage"></p>
+      <h1 class="dr-title" id="dr-name" tabindex="-1"></h1>
+      <div class="dr-more">
+        <p class="dr-blurb" id="dr-blurb"></p>
+        <p class="dr-how" id="dr-how"></p>
+        <p class="dr-tip" id="dr-tip"></p>
+        <div class="dr-options" id="dr-options"></div>
+        <div class="dr-best" id="dr-best"></div>
+      </div>
+    </div>
+
+    <section class="dr-card" id="dr-card" aria-labelledby="dr-name" tabindex="-1">
+      <div class="dr-top">
+        <div class="dr-hud" id="dr-hud">
+          <p class="dr-hud-score" id="dr-hud-score"><b id="dr-score">0</b> <span>correct</span></p>
+          <p class="dr-hud-mid" id="dr-progress"></p>
+          <p class="dr-hud-time" id="dr-time"></p>
+          <button type="button" class="btn ghost dr-stop" id="dr-stop">Stop <kbd>Esc</kbd></button>
+        </div>
+        <div class="meter dr-bar" id="dr-bar"><i id="dr-bar-fill"></i></div>
+      </div>
+
+      <div class="dr-screen dr-startscreen" id="dr-start">
+        <p class="dr-start-what" id="dr-start-what"></p>
+        <p class="dr-start-sub" id="dr-start-sub"></p>
+        <p class="dr-start-note" id="dr-start-note" hidden></p>
+        <button type="button" class="btn primary big dr-go" id="dr-go">Start</button>
+        <p class="dr-keys"><kbd>Enter</kbd> starts<span data-only="app"> · <kbd>Esc</kbd> back to all drills</span></p>
+      </div>
+
+      <div class="dr-play" id="dr-play">
+        <div class="dr-mounts" id="dr-mounts"></div>
+        <div class="dr-dock" id="dr-dock">
+          <p class="feedback dr-feedback" id="dr-feedback" aria-live="polite"></p>
+          <p class="dr-status" id="dr-status" aria-live="polite"></p>
+          <div class="dr-continue" id="dr-continue-row" hidden>
+            <button type="button" class="btn dark" id="dr-continue">Continue</button>
+            <span class="dr-keys"><kbd>Enter</kbd></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dr-screen dr-endscreen" id="dr-end" tabindex="-1"></div>
+    </section>
+  </div>
+</div>

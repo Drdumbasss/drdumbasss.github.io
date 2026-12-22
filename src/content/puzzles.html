@@ -1,0 +1,131 @@
+<div class="wrap band pz-sets" id="pz-sets">
+  <header class="pz-hero">
+    <div class="pz-hero-text">
+      <h1>Puzzles</h1>
+      <p class="pz-lead">Checkmates given only as a list of pieces, and famous traps read to you move by move. Find the answer in your head, then check it on the board.</p>
+    </div>
+    <div class="pz-overall" id="pz-overall"></div>
+  </header>
+  <ul class="pz-setlist" id="pz-setlist"></ul>
+  <p class="pz-sets-tip small muted">Start in <b>Words</b> view. If a position is too much to hold, switch to the empty board for a while, then go back.</p>
+</div>
+
+<div class="wrap band pz-set" id="pz-set" hidden>
+  <button type="button" class="btn ghost pz-back" id="pz-back"><span aria-hidden="true">←</span> All puzzle sets</button>
+  <header class="pz-head">
+    <div class="pz-head-text">
+      <p class="pz-kicker"><span id="pz-kicker"></span><span class="pz-state" id="pz-state"></span></p>
+      <h1 class="pz-title" id="pz-title" tabindex="-1"></h1>
+    </div>
+    <div class="pz-head-tools">
+      <div class="seg pz-views" id="pz-views" role="group" aria-label="What you see">
+        <button type="button" data-view="words" aria-pressed="true">Words</button>
+        <button type="button" data-view="empty" aria-pressed="false">Empty board</button>
+        <button type="button" data-view="board" aria-pressed="false">Board</button>
+      </div>
+      <div class="pz-step" role="group" aria-label="Other puzzles in this set">
+        <button type="button" class="btn ghost" id="pz-prev" aria-label="Previous puzzle" title="Previous puzzle"><span aria-hidden="true">←</span></button>
+        <button type="button" class="btn ghost" id="pz-next" aria-label="Next puzzle" title="Next puzzle"><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </header>
+  <p class="pz-intro" id="pz-intro" hidden></p>
+
+  <div class="split pz-split" id="pz-split" data-view="words" data-phase="solve">
+    <div class="board-col pz-stage" id="pz-stage">
+      <div class="pz-card" id="pz-card"></div>
+      <div class="pz-board" id="pz-board" hidden></div>
+    </div>
+
+    <div class="pz-side" id="pz-side">
+      <div class="pz-side-top" id="pz-side-top"></div>
+
+      <div class="pz-listen" id="pz-listen" hidden>
+        <div class="row pz-listen-btns">
+          <button type="button" class="btn primary big pz-l-start" id="pz-l-start">Start the moves</button>
+          <button type="button" class="btn dark" id="pz-l-play">Pause</button>
+          <button type="button" class="btn" id="pz-l-back">Back</button>
+          <button type="button" class="btn" id="pz-l-next">Next</button>
+          <button type="button" class="btn ghost" id="pz-l-restart">Restart</button>
+        </div>
+        <div class="pz-opt">
+          <span class="pz-opt-label" id="pz-pace-label">Pace</span>
+          <div class="seg pz-pace" id="pz-pace" role="group" aria-labelledby="pz-pace-label">
+            <button type="button" data-pace="slow" aria-pressed="false">Slow</button>
+            <button type="button" data-pace="medium" aria-pressed="true">Medium</button>
+            <button type="button" data-pace="fast" aria-pressed="false">Fast</button>
+            <button type="button" data-pace="manual" aria-pressed="false">Manual</button>
+          </div>
+        </div>
+        <button type="button" class="btn ghost pz-l-all" id="pz-l-all">Show all moves</button>
+        <p class="pz-keys small muted" id="pz-l-keys"></p>
+      </div>
+
+      <div class="pz-solve" id="pz-solve" hidden>
+        <div class="pz-last" id="pz-last" hidden>
+          <p class="pz-last-label" id="pz-last-label"></p>
+          <p class="pz-last-san" id="pz-last-san"></p>
+          <p class="pz-last-words" id="pz-last-words"></p>
+        </div>
+        <form id="pz-form" class="pz-entry" autocomplete="off" novalidate>
+          <label class="lab" for="pz-input" id="pz-input-label">Your move</label>
+          <div class="pz-entry-row">
+            <input id="pz-input" class="input big" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="pz-feedback pz-keys" placeholder="Nf3 or knight f3">
+            <button type="button" class="btn pz-mic" id="pz-mic" aria-pressed="false" hidden>Speak</button>
+            <button type="submit" class="btn dark" id="pz-submit">Play</button>
+          </div>
+          <p class="pz-heard small muted" id="pz-heard" hidden></p>
+          <p class="feedback pz-feedback" id="pz-feedback" aria-live="polite"></p>
+        </form>
+        <div class="pz-aids" id="pz-aids" role="group" aria-label="Help with this puzzle">
+          <button type="button" class="btn" data-aid="peek" id="pz-aid-peek">Peek <span class="n" id="pz-n-peek"></span></button>
+          <button type="button" class="btn" data-aid="pieces" id="pz-aid-pieces">Piece list</button>
+          <button type="button" class="btn" data-aid="hint" id="pz-aid-hint">Hint</button>
+          <button type="button" class="btn" data-aid="read" id="pz-aid-read">Read aloud</button>
+          <button type="button" class="btn" data-aid="replay" id="pz-aid-replay">Replay the moves</button>
+          <button type="button" class="btn ghost" data-aid="solution" id="pz-aid-solution">Show solution</button>
+        </div>
+        <p class="pz-aid-out" id="pz-aid-out" aria-live="polite" hidden></p>
+        <p class="pz-keys small muted" id="pz-keys"></p>
+      </div>
+
+      <section class="panel pz-done" id="pz-done" tabindex="-1" aria-labelledby="pz-done-title" hidden>
+        <p class="pz-done-kind" id="pz-done-kind"></p>
+        <h2 id="pz-done-title"></h2>
+        <p class="notation pz-done-line" id="pz-done-line"></p>
+        <p class="pz-done-alt" id="pz-done-alt" hidden></p>
+        <p class="pz-done-note" id="pz-done-note"></p>
+        <p class="small muted pz-done-meta" id="pz-done-meta"></p>
+        <div class="row pz-done-actions">
+          <button type="button" class="btn primary" id="pz-done-next">Next puzzle <kbd>Enter</kbd></button>
+          <button type="button" class="btn" id="pz-done-again">Try again</button>
+        </div>
+      </section>
+
+      <label class="check pz-voice" id="pz-voice-wrap"><input type="checkbox" id="pz-voice"> Speak moves and replies</label>
+    </div>
+  </div>
+
+  <section class="pz-nav" id="pz-nav" aria-labelledby="pz-nav-title">
+    <div class="pz-nav-head">
+      <h2 id="pz-nav-title">Puzzles in this set</h2>
+      <div class="pz-nav-prog" id="pz-nav-prog"></div>
+    </div>
+    <div class="pz-filters">
+      <div class="seg pz-levels" id="pz-levels" role="group" aria-label="Level"></div>
+      <label class="check pz-unsolved"><input type="checkbox" id="pz-unsolved"> Unsolved only</label>
+      <button type="button" class="btn" id="pz-next-unsolved">Next unsolved</button>
+    </div>
+    <ol class="pz-grid" id="pz-grid"></ol>
+    <p class="pz-empty muted" id="pz-grid-empty" hidden></p>
+    <p class="pz-legend small muted" aria-hidden="true"><span class="pz-key solved"></span>Solved <span class="pz-key tried"></span>Tried <span class="pz-key new"></span>Not tried</p>
+  </section>
+
+  <p class="visually-hidden" id="pz-live" aria-live="polite"></p>
+  <div class="pz-peek" id="pz-peek" hidden>
+    <div class="pz-peek-box">
+      <div id="pz-peek-board"></div>
+      <p class="pz-peek-cap">Peek: the board for three seconds</p>
+    </div>
+  </div>
+</div>

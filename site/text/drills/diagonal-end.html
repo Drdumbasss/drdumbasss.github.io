@@ -1,0 +1,55 @@
+<section class="ln-sec">
+  <h2>Walk the diagonal once, then count it</h2>
+  <div class="ln-text">
+    <p><span data-claim="sq-walk g3 up-left">Go up and to the left from g3. With every step the letter goes back by one and the number up by one: f4, e5, d6, c7, b8. There is no higher rank, so b8 is the end.</span></p>
+    <p>To skip the squares in between, <span data-claim="rule sq-smaller-number">count the files to the side edge and the ranks to the top or bottom edge. The smaller number is the number of steps.</span></p>
+    <ul>
+      <li><span data-claim="sq-count g3 up-left">From g3 it is 6 files to the a-file and 5 ranks to the 8th rank. After 5 steps you are on the 8th rank, 5 files to the left of g: b8.</span></li>
+      <li><span data-claim="sq-count c4 up-left">From c4 in the same direction it is 2 files to the a-file and 4 ranks to the 8th rank. After 2 steps you are on the a-file, 2 ranks above 4: a6.</span></li>
+    </ul>
+    <p><span data-claim="rule sq-equal-corner; sq-into-corner f3 a8">If the two numbers are equal, the diagonal ends in a corner, as from f3 to a8.</span></p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Check the square before you answer</h2>
+  <div class="ln-text">
+    <ul>
+      <li><b>The edge.</b> <span data-claim="rule sq-edge-names">The last square has an a, an h, a 1 or an 8 in its name.</span> <span data-claim="sq-not-on-edge c7">c7 has none of these, so the diagonal does not end there.</span></li>
+      <li><b>The colour.</b> <span data-claim="rule sq-line-colour">The last square has the colour of the first.</span> <span data-claim="sq-end-colour g3 b8 a8">b8 is dark, like g3. a8 is light, so it would be wrong.</span></li>
+      <li><b>Both counts.</b> <span data-claim="rule sq-as-many">The last square is as many files as ranks away.</span> <span data-claim="sq-both-counts g3 b8 d8">From g3, b8 is 5 files and 5 ranks away. d8 is dark and on the edge, but 3 files and 5 ranks away.</span></li>
+    </ul>
+    <p>If you lose your place, start again and say each step aloud. The target is <b data-target="diagonal-end">9 of 10 correct</b>. When you reach it by counting, name the last square first and count afterwards.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="sq-lines-heading">A bishop’s lines have up to four ends</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule sq-four-ends">From most squares, the lines of a bishop have four ends, from a square on the edge two and from a corner one.</span></p>
+    <p><span data-claim="sq-bishops-often c4 g5 d3 g2">White’s bishops often go to c4, g5, d3 and g2.</span> <span data-claim="sq-pictured d3">The picture shows d3.</span> Name the ends for the others before you look at the table:</p>
+    <table>
+      <thead><tr><th scope="col">Bishop</th> <th scope="col">Up left</th> <th scope="col">Up right</th> <th scope="col">Down left</th> <th scope="col">Down right</th></tr></thead>
+      <tbody>
+        <tr data-claim="sq-ends-row c4"><td>c4</td> <td>a6</td> <td>g8</td> <td>a2</td> <td>f1</td></tr>
+        <tr data-claim="sq-ends-row g5"><td>g5</td> <td>d8</td> <td>h6</td> <td>c1</td> <td>h4</td></tr>
+        <tr data-claim="sq-ends-row g2"><td>g2</td> <td>a8</td> <td>h3</td> <td>f1</td> <td>h1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-claim="sq-described" data-fen="8/8/8/8/8/3B4/8/8 w - - 0 1" data-arrows="d3-a6,d3-h7,d3-b1,d3-f1" data-marks="a6:hint,h7:hint,b1:hint,f1:hint" aria-label="A bishop on d3 with arrows to the four ends of its lines, a6, h7, b1 and f1"></div>
+    <figcaption><span data-claim="sq-arrows; sq-ends d3 a6 h7 b1 f1">From d3 the lines of a bishop end on a6, h7, b1 and f1.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>What the ends tell you in a game</h2>
+  <div class="ln-text" data-line="d4 d5 c4 e6 Nc3 Nf6 Bg5">
+    <p>In the <span data-claim="opening Queen’s_Gambit_Declined">Queen’s Gambit Declined</span>, after <span class="notation">1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5</span>, follow the lines of the bishop to their ends:</p>
+    <ul>
+      <li><b>What it is aimed at.</b> <span data-claim="sq-line-passes g5 up-left; sq-uncovers f6 g5 d8">From g5 the line up and to the left passes f6 and e7 and ends on d8, where the black queen stands. If the knight on f6 moves, the bishop attacks the queen.</span></li>
+      <li><b>Where it can go back to.</b> <span data-claim="sq-lines-back g5 h6">Attacked by a pawn on h6, the bishop can go to h4, or back over f4, e3 and d2 to c1.</span></li>
+    </ul>
+  </div>
+</section>

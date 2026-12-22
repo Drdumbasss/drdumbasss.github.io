@@ -1,0 +1,53 @@
+<section class="ln-sec">
+  <h2>Remember only what has changed</h2>
+  <div class="ln-text">
+    <p>You know the starting position, so keep a list of the changes. After each move, as in this Sicilian Defence, add the square that is empty now, the square that is occupied, and the main thing the move captures, opens or attacks.</p>
+    <table class="ln-say">
+      <thead><tr><th scope="col">Move</th> <th scope="col">What to add</th></tr></thead>
+      <tbody>
+        <tr><td><span class="notation">1.e4</span></td> <td data-claim="mm-step 1 e2 e4 wP; mm-opens 1 f1 a6">e2 is empty, a pawn is on e4. The bishop’s diagonal f1–a6 is open.</td></tr>
+        <tr><td><span class="notation">1...c5</span></td> <td data-claim="mm-step 2 c7 c5 bP; mm-opens 2 d8 a5">c7 is empty, a pawn is on c5. The queen’s diagonal d8–a5 is open.</td></tr>
+        <tr><td><span class="notation">2.Nf3</span></td> <td data-claim="mm-step 3 g1 f3 wN; mm-covers 3 f3 d4">g1 is empty, a knight is on f3. It covers d4.</td></tr>
+        <tr><td><span class="notation">2...d6</span></td> <td data-claim="mm-step 4 d7 d6 bP; mm-opens 4 c8 h3">d7 is empty, a pawn is on d6. The bishop’s diagonal c8–h3 is open.</td></tr>
+        <tr><td><span class="notation">3.d4</span></td> <td data-claim="mm-step 5 d2 d4 wP; mm-opens 5 c1 h6">d2 is empty, a pawn is on d4. The bishop’s diagonal c1–h6 is open.</td></tr>
+        <tr><td><span class="notation">3...cxd4</span></td> <td data-claim="mm-step 6 c5 d4 bP; mm-takes 6 wP">c5 is empty, a black pawn is on d4. White’s pawn is gone.</td></tr>
+        <tr><td><span class="notation">4.Nxd4</span></td> <td data-claim="mm-step 7 f3 d4 wN; mm-takes 7 bP">f3 is empty, the knight is on d4. Black’s pawn is gone.</td></tr>
+        <tr><td><span class="notation">4...Nf6</span></td> <td data-claim="mm-step 8 g8 f6 bN; mm-attacks 8 f6 e4">g8 is empty, a knight is on f6. It attacks the pawn on e4.</td></tr>
+      </tbody>
+    </table>
+    <p><span data-claim="mm-changed 10 4 6">After these eight moves, only ten squares differ from the starting position: four have a new piece and six are empty.</span></p>
+  </div>
+  <figure class="ln-fig" data-line="e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6">
+    <div class="static-board" data-fen="rnbqkb1r/pp2pppp/3p1n2/8/3NP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5" data-marks="d4:hint,e4:hint,d6:hint,f6:hint,c7:last,d2:last,d7:last,e2:last,g1:last,g8:last" aria-label="Position after eight moves of the Sicilian Defence; the new pieces on d4, e4, d6 and f6 are ringed, the empty squares c7, d2, d7, e2, g1 and g8 shaded"></div>
+    <figcaption><span data-claim="opening Sicilian_Defence; mm-changed-picture">The Sicilian Defence after 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6. New pieces are ringed, and the squares that are empty now are shaded red.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2>Find the answers in your list</h2>
+  <div class="ln-text">
+    <p>The questions come without a clock, so go through the changes again for each one.</p>
+    <ul>
+      <li><span data-claim="mm-asks white_knight; mm-history d4 wP bP wN">“What stands on d4?” The last arrival counts. First came a white pawn, then a black pawn, then the white knight.</span></li>
+      <li><span data-claim="mm-asks d4; mm-path g1 f3 d4">“Where is the knight that started on g1?” Follow the piece: g1, f3, d4.</span></li>
+      <li><span data-claim="mm-asks yes; mm-attacks 8 f6 e4">“Is the white pawn on e4 attacked?” Yes, by the knight on f6.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>Raise the level or the pace, one at a time</h2>
+  <div class="ln-text">
+    <p><span data-claim="levels move-memory plies 4 6 8 12 16 20">The levels have 4, 6, 8, 12, 16 and 20 single moves.</span> <span data-claim="km-level move-memory plies 4 12; km-level move-memory moves 4 6">The target, <b data-target="move-memory">level 4 of 6</b>, is twelve single moves, six for each side.</span></p>
+    <p>Begin at the <span data-claim="label src/drills/move-memory.js Manual">Manual</span> pace, where you call up each move yourself. When you can name the changes without stopping to think, switch to <span data-claim="label src/drills/move-memory.js Slow">Slow</span> and work up the levels. Try a faster pace on a level you have already passed.</p>
+    <p>Leave <span data-claim="label src/drills/move-memory.js Read_the_moves_aloud">“Read the moves aloud”</span> on and close your eyes while the moves run.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2>If you lose the position, start again from move one</h2>
+  <div class="ln-text">
+    <p>When a piece seems to be on the wrong square, do not guess where it belongs. The mistake may lie several moves earlier. Go back to the starting position and play the moves through in your head: <span data-claim="km-level move-memory plies 3 8">at level 3 there are only eight.</span> While they are still running, <span data-claim="label src/drills/move-memory.js Restart">Restart</span> shows the same moves again.</p>
+    <p>After the questions, the drill shows the final position and the list of moves. If an answer was wrong, find the move where you lost track. Look at the captures first, because there one piece moves and another disappears.</p>
+  </div>
+</section>

@@ -1,0 +1,41 @@
+<section class="ln-sec">
+  <h2>Look at the king’s squares before you look for checks</h2>
+  <div class="ln-text">
+    <p><span data-claim="rule pz-king-squares">A king in a corner has three squares next to it, one on the edge five and any other king eight.</span> Go round them in the same order every time. Each one is blocked by one of the king’s own pieces, covered by one of yours, or free. <span data-claim="pz-set mate1 118 free 2; count puzzles:mate1 120">In 118 of the 120 puzzles no more than two are free.</span></p>
+    <p>The mating move has to give check and cover the free squares. Begin with <span data-claim="pz-set mate1 99 by qr">the queen and the rooks, which give mate in 99 of the puzzles</span>, but do not leave out <span data-claim="pz-set mate1 10 by p; pz-set mate1 5 promotes">the pawns, which do it in ten, five times by promoting</span>. A check is mate when the other side cannot take the checking piece, block its line or move the king to a free square.</p>
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pz-items 3">A worked example with three checks</h2>
+  <div class="ln-text" data-position="3N4/6p1/4R3/k3P1p1/P4nP1/1K6/8/8 w - - 0 1">
+    <p data-claim="pz-to-move">White: king b3, rook e6, knight d8, pawns a4, e5 and g4. Black: king a5, knight f4, pawns g5 and g7. White to move.</p>
+    <p><span data-claim="pz-around a5 a4 a6 b4 b5 b6">Next to the king on a5 are a4, a6, b4, b5 and b6.</span> <span data-claim="pz-stands e6 wR; pz-covers e6 a6 b6">The rook on e6 covers a6 and b6.</span> <span data-claim="pz-guard-line b3 b4 a4 b5">The white king on b3 covers b4 and guards the pawn on a4, which covers b5.</span> <span data-claim="flights b -">No square is free.</span> The mating move has to give check and keep it that way. <span data-claim="pz-checks 3">White has three checks:</span></p>
+    <ul>
+      <li data-claim="pz-after Ra6+ pz-unguarded a6; pz-after Ra6+ pz-replies Kxa6"><b>Ra6+</b> puts the rook on a square that nothing guards, and Black plays Kxa6.</li>
+      <li data-claim="pz-after Nc6+ pz-stands c6 wN e6 wR; pz-after Nc6+ pz-between e6 a6 c6; pz-after Nc6+ pz-king-to b a6 b6"><b>Nc6+</b> closes the rook’s line. The knight on c6 stands between the rook on e6 and a6, so the king can go to a6 or b6.</li>
+      <li data-claim="mates Nb7#; pz-after Nb7# pz-open e6 a6; pz-after Nb7# pz-untaken b7"><b>Nb7</b> is mate. The sixth rank stays open, and nothing can take the knight.</li>
+    </ul>
+    <p>It is easy to miss that your own move closes a line. Before you enter a check, picture the piece on its new square and go round the king once more.</p>
+  </div>
+  <figure class="ln-fig">
+    <div class="static-board" data-fen="8/1N4p1/4R3/k3P1p1/P4nP1/1K6/8/8 b - - 0 1" data-marks="a5:check" data-arrows="b7-a5,e6-a6:alt" aria-label="The position after the mate: the knight on b7 gives check to the king on a5, and the rook on e6 covers the sixth rank as far as a6"></div>
+    <figcaption><span data-claim="pz-picture Nb7#; checkmate">The position after Nb7, which is mate.</span> <span data-claim="pz-covers e6 a6 b6">The rook still covers a6 and b6.</span></figcaption>
+  </figure>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pz-at mate1/m1-1jva8u2 pz-one-to-try">One to try with Black to move</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-set mate1 38 turn b">In 38 of the puzzles Black is to move.</span> <span data-claim="pz-always mate1 white-first">The list still names White’s pieces first</span>, so look for whose move it is before you start. <span data-claim="pz-at mate1/m1-1jva8u2 pz-checks 6">In this one Black has six checks.</span> <span data-claim="rule pz-behind-king">A queen, rook or bishop that gives check also covers the square behind the king on the same line.</span></p>
+    <!-- @puzzle mate1/m1-1jva8u2 -->
+  </div>
+</section>
+
+<section class="ln-sec">
+  <h2 data-claim="pz-levels mate1 3">The three levels and the target</h2>
+  <div class="ln-text">
+    <p><span data-claim="pz-level pieces mate1 1 3 6">Level 1 has 3 to 6 pieces</span>, <span data-claim="pz-level pieces mate1 2 7 10">level 2 has 7 to 10</span> and <span data-claim="pz-level pieces mate1 3 12 18">level 3 has 12 to 18</span>. If a position is too much to hold, switch to “<span data-claim="label src/content/puzzles.html Empty_board">Empty board</span>” and imagine each piece on its square as you read the list.</p>
+    <p>The target is <b data-target="mate1">25 solved</b>. <span data-claim="pz-app counts">A puzzle counts as solved even with a hint or a peek</span>, so keep your own count of those you solved from the words alone. When you can do the second level that way, go on to <a href="/puzzles/mate-in-two/">Blind mate in two</a>.</p>
+  </div>
+</section>
