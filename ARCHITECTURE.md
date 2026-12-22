@@ -64,9 +64,11 @@ variables and classes in `src/css/base.css`; never hard-code new colours. Fonts:
 - Text sizes are written in px and built in rem (`textInRem` in `tools/parts.mjs`), so that they follow the
   text size set in the browser. A size that must stay with its box, such as the coordinates on a board, is
   written `PX`. Media queries stay in px, except the ones for narrow tables, which depend on the text.
-- A phone held sideways (`max-height:479px`, 320 to 430px in practice) shows the task and its answers
-  without scrolling: the whole board, all keys, the move and the box to type the next one. Boards take
-  their size from the height that is left (`--dr-other` in the drills, `100svh` in Play).
+- A phone held sideways (`max-height:479px`; in practice 568 to 1000px wide and 300 to 450px high) shows the
+  task and its answers without scrolling: the whole board, all keys, the move and the box to type the next one.
+  Boards take their size from the height that is left (`--dr-other` in the drills, `100svh` in Play and Puzzles).
+  Below 760px wide the card of a drill with a big board reaches the edges of the screen, so that the board and
+  the keys or pieces fit side by side.
 - Light and dark themes come from the tokens (`light-dark()`); check both (`--dark` in smoke).
 - Contrast: red text uses `--accent-text` (`--accent` is for fills, rings and marks); text on an
   accent fill uses `--accent-ink`, on a good fill `--good-ink`. Never fade text with `opacity`.
@@ -85,10 +87,21 @@ variables and classes in `src/css/base.css`; never hard-code new colours. Fonts:
   fallback that never sends twice.
 - When a button that was pressed disappears (Start, Try again, Next), the focus goes on to what took its place:
   the box to type in, or on a touch screen, where that would open the keyboard, the card or the heading
-  (`tabindex="-1"`). It never falls back to the page.
+  (`tabindex="-1"`). It never falls back to the page. The drill runner does this after Start and Continue; a drill
+  calls `api.keepFocus()` when it hides or disables a button of its own. A held Enter presses only the first
+  button, not also the one that has the focus next (a listener in `ui.js`), except in `[data-held]`: Back and Next
+  in the review of a game. A held answer key in a drill answers one question.
+- Drills, puzzles and Play scroll the page themselves so that the task stays in view. The browser's own scroll anchoring
+  would move it once more when a part of the page grows or is replaced, so it is off there (`overflow-anchor` in
+  drills.css and puzzles.css) and for hidden texts (`.visually-hidden`).
 - Unavailable buttons (`.btn[disabled]`, `.btn[aria-disabled=true]`) get their look from base.css
   (--ink-2 text, --line border, GrayText in forced colours). Never fade a control with opacity, which
-  also fades its focus ring. Use aria-disabled where the button must keep the focus.
+  also fades its focus ring. A button that can go off by its own press (Peek, Take back, Next at the end of a
+  review) must keep the focus: turn it off with `setOff` (aria-disabled). Its click handler then has to ask
+  `isOff`, or to answer such a press itself.
+- What a screen reader is to hear goes into one live region in one piece (`#dr-live`, `#pz-live`, `#play-live`): lines
+  that change together, and the parts of a line with a bold word in it, are read in any order, and a panel that is
+  drawn often would be read again and again.
 - The header is sticky from 760px and keeps to one row there; its height is `--head-h` (61px, unset
   below 760px and 0 on screens under 480px high, where it scrolls away). Sticky offsets and scroll padding
   use `calc(var(--head-h) + Npx)`.
@@ -103,10 +116,13 @@ kingMoves(sq), isKnightJump(a,b), knightDistance(a,b), knightPath(a,b), emptyBoa
 randomSquare()`.
 
 ### `src/lib/ui.js`
-`$, $$, esc, h(html), pick, randInt(lo,hi), shuffle, sleep, todayKey, fmtClock(sec),
+`$, $$, esc, h(html), anew(el, text), setOff(button, off), isOff(button), atFirstTouch(fn), pick, randInt(lo,hi),
+shuffle, sleep, todayKey, fmtClock(sec),
 Timer(seconds,{onTick,onEnd}).start()/.stop(), toast(msg,{kind:'info'|'good'|'bad', ms}),
 modal({title, html, actions:[{label, primary, danger, value}]}) → Promise<value|label|null>,
 onKeys(map,{inInputs:[]}) → unbind, reducedMotion()`.
+- `anew`: the text for a live region that may already hold the same words (a second refused move). A browser
+  reports only what has changed, so equal words get a space at the end that nobody sees or hears.
 - `toast`: the live region exists from start-up; `bad` messages stay 8 s, others 2.6 s (`ms` overrides).
 - `modal`: focus starts on the first action that is not `danger` (a `danger` action is styled like
   `primary`), so list the safe choice first. While open, the rest of the page is inert, Tab stays in
@@ -138,7 +154,9 @@ the shown pieces in words (`describePosition`), nothing in the dots, ghost and b
 veil's text while veiled (a peek describes the pieces while they show). So it never says more than the
 board shows, and a label must not either. `describe:false` leaves the description out.
 Board text keeps its contrast on marks: coordinates sit on a patch of their square's colour, and a label
-on a filled mark or on a board with arrows gets a badge (labels are drawn above the arrows).
+on a filled mark or on a board with arrows gets a badge (labels are drawn above the arrows). A label grows with
+the text size only up to 45% of its square, and the rings for right and wrong are thinner on squares under
+30px, so that the mark can be seen around it.
 Illustrations in static HTML: `<div class="static-board" data-fen="…" data-mode="pieces"
 data-orientation="white" data-coords="true" data-marks="e4:hint,d5:target"
 data-arrows="g1-f3,f3-e5:alt" data-labels="e4:1,f6:2" aria-label="…"></div>` is rendered
@@ -224,6 +242,7 @@ Uses chess.js (`import { Chess } from 'chess.js'`).
 export function parseMove(chess, text) →
    { ok:true, move:{ from, to, promotion?, san } }
  | { ok:false, code:'empty'|'unrecognized'|'ambiguous'|'illegal', message, candidates?:[san] }
+export const EXAMPLES = 'e4, Nf3 or knight to f3'   // named by the messages when no piece was given
 export function sanToWords(san) → string        // 'Nxf3+' → 'Knight takes f3, check'
 export function pieceList(fen) → { w:['Kg1','Qd1','Rf1','f2',…], b:[…] }   // K Q R B N then pawns (pawns as bare squares)
 export function positionToText(fen) → {
@@ -315,24 +334,39 @@ test/shell.test.mjs` and `APP_BROWSER=<build dir> node --test test/app.test.mjs`
   // api.setStatus(text) — small status line under the drill (e.g. "Level 3 · 8 moves").
   ```
   Level drills (`move-memory`, `recall`) report the highest level passed via `api.end(level)`.
-  The full drill API (review, pause, wait, later, feedback, keys, opt, say, choices, squareEntry,
+  The full drill API (review, pause, wait, later, feedback, keepFocus, keys, opt, say, choices, squareEntry,
   dock, touch, the `show` element of `answer` and `pause`, data-fit boards, and the optional module
   fields options, how, tap, tip, wide, disabled, idle, option) is documented in the header comment of
   `src/views/drills.js`; that comment is the reference. A count run is recorded as soon as its last
   question is answered; other stopped runs are never recorded. Escape behaves like Stop and does
   nothing inside a text field; the runner ignores an Enter whose default was prevented. restore()
   reopens the drill that was open, on its start screen. A run starts with its card at the top of the
-  screen; on a phone held sideways with the part marked `data-top`, one per drill, right under the score.
+  screen; on a phone held sideways with the part marked `data-top`, one per drill, right under the score. It goes back
+  there when a phone is turned during a run.
+  A drill with a big board (`wide: true`) has the whole width during a run up to 1179px: beside the text there
+  would be no room for the clock, the pieces or the keys next to the board.
 - **Puzzles** (`puzzles`): set picker + blind solving UI over `puzzles.json`. `puzzle-logic.js`
   `usable()` is a cheap check when a set is listed and `playable()` checks the tree's moves when a
-  puzzle opens; a puzzle that fails is left out of its set. Its snapshot keeps the moves played, replayed
-  on restore only if they still match the tree. A puzzle whose solution was just shown counts as tried, not
-  as solved, until another one has been opened. After a typed move the reply and the move box are brought into
-  view together (`showBox`).
+  puzzle opens; a puzzle that fails is left out of its set. Its snapshot keeps the moves played and the tries and
+  help so far, also while the moves before the puzzle are read again; the moves are replayed on restore only if
+  they still match the tree. An unfinished puzzle keeps its tries and help while others are opened on the same
+  visit (`opened`). A puzzle whose solution was just shown counts as tried, not as solved, until another one has
+  been opened. Another puzzle of the open set opens with its task and the move box in view (`showWhole`). After a
+  typed move the reply and the move box are brought into view together (`showBox`), and after a refused one the box
+  with its message. When a phone is turned, what the learner was looking at comes into view again, unless they have
+  scrolled away from the puzzle.
 - **Play** (`play`): blindfold games and endgame drills against the engine. One game can be unfinished,
   the pref `play.current`, and all tabs share it: the tab that moves saves it (`save`), another tab that
   sees a different one puts its own away and offers the saved one (`catchUp`), and a tab that closes saves
-  only if nobody else has since (`leave`). Until a view of the board is
+  only if nobody else has since (`leave`). Every new game goes through `makeRoom`: if a move was played in the
+  unfinished game, this tab's or another's, it asks first, and then records that game as abandoned, once, as it
+  stands by then. A game that ends is stored as null; where nothing is stored at all (not allowed, or the site's
+  data were cleared) a tab keeps the game it has. Screen readers hear the last move, and the board check that
+  follows it, as one text (`tell`). After Start a phone goes to the game; a wider screen stays at the top of
+  the page if the last move and the move box are in view there, and otherwise goes on to them (`scrollToGame`).
+  Board checks, long messages, a list asked for and the result are scrolled into view no further than needed (`reveal`). The
+  examples beside the move box and in its messages are moves of the game's own kind and colour (`moveExamples`,
+  put in the place of `EXAMPLES` by `refusalText`). Until a view of the board is
   chosen, a game starts with Dots and an ending with Empty board (`viewOf`). At Move list only and
   Fully blind a refused move shows only a message that reveals nothing; Explain (or typing 'why')
   gives the full reason and is counted as an aid (`aids.explain`). The result's 'Board looks' stat is

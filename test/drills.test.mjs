@@ -581,7 +581,7 @@ function fakeApi(id, opts = {}) {
     choices(el, defs, onPick) { log.pick = onPick; return { el: stub(), button() {}, mark() {}, clear() {} }; },
     squareEntry(el, { onSquare }) { log.pick = onSquare; return { reset() {}, show: (...a) => log.shown.push(a) }; },
     board(el, o) { const b = board(o); log.boards.push(b); return b; },
-    dock() {}, keys() {}, onKeys: () => () => {},
+    dock() {}, keys() {}, onKeys: () => () => {}, keepFocus() {},
   };
   return { api, log };
 }
@@ -662,6 +662,19 @@ test('timed and count drills clear the last feedback for each new question, and 
   } finally {
     if (!hadMM) delete globalThis.matchMedia;
   }
+});
+
+// Lines of a live region that change together are read in any order, and a question outside it not at all.
+test('line of sight: a screen reader gets the position and the question in one piece', async () => {
+  const mod = (await import('../src/drills/line-of-sight.js')).default;
+  const { api } = fakeApi('line-of-sight', { board: true });
+  const el = stub(), text = id => el.querySelector(id).textContent;
+  mod.mount(el, api);
+  mod.start(api);
+  assert.match(text('#dr-los-q'), /\?$/);
+  assert.equal(text('#dr-los-live'), ['#dr-los-white', '#dr-los-black', '#dr-los-move', '#dr-los-q'].map(text).join(' '));
+  assert.deepEqual(el.innerHTML.match(/<[^>]* aria-live=[^>]*>/g), ['<p class="visually-hidden" id="dr-los-live" aria-live="polite">'], 'and hears it once');
+  mod.stop();
 });
 
 // Browser globals the answer-box modules use (a key handler on the document, the pointer query),
@@ -1003,6 +1016,55 @@ test('drill runner on a fake page', async t => {
         $('#dr-stop').click();
       } finally {
         unpage(card);
+      }
+    });
+
+    await t.test('Continue hands the focus on to the card, or to where the next question puts it', async () => {
+      V.show({ id });
+      $('#dr-go').click();
+      for (const own of [null, new FakeEl('input')]) {
+        const next = api.answer(false).then(() => own?.focus());
+        assert.equal(fakeDoc.activeElement, $('#dr-continue'));
+        $('#dr-continue').click();
+        assert.equal(fakeDoc.activeElement, $('#dr-card'));
+        await next;
+        assert.equal(fakeDoc.activeElement, own || $('#dr-card'));
+      }
+      $('#dr-stop').click();
+    });
+
+    await t.test('a screen reader hears each answer and message in one piece, also the same one twice in a row', async () => {
+      const { readFile } = await import('node:fs/promises'), html = await readFile(new URL('../src/content/drills.html', import.meta.url), 'utf8'), live = $('#dr-live');
+      assert.match(html, /<p class="visually-hidden" id="dr-live" aria-live="polite"><\/p>/);
+      assert.match(html, /<p class="feedback dr-feedback" id="dr-feedback"><\/p>/, 'the line itself has a bold first word: two pieces, read in any order');
+      V.show({ id });
+      $('#dr-go').click();
+      assert.equal(live.textContent, '');
+      // the same words again get a space at the end, or nothing would have changed for the browser to report
+      const said = ['Pick a piece first.', 'Pick a piece first.', 'Pick a piece first.', ''].map(text => { api.feedback(text); return live.textContent; });
+      assert.deepEqual(said, ['Pick a piece first.', 'Pick a piece first.\u00a0', 'Pick a piece first.', '']);
+      const next = api.answer(false, { explain: 'b5 is a light square.' });
+      assert.equal(live.textContent, 'Wrong. b5 is a light square.');
+      $('#dr-continue').click(); await next;
+      api.answer(true);
+      assert.equal(live.textContent, 'Correct.');
+      $('#dr-stop').click();
+      assert.equal(live.textContent, '', 'nothing stays behind that is no longer on the screen');
+    });
+
+    await t.test('a level drill ends with the level passed, of all its levels', () => {
+      const lid = 'recall', realL = V.MODULES[lid];
+      let lapi = null;
+      V.MODULES[lid] = { id: lid, mount() {}, start(a) { lapi = a; }, stop() {} };
+      try {
+        V.show({ id: lid });
+        for (const [level, title] of [[4, 'Level 4 passed'], [1, 'Level 1 passed'], [0, 'No level passed yet']]) {
+          $('#dr-go').click();
+          lapi.end(level);
+          assert.match($('#dr-end').innerHTML, new RegExp(`<p class="dr-end-title">${title}</p>\\s*<p class="dr-end-score"><b>${level}</b> <span>of 6 levels</span></p>`));
+        }
+      } finally {
+        V.MODULES[lid] = realL;
       }
     });
 

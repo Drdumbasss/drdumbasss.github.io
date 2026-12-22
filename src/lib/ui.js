@@ -14,6 +14,33 @@ export function h(html) {
   return t.content.childElementCount === 1 ? t.content.firstElementChild : t.content;
 }
 
+// The text for a live region whose words may be the same as before, such as a second refused move. A browser
+// reports only what has changed, so they get a space at the end that nobody sees or hears.
+export const anew = (el, text) => (text && el.textContent === text ? `${text}\u00a0` : text);
+
+// Unavailable, but it keeps the focus, which a disabled button loses: for a button that can go off by its own press
+// (Peek, Take back, the second hint, Next at the end of a review). Its click handler has to ask isOff(), or to answer
+// such a press itself.
+export const setOff = (b, off) => b.setAttribute('aria-disabled', String(!!off));
+export const isOff = b => b.getAttribute('aria-disabled') === 'true';
+
+// A held Enter presses a button once: its repeats would also press whatever gets the focus next (Stop, then at once
+// Start again). Only in [data-held] do they count: Back and Next in the review of a game.
+if (typeof document !== 'undefined') document.addEventListener?.('keydown', e => {
+  if (e.repeat && e.key === 'Enter' && e.target.closest?.('button') && !e.target.closest('[data-held]')) e.preventDefault();
+}, true);
+
+// Calls fn when the learner first presses a key, touches the page or presses a button on it, before any other handler.
+export function atFirstTouch(fn) {
+  const types = ['pointerdown', 'keydown', 'click'];   // a screen reader's press is a click alone in Firefox and Safari
+  const first = e => {
+    if (!e.isTrusted) return;   // a click made by the page itself
+    for (const type of types) removeEventListener(type, first, true);
+    fn();
+  };
+  for (const type of types) addEventListener(type, first, true);
+}
+
 export const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 export const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1)); // inclusive
 export function shuffle(arr) {

@@ -104,7 +104,7 @@ export default {
     api.keys({
       ArrowUp: () => moveCursor(0, -1), ArrowDown: () => moveCursor(0, 1),
       ArrowLeft: () => moveCursor(-1, 0), ArrowRight: () => moveCursor(1, 0),
-      Enter: () => { if (cursor) pick(cursor); }, ' ': () => { if (cursor) pick(cursor); },
+      Enter: e => { if (cursor && !e.repeat) pick(cursor); }, ' ': e => { if (cursor && !e.repeat) pick(cursor); },
     });
     api.dock(el.querySelector('.dr-dockspot'));
   },

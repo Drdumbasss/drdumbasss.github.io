@@ -895,6 +895,7 @@ function ask() {
   E.wPiece.hidden = q.kind !== 'piece';
   E.wSquare.hidden = q.kind !== 'square';
   E.wYn.hidden = q.kind !== 'yesno';
+  api.keepFocus();   // “Go to the questions” is gone, and so are the buttons of the question before
   for (const b of E.root.querySelectorAll('.dr-mm-quiz .good, .dr-mm-quiz .bad')) b.classList.remove('good', 'bad');
   if (q.kind === 'piece') {
     const map = { e: () => answer('empty'), E: () => answer('empty'), 0: () => answer('empty'), '-': () => answer('empty') };
@@ -918,13 +919,14 @@ async function answer(value) {
   S.answers[S.qi] = { value, ok };
   markAnswer(q, value, ok);
   const last = S.qi === QUESTIONS - 1;
-  const go = await api.answer(ok, {
+  const pause = api.answer(ok, {
     q: q.text, expected: q.answerText, given: answerText(q, value),
     explain: q.explain,
     review: ok ? q.explain : `${q.explain} You answered ${answerText(q, value)}.`,
     wait: last ? 0 : undefined,
   });
-  if (!go) return;
+  if (last) api.feedback('');   // the review says it (E.live): in both places it would be heard twice
+  if (!await pause) return;
   if (!last) { S.qi++; ask(); return; }
   review();
 }
@@ -974,7 +976,6 @@ async function review() {
   const passed = S.answers.every(a => a.ok);
   const right = S.answers.filter(a => a.ok).length;
   setPhase('review');
-  api.feedback('');
   setTop(`Level ${S.level}`, '', 1);
   E.verdict.textContent = passed ? `Level ${S.level} passed` : `${right} of ${QUESTIONS} right this time`;
   E.verdictSub.textContent = passed

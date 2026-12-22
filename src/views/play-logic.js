@@ -2,7 +2,7 @@
 // tests too. Games are chess.js instances; colours are 'w' | 'b'.
 import { Chess } from 'chess.js';
 import { ENDGAMES } from '../lib/curriculum.js';
-import { sanToWords, parseMove, normalizeSpoken } from '../lib/movetext.js';
+import { sanToWords, parseMove, normalizeSpoken, EXAMPLES } from '../lib/movetext.js';
 
 const FILES = 'abcdefgh';
 const SIDE = { w: 'White', b: 'Black' };
@@ -80,8 +80,14 @@ const AS_TYPED = [
 ];
 
 // res: a parseMove result. -> { text, full }: full is the message held back (null when nothing is).
-export function refusalText(res, { blind = 0, inCheck = false } = {}) {
-  const message = res?.message || 'That is not a move in this position.';
+// examples: moves of the kind this game has (moveExamples), in place of the parser's own.
+export function refusalText(res, { blind = 0, inCheck = false, examples = null } = {}) {
+  let message = res?.message || 'That is not a move in this position.';
+  if (examples) {
+    const [a, b] = examples, pawn = examples.find(san => /^[a-h]\d$/.test(san));
+    message = message.replace(EXAMPLES, `${a}, ${b} or ${toWords(b)}`);
+    if (pawn) message = message.replace('e4 or pawn to e4', `${pawn} or ${toWords(pawn)}`);   // the answer to 'pawn' alone
+  }
   if (!res || res.ok || (res.code !== 'illegal' && res.code !== 'ambiguous') || !viewFor(blind).veil) return { text: message, full: null };
   if (AS_TYPED.some(re => re.test(message))) return { text: message, full: null };
   if (res.code === 'ambiguous') {
@@ -196,8 +202,7 @@ export function spokenAfter({ heard = null, san = null, quiz = null, title = nul
 
 // How far to scroll (px, + is down) to bring a box into view: its bottom onto the screen, but never
 // its top under a sticky header that ends at `top`, so a box taller than the room shows its top.
-// rect: the box's client rect; height: the viewport's height. Used for the move box when a board
-// check opens (scrollIntoView aligned a tall box by its top margin, leaving the input below the screen).
+// rect: the box's client rect; height: the viewport's height. Used for the move box and the result.
 export function revealScroll(rect, { top = 0, height }) {
   let dy = Math.max(0, rect.bottom - height);
   if (rect.top - dy < top) dy = rect.top - top;
@@ -506,12 +511,22 @@ export const KPK_POSITIONS = [
   { fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', moves: 14 },  // march the king to a key square
 ];
 
-// Moves of the kind that this game has, for the placeholder and the line under the move box.
+// Moves of the kind that this game has, for the placeholder, the line under the move box and its messages: White's,
+// turned round for Black ('e5', 'Nf6', 'e1=Q'). The pawn of an ending has nothing to take, so it stays on its file.
 const MOVE_EXAMPLES = {
-  kqk: ['Qf4', 'Kc3'], krk: ['Ra5', 'Kc3'], kpk: ['Kd5', 'e4', 'e8=Q'],
+  kqk: ['Qf4', 'Kc3'], krk: ['Ra5', 'Kc3'],
   pawns: ['e4', 'Kd2', 'exd5', 'e8=Q'], minors: ['e4', 'Nf3', 'exd5'], rooks: ['e4', 'Rd1', 'exd5', 'O-O'], full: ['e4', 'Nf3', 'exd5', 'O-O'],
 };
-export const moveExamples = g => MOVE_EXAMPLES[g.kind === 'endgame' ? g.ending : g.setup] || MOVE_EXAMPLES.full;
+export function moveExamples(g) {
+  if (g.kind === 'endgame' && g.ending === 'kpk') {
+    const map = pieceMap(g.startFen), [file] = Object.keys(map).find(sq => map[sq] === 'wp');
+    return ['Kd5', `${file}7`, `${file}8=Q`];
+  }
+  const list = MOVE_EXAMPLES[g.kind === 'endgame' ? g.ending : g.setup] || MOVE_EXAMPLES.full;
+  return g.color === 'b' ? list.map(san => san.replace(/\d/, rank => 9 - rank)) : list;
+}
+// 'Nf3' -> 'knight to f3', 'b7' -> 'pawn to b7'
+const toWords = san => `${PIECE_WORD[/^[KQRBN]/.test(san) ? san[0].toLowerCase() : 'p']} to ${san.slice(-2)}`;
 
 const MATERIAL = { kqk: 'KQk', krk: 'KRk', kpk: 'KPk' };
 

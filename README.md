@@ -80,10 +80,11 @@ The tests refuse a text with
 
 - straight quotation marks or apostrophes: write “ ” and ’ (copy them from another sentence)
 - I, we, my or our: who runs the site goes into `author` and `contact` in `site/config.json`
-- a wrong statement about squares, moves, positions or numbers, such as “f6 is dark” or “a knight needs 4 moves”: these are marked with `data-claim`, and the tests work them out again
-- a square or a number without such a mark (`ARCHITECTURE.md` explains the marks)
+- a marked statement that is wrong, or true but in other words than its test. Statements about squares, moves, positions and numbers, such as “a knight needs 4 moves”, have the mark `data-claim` in the file, and the tests work them out again. The message shows the words that the test knows. Use those, or, if yours are true as well, change them in the tests too: look for the old words, without the full stop at the end, in the whole folder `test/`, and change them wherever they stand. Other pages may say the same sentence; `npm test` then names them, and they need the new words too
+- a number in digits without such a mark, or a square without one in a sentence about lines, moves or colours (`ARCHITECTURE.md` explains the marks). No test can tell whether the other sentences are true, so check those yourself
 - a link to another site that is not in `docs/research-notes.md`, or that lacks `rel="noreferrer"`
 - a title with fewer than 15 or more than 60 characters, or a description with fewer than 100 or more than 160
+- more than 480 words below a drill or a puzzle set, 560 below an ending or 650 on Play blind. Most of these pages are nearly full, so shorten another sentence when you add one
 
 When a page says something new, enter the day in its entry in `site/pages.mjs`, for example `updated: '2027-03-01'`. Search engines read it.
 

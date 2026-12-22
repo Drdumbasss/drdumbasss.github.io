@@ -14,7 +14,7 @@
 #v-drills .dr-mm .dr-dock,#v-drills .dr-rc .dr-dock{margin-top:0}
 #v-drills .dr-mm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:10px 0 0;font-size:14px;color:var(--ink-2)}
 #v-drills .dr-mm-li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-#v-drills .dr-mm-sw{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none}
+#v-drills .dr-mm-sw{forced-color-adjust:none;display:inline-block;width:14px;height:14px;border-radius:4px;flex:none}
 #v-drills .dr-mm-sw.good{background:var(--good)}
 #v-drills .dr-mm-sw.bad{background:var(--bad)}
 #v-drills .dr-mm-sw.hint{background:var(--sq-l);box-shadow:inset 0 0 0 3px var(--accent)}
@@ -92,7 +92,7 @@
   #v-drills .dr-mm-quiz{gap:8px;padding-top:0}
   #v-drills .dr-mm-qtext{max-width:none}
   #v-drills .dr-mm-pbtn{min-height:44px}
-  #v-drills .dr-mm-pbtn svg{width:min(36px,100%)}
+  #v-drills :is(.dr-mm-pbtn,.dr-rc-pbtn) svg{width:min(34px,100%)}
   #v-drills .dr-mm-pbtn.dr-mm-empty{min-height:44px}
 }
 
@@ -118,13 +118,14 @@
 #v-drills .dr-rc-clock span{font-size:15px;font-weight:600;color:var(--ink-2)}
 #v-drills .dr-rc-clock.low b{color:var(--accent-text)}
 #v-drills .dr-rc-study .btn kbd{background:transparent;color:inherit;border-color:currentColor}
-#v-drills .dr-rc-build{display:grid;gap:12px}
-#v-drills .dr-rc-pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#v-drills .dr-rc-build{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#v-drills #dr-rc-check{flex:1 0 auto;width:auto}   /* beside the count, where there is room */
+#v-drills .dr-rc-pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
 #v-drills .dr-rc-pbtn[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 #v-drills .dr-rc-pbtn.dr-rc-tool{grid-column:span 3;min-height:44px;background:var(--bg);border:1.5px solid var(--line-2);font-size:15px}
 #v-drills .dr-rc-pbtn.dr-rc-tool:hover{border-color:var(--ink)}
 #v-drills .dr-rc-pbtn.dr-rc-tool[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
-#v-drills .dr-rc-type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#v-drills .dr-rc-type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}
 #v-drills .dr-rc-type .input{font-weight:600;letter-spacing:.02em}
 #v-drills .dr-rc-placed{margin:0;font-size:15px;font-weight:600;color:var(--ink-2)}
 #v-drills .dr-rc-result{display:grid;gap:6px}
@@ -147,7 +148,7 @@
    data-top), and the clock or the pieces stand beside it; the two boards of the result share the width */
 @media(min-width:560px) and (max-height:479px){
   #v-drills .dr-rc-board{max-width:max(240px,100vh - 68px);max-width:max(240px,100svh - 68px)}
-  #v-drills .dr-rc:not([data-phase=result]) .dr-rc-main{grid-template-columns:max(240px,100vh - 68px) minmax(0,1fr);grid-template-columns:max(240px,100svh - 68px) minmax(0,1fr)}
+  #v-drills .dr-rc:not([data-phase=result]) .dr-rc-main{grid-template-columns:min(100cqi - 300px,max(240px,100vh - 68px)) minmax(0,1fr);grid-template-columns:min(100cqi - 300px,max(240px,100svh - 68px)) minmax(0,1fr)}
   #v-drills .dr-rc:is([data-phase=study],[data-phase=build]) figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #v-drills .dr-rc-study{display:grid;justify-items:start}
   #v-drills .dr-rc-build{gap:8px}

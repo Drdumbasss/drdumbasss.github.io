@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { Chess } from 'chess.js';
 import { serve } from '../tools/serve.mjs';
 import { PAGES } from '../site/pages.mjs';
-import { isLight } from '../src/lib/squares.js';
+import { isLight, knightPath } from '../src/lib/squares.js';
 
 const DIR = process.env.SITE_BROWSER;
 const skip = DIR ? false : 'set SITE_BROWSER=<site dir> to run this in Chromium';
@@ -26,6 +26,15 @@ before(async () => {
   browser = await chromium.launch();
 });
 after(async () => { await browser?.close(); server?.close(); });
+
+// A move of this piece after which the game goes on, from whatever position the page has drawn: the lone king can
+// take nothing and still has a move.
+const safeMove = (fen, piece) => {
+  const c = new Chess(fen);
+  return c.moves({ verbose: true }).filter(m => m.piece === piece).find(m => {
+    c.move(m); const goesOn = !c.isGameOver() && !c.moves({ verbose: true }).some(r => r.captured); c.undo(); return goesOn;
+  }).san;
+};
 
 // n jobs at a time, each with a page of its own that collects what goes wrong on it
 async function each(jobs, options, fn, n = 4) {
@@ -239,17 +248,10 @@ test('an unfinished game waits on every page of Play', { skip }, async () => {
     await ready(page);
     await page.click('#play-start');
     await page.waitForSelector('#play-input');
-    // any legal queen move: the page lists none, so ask chess.js through the start position
-    const line = await page.locator('#v-play').innerText();
-    const q = line.match(/\bQ([a-h])([1-8])\b/);
-    for (const to of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].filter(f => f !== q[1])) {
-      await page.fill('#play-input', `Q${to}${q[2]}`);
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(250);
-      if (/1 of \d+ moves/.test(await page.locator('#v-play').innerText())) break;
-    }
+    const fen = await page.evaluate(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current'].startFen);
+    await page.fill('#play-input', safeMove(fen, 'q')); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current'].sans.length === 2);   // with the computer's reply
     assert.match(await page.locator('#v-play').innerText(), /1 of \d+ moves/);
-    await page.waitForTimeout(900);
     await page.goto(url + 'play/');
     await ready(page);
     assert.equal(await page.locator('#play-start').innerText(), 'Start the game', 'this page is for games, whatever was played last');
@@ -299,13 +301,15 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const unfinished = sans => ({ v: 1, kind: 'game', setup: 'full', ending: null, startFen: START, sans, color: 'w', level: 1, blind: 2, quiz: false, best: null, limit: null, counters: {}, inBook: false, lastQuizAt: 0, quizQ: null, elapsed: 5, over: null, review: null, recorded: false });
 const current = page => page.evaluate(() => JSON.parse(localStorage.getItem('bct.prefs.v1') || '{}')['play.current']?.sans || null);
 
+const tab = async (ctx, asleep) => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); if (asleep) await p.addInitScript(() => addEventListener('storage', e => e.stopImmediatePropagation(), true)); await p.goto(url + 'play/'); await ready(p); return p; };
+const inGame = p => p.locator('#play-input').isVisible();
+const move = async (p, san) => { const n = (await current(p)).length; await p.fill('#play-input', san); await p.keyboard.press('Enter'); await p.waitForFunction(k => { const g = JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current']; return !g || g.sans.length >= k + 2; }, n); };
+const begin = async (page, sans, more = {}) => { await page.goto(url + 'about/'); await page.evaluate(g => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'play.current': g })), { ...unfinished(sans), ...more }); };
+const choose = (p, label) => p.locator('.modal-actions button', { hasText: label }).click();
+
 test('an unfinished game belongs to the tab that went on with it last', { skip }, async () => {
-  const tab = async ctx => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); await p.goto(url + 'play/'); await ready(p); return p; };
   const offer = p => p.locator('#play-resume-text').innerText();
-  const inGame = p => p.locator('#play-input').isVisible();
-  const move = async (p, san) => { const n = (await current(p)).length; await p.fill('#play-input', san); await p.keyboard.press('Enter'); await p.waitForFunction(k => { const g = JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current']; return !g || g.sans.length >= k + 2; }, n); };
-  const begin = async (page, sans) => { await page.goto(url + 'about/'); await page.evaluate(g => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'play.current': g })), unfinished(sans)); };
-  await each(['goes on in the other tab', 'won in the other tab', 'a new game in the other tab', 'nothing can be stored'], wide, async (page, job, ctx) => {
+  await each(['goes on in the other tab', 'goes on while this tab is asleep', 'won in the other tab', 'a new game in the other tab', 'nothing can be stored'], wide, async (page, job, ctx) => {
     if (job === 'nothing can be stored') {   // then no tab knows of another, and each keeps its game
       await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }));
       await page.goto(url + 'play/'); await ready(page);
@@ -315,7 +319,7 @@ test('an unfinished game belongs to the tab that went on with it last', { skip }
       return;
     }
     await begin(page, job === 'won in the other tab' ? ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6'] : ['e4', 'e5']);
-    const A = await tab(ctx); await A.click('#play-resume-go'); await A.waitForSelector('#play-input');
+    const A = await tab(ctx, /asleep/.test(job)); await A.click('#play-resume-go'); await A.waitForSelector('#play-input');
     const B = await tab(ctx);
     assert.ok(await inGame(A), 'a second tab that only offers the game leaves it alone');
     if (job === 'goes on in the other tab') {
@@ -330,6 +334,15 @@ test('an unfinished game belongs to the tab that went on with it last', { skip }
       await A.close({ runBeforeUnload: true });
       assert.deepEqual(await current(B), now, 'closing the old tab undid moves');
       assert.ok(await inGame(B));
+    } else if (job === 'goes on while this tab is asleep') {   // a phone tells such a tab nothing until it is shown again
+      await B.click('#play-resume-go'); await B.waitForSelector('#play-input'); await move(B, 'Nf3');
+      const now = await current(B);
+      assert.ok(await inGame(A));
+      await A.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      assert.equal(await inGame(A), false, 'the older game is still open');
+      assert.match(await offer(A), /2 moves played/);
+      await A.goto(url + 'learn/');
+      assert.deepEqual(await current(B), now, 'the older game came back');
     } else if (job === 'won in the other tab') {
       await B.click('#play-resume-go'); await B.fill('#play-input', 'Qxf7'); await B.keyboard.press('Enter');
       await B.waitForSelector('#play-result:not([hidden])');
@@ -349,6 +362,105 @@ test('an unfinished game belongs to the tab that went on with it last', { skip }
   });
 });
 
+test('a new game takes the place of an unfinished one, also of another tab’s, only when asked', { skip }, async () => {
+  const played = async p => (await saved(p)).games.map(g => `${g.result} ${g.plies}`).sort();
+  await each(['after a result', 'ended meanwhile', 'gone on with meanwhile'], wide, async (A, job, ctx) => {
+    const again = job === 'after a result';   // Play again there, else Start on the setup
+    if (again) {
+      await A.goto(url + 'play/'); await ready(A);
+      await A.click('#play-start'); await A.click('#play-resign'); await choose(A, 'Resign'); await A.waitForSelector('#play-result:not([hidden])');
+    }
+    const B = await ctx.newPage(); B.setDefaultTimeout(8000);
+    await begin(B, ['e4', 'e5', 'Nf3', 'Nc6']); await B.goto(url + 'play/'); await ready(B);
+    await B.click('#play-resume-go'); await B.waitForSelector('#play-input');
+    if (!again) { await A.goto(url + 'play/'); await ready(A); }
+    await A.click(again ? '#play-again' : '#play-start');
+    assert.match(await A.locator('.modal').innerText(), /Full game, you play White, .*, 2 moves played\.\s+It will be recorded as abandoned\./);
+    if (again) {
+      await A.keyboard.press('Escape');
+      assert.ok(await A.locator('#play-result').isVisible(), 'closed without an answer, the question changes nothing');
+      await A.click('#play-again'); await choose(A, 'Keep it');
+      await A.waitForFunction(() => document.activeElement.id === 'play-resume-go');
+      await move(B, 'Bc4');   // the other tab still has its game
+      assert.equal((await current(B)).length, 6);
+      await A.click('#play-start');
+    } else if (job === 'ended meanwhile') {
+      await B.click('#play-resign'); await choose(B, 'Resign'); await B.waitForSelector('#play-result:not([hidden])');
+    } else {
+      await move(B, 'Bc4');
+    }
+    await choose(A, 'Start a new game'); await A.waitForSelector('#play-input');
+    assert.deepEqual(await current(A), []);
+    assert.deepEqual(await played(A), again ? ['abort 6', 'resign 0'] : job === 'ended meanwhile' ? ['resign 4'] : ['abort 6'], 'each game once, with all its moves');
+  });
+});
+
+test('a game stays on the screen when the site’s data are cleared, and is stored again with the next move', { skip }, async () => {
+  await each(['cleared'], wide, async (page, job, ctx) => {
+    await begin(page, ['e4', 'e5']); await page.goto(url + 'play/'); await ready(page);
+    await page.click('#play-resume-go'); await page.waitForSelector('#play-input');
+    await page.evaluate(() => addEventListener('storage', () => { window.told = true; }));   // after the page's own listener
+    const other = await ctx.newPage(); await other.goto(url + 'about/'); await other.evaluate(() => localStorage.clear());
+    await page.waitForFunction(() => window.told);
+    assert.ok(await inGame(page));
+    await page.fill('#play-input', 'Nf3'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))?.['play.current']?.sans.length === 4);
+  });
+});
+
+test('on a low screen the last move, the move box, its messages and the result are in view', { skip }, async () => {
+  // a laptop with the page enlarged, also fully blind; an ending, with its goal above the box; a phone held sideways
+  const jobs = [['play/', 1024, 487, 1], ['play/', 1093, 500, 4], ['play/queen-mate/', 1280, 565, 2], ['play/', 915, 412, 1, true]];
+  await each(jobs, ([, width, height, , touch]) => ({ viewport: { width, height }, isMobile: !!touch, hasTouch: !!touch }), async (page, [path, , , blind]) => {
+    const inView = async (box, last = box) => {
+      const [top, bottom, from, to] = await page.evaluate(([a, b]) => {
+        const at = id => document.getElementById(id).getBoundingClientRect(), head = document.querySelector('.top');
+        return [at(a).top, at(b).bottom, getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0, innerHeight];
+      }, [box, last]);
+      assert.ok(top >= from && bottom <= to + 1, `${box}: ${top} to ${bottom}, on a screen from ${from} to ${to}`);
+    };
+    await page.goto(url + path); await ready(page);
+    // dispatchEvent: click() would scroll by itself
+    await page.locator(`[data-blind="${blind}"]`).dispatchEvent('click'); await page.locator('#play-start').dispatchEvent('click'); await page.waitForSelector('#play-input');
+    await inView('play-last'); await inView('play-form');
+    await page.evaluate(() => { document.getElementById('play-input').value = 'xyz'; document.getElementById('play-submit').click(); });
+    assert.match(await page.locator('#play-feedback').innerText(), /^Couldn’t read/);
+    await inView('play-form');
+    await page.evaluate(() => { const b = document.getElementById('play-resign'); b.scrollIntoView({ block: 'center' }); b.click(); });
+    await page.locator('.modal-actions button').last().dispatchEvent('click'); await page.waitForSelector('#play-result:not([hidden])');
+    await inView('play-result', 'play-again');
+  });
+});
+
+test('a list asked for in the move box opens in view', { skip }, async () => {
+  await each([[390, 664, true], [320, 568, true], [1366, 625]].flatMap(s => [['mine', 1], ['moves', 4]].map(w => [s, w])), ([[width, height, touch]]) => ({ viewport: { width, height }, isMobile: !!touch, hasTouch: !!touch }), async (page, [, [word, blind]]) => {
+    await begin(page, ['e4', 'e5', 'Nf3', 'Nc6'], { blind }); await page.goto(url + 'play/'); await ready(page);
+    await page.locator('#play-resume-go').dispatchEvent('click'); await page.waitForSelector('#play-input');
+    await page.evaluate(w => { document.getElementById('play-input').value = w; document.getElementById('play-submit').click(); }, word);
+    await whole(page, 'play-aid-out');
+  });
+});
+
+test('a second refused move is told like the first, and an aid keeps the focus it had', { skip }, async () => {
+  await each(['refused twice', 'aids by touch'], job => (job === 'aids by touch' ? phone : wide), async (page, job) => {
+    await begin(page, ['e4', 'e5'], { blind: job === 'aids by touch' ? 2 : 3 }); await page.goto(url + 'play/'); await ready(page);
+    await page.click('#play-resume-go'); await page.waitForSelector('#play-input');
+    if (job === 'refused twice') {
+      const told = [];
+      for (const san of ['Ke5', 'Ke5', 'Qh8']) { await page.fill('#play-input', san); await page.keyboard.press('Enter'); told.push(await page.locator('#play-feedback').evaluate(e => e.textContent)); }
+      assert.deepEqual(told.map(t => t.trim()), Array(3).fill('That move isn’t legal here.'));
+      assert.ok(told[0] !== told[1] && told[1] !== told[2], 'the same text again: a browser does not report it');
+      return;
+    }
+    for (const id of ['play-aid-peek', 'play-aid-takeback']) {   // both go off by this: the board is shown, no move is left
+      await page.tap(`#${id}`);
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.id, document.activeElement.getAttribute('aria-disabled')]), [id, 'true']);
+    }
+    const noSwitch = await page.locator('[data-aid]:visible').evaluateAll(aids => aids.filter(b => !b.hasAttribute('aria-pressed')).map(b => b.id));
+    assert.deepEqual(noSwitch, ['play-aid-takeback'], 'Take back does its work once: it is no switch that is on or off');
+  });
+});
+
 // ------------------------------------------------------------------------------ puzzles
 
 const SETS = JSON.parse(fs.readFileSync(new URL('../src/data/puzzles.json', import.meta.url), 'utf8')).sets;
@@ -364,8 +476,14 @@ test('a reload keeps the puzzle and its moves', { skip }, async () => {
     await page.reload(); await ready(page);
     assert.deepEqual([await page.locator('#pz-title').innerText(), await page.locator('.pz-sofar').innerText()], before);
     assert.ok(await page.evaluate(() => document.activeElement === document.body), 'nothing takes the focus');
+    await page.goto(url + 'about/'); await page.goBack(); await ready(page);
+    assert.deepEqual([await page.locator('#pz-title').innerText(), await page.locator('.pz-sofar').innerText()], before, 'Back');
     await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);   // a new visit starts afresh
     assert.match(await page.locator('#pz-title').innerText(), /^Puzzle 1 /);
+    await page.goto(url + 'puzzles/mate-in-one/'); await ready(page);   // a solved puzzle is over: the next one comes
+    await answer(page, SETS.mate1[0].line[0]); await page.waitForSelector('#pz-done:not([hidden])');
+    await page.reload(); await ready(page);
+    assert.match(await page.locator('#pz-title').innerText(), /^Puzzle 2 /);
   });
   // a phone that puts a page away and later loads it again tells it only that it is hidden
   await each(['put away'], phone, async page => {
@@ -394,7 +512,9 @@ test('a solution just shown and played is not a solved puzzle; a solved one stay
     }
     await page.reload(); await ready(page);
     await answer(page, san); await result.waitFor();
-    assert.match(await result.innerText(), /First try\. No help used\./);
+    assert.match(await result.innerText(), /Tried before, solved now\. No help this time\./);
+    await page.click('#pz-done-again'); await answer(page, san); await result.waitFor();
+    assert.match(await result.innerText(), /Solved again\./);
     await page.click('#pz-done-again'); await show();
     assert.match(await result.innerText(), /You solved this one before, so it stays solved/);
     assert.equal(Object.keys((await saved(page)).puzzles.mate1.solved).length, 1);
@@ -403,6 +523,163 @@ test('a solution just shown and played is not a solved puzzle; a solved one stay
     await page.click('#pz-grid [data-i="1"]'); await answer(page, wrong); await page.click('[data-aid="hint"]');
     await page.click('#pz-grid [data-i="1"]'); await answer(page, second.line[0]); await result.waitFor();
     assert.match(await result.innerText(), /1 wrong try first\. Help used: 1 hint\./);
+  });
+});
+
+const wrongIn = p => new Chess(p.fen).moves().find(m => !m.includes('#') && !(m in p.tree));
+const solved = page => page.waitForSelector('#pz-done:not([hidden])');
+const replied = page => page.waitForFunction(() => /replies/.test(document.getElementById('pz-last-label').textContent));
+const handheld = ([[width, height]]) => ({ viewport: { width, height }, isMobile: width < 950, hasTouch: width < 950, deviceScaleFactor: 1 });
+const showAs = (page, view) => page.addInitScript(v => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'puzzles.view': v })), view);
+// waits until all of these are whole on the screen, below the header where that stays
+const whole = (page, ...ids) => page.waitForFunction(ids => {
+  const head = document.querySelector('body > .top'), top = getComputedStyle(head).position === 'sticky' ? head.getBoundingClientRect().bottom : 0;
+  return ids.every(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.height && r.top >= top - 1 && r.bottom <= innerHeight + 1; });
+}, ids);
+
+test('the result says what was tried and used before, also after another puzzle, a replay and a reload', { skip }, async () => {
+  await each(['another puzzle', 'a replay and a reload'], wide, async (page, job) => {
+    const said = page.locator('#pz-done-meta'), open = i => page.click(`#pz-grid [data-i="${i}"]`);
+    if (job === 'another puzzle') {
+      const san = SETS.mate1[0].line[0], solve = async () => { await answer(page, san); await solved(page); return said.innerText(); };
+      await page.goto(url + 'puzzles/mate-in-one/'); await ready(page);
+      await answer(page, wrongIn(SETS.mate1[0])); await page.click('[data-aid="hint"]');
+      await open(1); await open(0);
+      assert.equal(await solve(), '1 wrong try first. Help used: 1 hint.');
+      await open(1); await open(0);
+      assert.equal(await solve(), 'Solved again. No help this time.');
+      await page.click('#pz-done-again'); await page.click('[data-aid="solution"]'); await page.click('#pz-done-again');
+      assert.equal(await solve(), 'You had just seen the solution. The puzzle stays solved.');
+    } else {
+      const p = SETS.games[0], since = page.locator('.pz-sofar-moves');
+      await page.goto(url + 'puzzles/game-finishes/'); await ready(page);
+      await page.click('#pz-l-all'); await answer(page, wrongIn(p)); await answer(page, p.line[0]); await replied(page);
+      const moves = await since.innerText();
+      await page.click('[data-aid="replay"]'); await page.reload(); await ready(page);
+      await page.click('#pz-l-all');
+      assert.equal(await since.innerText(), moves);
+      await answer(page, p.line[2]); await solved(page);
+      assert.equal(await said.innerText(), '1 wrong try first. No help used.');
+    }
+  });
+});
+
+test('on a phone held sideways a puzzle shows its whole board with the reply, the move box and the result', { skip }, async () => {
+  await each([[568, 320], [667, 375], [844, 390], [932, 430]].flatMap(s => ['empty', 'board'].map(v => [s, v])), handheld, async (page, [, view]) => {
+    await showAs(page, view);
+    await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);
+    await answer(page, SETS.mate2[0].line[0]); await replied(page);
+    await whole(page, 'pz-board', 'pz-last', 'pz-input');
+    await answer(page, SETS.mate2[0].line[2]); await solved(page);
+    await whole(page, 'pz-board', 'pz-done-title', 'pz-done-next');
+  });
+});
+
+test('a phone turned in the middle of a puzzle shows the reply and the move box again', { skip }, async () => {
+  await each(['words', 'empty', 'board'], () => handheld([[390, 664]]), async (page, view) => {
+    await showAs(page, view);
+    await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);
+    await answer(page, SETS.mate2[0].line[0]); await replied(page);
+    await page.setViewportSize({ width: 844, height: 390 }); await whole(page, 'pz-last', 'pz-input', ...(view === 'words' ? [] : ['pz-board']));
+    await page.setViewportSize({ width: 390, height: 664 }); await whole(page, 'pz-last', 'pz-input');
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));   // reading further down: nothing moves
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForFunction(() => innerWidth === 844);
+    assert.ok(await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(document.getElementById('pz-split').getBoundingClientRect().bottom))))) < 0);
+  });
+});
+
+test('a phone turned while the moves are read shows the move and the board again', { skip }, async () => {
+  await each(['empty', 'board'], job => ({ ...handheld([[390, 664]]), reducedMotion: 'reduce' }), async (page, view) => {
+    await showAs(page, view);
+    await page.goto(url + 'puzzles/game-finishes/'); await ready(page);
+    await page.tap('[data-pace="manual"]'); await page.tap('#pz-l-start'); await page.tap('#pz-l-next');
+    for (const [width, height] of [[844, 390], [390, 664]]) { await page.setViewportSize({ width, height }); await whole(page, 'pz-card', 'pz-board'); }
+  });
+});
+
+test('the next puzzle opens with its position and the move box in view', { skip }, async () => {
+  await each([[320, 568], [390, 664], [844, 390], [1280, 720]].flatMap(s => ['words', 'board'].map(v => [s, v])).filter(([[w], v]) => w > 320 || v === 'words'), handheld, async (page, [, view]) => {
+    await showAs(page, view);
+    await page.goto(url + 'puzzles/mate-in-one/'); await ready(page);
+    await page.locator('#pz-aid-solution').dispatchEvent('click'); await solved(page);
+    await page.waitForFunction(() => { document.getElementById('pz-done-next').click(); return /^Puzzle 2 /.test(document.getElementById('pz-title').textContent); });   // (the button ignores the first half second)
+    await whole(page, 'pz-card', 'pz-input', ...(view === 'board' ? ['pz-board'] : []));
+    // a wrong move without a touch of the box (spoken, or tapped on the board): what is said about it, under the box
+    await page.evaluate(san => { document.getElementById('pz-input').value = san; document.getElementById('pz-submit').click(); }, wrongIn(SETS.mate1[1]));
+    await page.waitForFunction(() => document.getElementById('pz-feedback').textContent.trim());
+    await whole(page, 'pz-feedback', 'pz-input');
+  });
+});
+
+test('the moves before a puzzle are read with the move and the buttons in view', { skip }, async () => {
+  await each([[390, 664], [768, 1024], [820, 1180], [932, 430], [1093, 520], [1280, 720]].flatMap(s => ['words', 'board'].map(v => [s, v])), job => ({ ...handheld(job), reducedMotion: 'reduce' }), async (page, [[width], view]) => {
+    await showAs(page, view);
+    await page.goto(url + 'puzzles/game-finishes/'); await ready(page);
+    await page.locator('#pz-l-start').dispatchEvent('click');
+    await whole(page, 'pz-card', 'pz-l-play', ...(view === 'board' ? ['pz-board'] : []));
+    if (width > 390) return;
+    await page.locator('#pz-l-all').click();   // from here on the task is above the button that was pressed
+    await whole(page, 'pz-card', view === 'board' ? 'pz-board' : 'pz-input');
+  });
+});
+
+test('a learner who reads on while the reply comes is not brought back to the move box', { skip }, async () => {
+  await each([[390, 664], [1366, 625]].map(s => [s]), handheld, async page => {
+    await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);
+    await answer(page, SETS.mate2[0].line[0]);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await replied(page);
+    assert.ok(await page.evaluate(() => document.getElementById('pz-form').getBoundingClientRect().bottom) < 0);
+  });
+});
+
+test('a button that goes off by its own press keeps the focus, and a held Enter presses only one', { skip }, async () => {
+  // (a browser takes the focus from a disabled button with the next picture)
+  const focus = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(document.activeElement.id)))));
+  await each(['touch', 'Back', 'held'], job => (job === 'touch' ? phone : wide), async (page, job) => {
+    await page.goto(url + { touch: 'puzzles/mate-in-two/', Back: 'puzzles/opening-traps/', held: 'puzzles/mate-in-one/' }[job]); await ready(page);
+    if (job === 'touch') {
+      await page.fill('#pz-input', SETS.mate2[0].line[0]); await page.tap('#pz-submit');
+      assert.equal(await focus(page), 'pz-submit'); await replied(page); assert.equal(await focus(page), 'pz-submit');
+      for (const id of ['pz-aid-hint', 'pz-aid-hint', 'pz-aid-peek']) { await page.tap(`#${id}`); assert.equal(await focus(page), id); }
+      assert.equal(await page.getAttribute('#pz-aid-hint', 'aria-disabled'), 'true');
+    } else if (job === 'Back') {
+      await page.click('[data-pace="manual"]'); await page.click('#pz-l-start'); await page.click('#pz-l-next');
+      await page.focus('#pz-l-back'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+      assert.equal(await focus(page), 'pz-l-back');
+      assert.match(await page.locator('.pz-l-count').innerText(), /^Move 1 /);
+    } else {
+      await page.focus('#pz-aid-solution');
+      for (const end = Date.now() + 900; Date.now() < end;) await page.keyboard.down('Enter');   // longer than the button ignores a second press
+      await page.keyboard.up('Enter');
+      assert.match(await page.locator('#pz-title').innerText(), /^Puzzle 1 /);
+      await page.keyboard.press('Enter');
+      assert.match(await page.locator('#pz-title').innerText(), /^Puzzle 2 /);
+    }
+  });
+});
+
+test('a screen reader hears a puzzle opened before any key was pressed, what a button shows, and a refused move each time', { skip }, async () => {
+  await each(['first press', 'moves and pieces', 'refused twice'], wide, async (page, job) => {
+    await listen(page);
+    // Firefox and Safari send no pointerdown when a screen reader presses a button
+    if (job === 'first press') await page.addInitScript(() => addEventListener('pointerdown', e => e.stopImmediatePropagation(), true));
+    await page.goto(url + (job === 'moves and pieces' ? 'puzzles/opening-traps/' : 'puzzles/mate-in-two/')); await ready(page); await heard(page);
+    if (job === 'first press') {
+      await page.click('#pz-next');
+      assert.match((await heard(page)).join(' | '), /^Puzzle 2 of 80\. White to play and mate in 2\. White: .+ White to move\.$/);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'pz-input');
+    } else if (job === 'moves and pieces') {
+      await page.click('#pz-l-all');
+      assert.deepEqual(await heard(page), ['1. f3. e5. 2. g4. Black to play and mate in 1.']);
+      await page.click('#pz-aid-pieces');
+      assert.match((await heard(page)).join(' | '), /^White: king e1, .+ Black: king e8, .+ Black to move\.$/);
+    } else {   // a browser reports only a text that has changed
+      const text = async () => { await answer(page, 'zz'); return page.locator('#pz-feedback').textContent(); }, first = await text(), second = await text();
+      assert.notEqual(first, second);
+      assert.equal(first.trim(), second.trim());
+    }
   });
 });
 
@@ -463,10 +740,13 @@ test('a screen reader hears a board check with the move it follows', { skip }, a
     await page.fill('#play-input', 'h3'); await page.keyboard.press('Enter');
     await page.waitForSelector('#play-quiz:not([hidden])');
     const question = await page.locator('#play-quiz-text').textContent();
-    assert.match((await heard(page)).at(-1), /^Computer played ?10… .+ Board check\. .+\?$/);
-    assert.match(await page.locator('#play-last-check').textContent(), new RegExp(`^Board check\\. ${question.replace(/\u2011/g, '-').replace(/\?/g, '\\?')}$`));
+    // in one text each: lines that change together are read in any order
+    const [mine, theirs, ...more] = await heard(page);
+    assert.equal(mine, 'Computer is thinking. 10. h3.');
+    assert.match(theirs, new RegExp(`^Computer played\\. 10… .+\\. Board check\\. ${question.replace(/\u2011/g, '-').replace(/\?/g, '\\?')}$`));
+    assert.deepEqual(more, []);
     await page.fill('#play-input', 'skip'); await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#play-last-check').textContent(), '');
+    assert.match((await heard(page)).join('|'), /^Not quite\. [^|]+$/);   // the move is not told again
   });
 });
 
@@ -497,7 +777,7 @@ test('a screen reader hears how the last question of Follow the moves went, and 
     await page.waitForSelector('#dr-mm-next');
     for (let i = 0; i < 40 && !(await page.locator('.dr-mm-qtext').first().isVisible()); i++) { await press('#dr-mm-next'); await page.waitForTimeout(120); }
     for (let i = 0; i < 60 && !(await page.locator('#dr-mm-review').isVisible()); i++) {
-      await page.evaluate(() => { if (/Question 3|3 of 3/.test(document.getElementById('dr-mm-qnum')?.textContent)) window.heard.length = 0; });
+      await page.evaluate(() => { if (/^Question 3/.test(document.getElementById('dr-mm-count').textContent)) window.heard.length = 0; });
       if (await page.locator('.dr-continue button').first().isVisible()) await press('.dr-continue button');
       else if (await page.locator('#dr-mm-w-piece').isVisible()) await press('.dr-mm-pbtn[data-piece=wK]');
       else if (await page.locator('#dr-mm-w-yn').isVisible()) await press('[data-yn=yes]');
@@ -505,14 +785,160 @@ test('a screen reader hears how the last question of Follow the moves went, and 
       await page.waitForTimeout(150);
     }
     await page.waitForSelector('#dr-mm-review:not([hidden])');
-    assert.match((await heard(page)).at(-1), /^(Correct|Wrong)\. .+ (\d of 3 right this time|Level 1 passed|All three right)?.*\./);
+    const said = (await heard(page)).filter(x => /^(Correct|Wrong)\./.test(x)), last = page.locator('#dr-mm-answers li').last();
+    assert.equal(said.length, 1, `once, with the result: ${said.join(' | ')}`);
+    assert.match(said[0], /^(Correct|Wrong)\. .+ (\d of 3 right this time|Level 1 passed)\. .+\.$/);
+    assert.equal(said[0].split('.')[0], await last.locator('.chip').innerText() === 'Right' ? 'Correct' : 'Wrong');
+    assert.ok(said[0].includes((await last.locator('.dr-mm-aa').innerText()).replace(/ You answered \w+\.$/, '')), `not the explanation shown: ${said[0]}`);
+  });
+});
+
+test('in a drill the focus goes on from every button that disappears', { skip }, async () => {
+  // where it goes on touch screens and by keyboard: a box to type in takes it only by keyboard (on touch screens that would open the keys)
+  const jobs = Object.entries({ 'knight-distance': 'dr-card', 'follow-the-moves': 'dr-card', 'position-recall': 'dr-rc-input', 'knight-route': 'dr-kr-input' }).flatMap(([drill, own]) => [[drill, 'touch', 'dr-card'], [drill, 'keyboard', own]]);
+  await each(jobs, ([, by]) => (by === 'touch' ? phone : wide), async (page, [drill, by, to]) => {
+    const press = async sel => { await page.waitForSelector(sel); await (by === 'touch' ? page.locator(sel).tap() : page.locator(sel).press('Enter')); };
+    await page.addInitScript(() => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'drills.move-memory.pace': 'manual' })));
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await press('#dr-go');
+    if (drill === 'position-recall') await press('#dr-rc-ready');
+    else if (drill === 'follow-the-moves') do await press('#dr-mm-next'); while (await page.locator('#dr-mm-next').isVisible());   // the last time it is “Go to the questions”
+    else if (drill === 'knight-distance') {
+      do await page.locator('.dr-ans').last().click(); while (await page.locator('#dr-continue').isHidden());   // a right answer goes on by itself
+      await press('#dr-continue');
+    } else {
+      await page.fill('#dr-kr-input', knightPath(...(await page.locator('#dr-kr-prompt').innerText()).match(/[a-h][1-8]/g)).join(' '));
+      await press('#dr-kr-check');
+      await page.waitForSelector('#dr-kr-check:enabled');   // the next question
+    }
+    assert.equal(await page.evaluate(() => document.activeElement.id), to);
+  });
+});
+
+test('after a right answer in Follow the moves the focus goes on to the next question', { skip }, async () => {
+  await each(['touch', 'keyboard'], by => (by === 'touch' ? phone : wide), async (page, by) => {
+    await page.addInitScript(() => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'drills.move-memory.pace': 'manual' })));
+    await page.goto(url + 'drills/follow-the-moves/'); await ready(page);
+    await page.locator('#dr-go').click(); await page.waitForSelector('#dr-mm-next');
+    const game = new Chess(), next = page.locator('#dr-mm-next');
+    for (let seen = ''; await next.isVisible(); await next.click()) {   // the moves, as they are shown
+      const now = await page.locator('#dr-mm-san').innerText();
+      if (/^\d/.test(now) && now !== seen) { game.move(now.replace(/^[\d.\s…]+/, '').trim()); seen = now; }
+    }
+    const [, sq] = /What stands on ([a-h][1-8])/.exec(await page.locator('.dr-mm-qtext').first().innerText()), at = game.get(sq);
+    const right = page.locator(`.dr-mm-pbtn[data-piece="${at ? at.color + at.type.toUpperCase() : 'empty'}"]`);
+    if (by === 'touch') await right.tap(); else await right.press('Enter');
+    await page.waitForFunction(() => /^Question 2/.test(document.getElementById('dr-mm-count').textContent));
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'dr-card');
+  });
+});
+
+test('a held answer key answers one question', { skip }, async () => {
+  await each(['square-colour', 'find-the-square'], wide, async (page, drill) => {
+    await listen(page);
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await page.click('#dr-go');
+    const sq = (await page.locator('.dr-prompt').first().innerText()).trim();
+    let key = 'Enter';
+    if (drill === 'square-colour') key = isLight(sq) ? 'l' : 'd';
+    else {   // the cursor to the square that is asked for
+      const way = () => page.evaluate(sq => {
+        const [to, at] = [`[data-sq=${sq}]`, '.m-hint'].map(s => document.querySelector(`#dr-fs-board ${s}`)?.getBoundingClientRect());
+        return !at ? 'ArrowUp' : to.left > at.left + 1 ? 'ArrowRight' : to.left < at.left - 1 ? 'ArrowLeft' : to.top < at.top - 1 ? 'ArrowUp' : to.top > at.top + 1 ? 'ArrowDown' : '';
+      }, sq);
+      for (let k; (k = await way());) await page.keyboard.press(k);
+    }
+    await heard(page);
+    for (const end = Date.now() + 700; Date.now() < end;) { await page.keyboard.down(key); await page.waitForTimeout(30); }
+    await page.keyboard.up(key);
+    assert.deepEqual((await heard(page)).filter(x => /^(Correct|Wrong)/.test(x)), ['Correct.']);
+  });
+});
+
+test('a phone turned in a drill shows the task again, and Stop shows Start', { skip }, async () => {
+  await each(['name-the-square', 'square-colour', 'position-recall'], { ...phone, viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' }, async (page, drill) => {
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await page.tap('#dr-go');
+    if (drill === 'position-recall') { await page.waitForSelector('[data-phase=study]'); await page.tap('#dr-rc-ready'); }
+    await page.setViewportSize({ width: 844, height: 390 });
+    const parts = { 'name-the-square': ['dr-ns-board', 'dr-ns-entry'], 'square-colour': ['dr-sc-prompt'], 'position-recall': ['dr-rc-board', 'dr-rc-pal'] }[drill];
+    await page.waitForFunction(ids => {
+      const bar = document.querySelector('.dr-runner .dr-top').getBoundingClientRect().bottom;
+      return ids.every(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= bar - 1 && r.bottom <= innerHeight + 1; });
+    }, parts);
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.tap('#dr-stop'); await whole(page, 'dr-go');
+  });
+});
+
+test('a held Enter presses one button, not also the one that has the focus next; in a review it goes on through the moves', { skip }, async () => {
+  const hold = async (page, sel) => { await page.focus(sel); for (let i = 0; i < 12; i++) await page.keyboard.down('Enter'); await page.keyboard.up('Enter'); };
+  await each(['a drill', 'a dialog', 'a game'], wide, async (page, job) => {
+    if (job === 'a drill') {
+      await page.goto(url + 'drills/knight-distance/'); await ready(page);
+      await page.click('#dr-go'); await hold(page, '#dr-stop');
+      assert.deepEqual([await page.getAttribute('#dr-runner', 'data-state'), await page.evaluate(() => document.activeElement.id)], ['idle', 'dr-go']);
+    } else if (job === 'a dialog') {
+      await page.goto(url + 'progress/'); await ready(page);
+      await page.click('#pg-reset'); await page.waitForTimeout(400);   // (a dialog takes no key at first)
+      await hold(page, '.modal-actions button');
+      assert.deepEqual([await page.locator('.modal').count(), await page.evaluate(() => document.activeElement.id)], [0, 'pg-reset']);
+    } else {
+      await begin(page, ['e4', 'e5', 'Nf3', 'Nc6']); await page.goto(url + 'play/'); await ready(page);
+      await page.click('#play-resume-go'); await page.click('#play-resign'); await choose(page, 'Resign'); await page.waitForSelector('#play-result:not([hidden])');
+      await hold(page, '#play-rv-back');
+      assert.equal(await page.locator('#play-rv-pos').innerText(), 'Start position');
+      await hold(page, '#play-settings');
+      assert.deepEqual([await inGame(page), await page.evaluate(() => document.activeElement.id)], [false, 'play-start']);
+    }
+  });
+});
+
+test('an answer in a drill does not carry the page away from the question', { skip }, async () => {
+  const sizes = [[1280, 720], [1366, 768], [1920, 950], [768, 1024]];
+  const jobs = sizes.flatMap(s => ['square-colour', 'knight-distance'].map(d => [s, d])).concat([[[844, 390], 'position-recall'], [[998, 448], 'position-recall']]);
+  await each(jobs, ([[width, height]]) => ({ viewport: { width, height } }), async (page, [, drill]) => {
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await page.click('#dr-go');
+    if (drill === 'position-recall') { await page.waitForSelector('[data-phase=study]'); await page.click('#dr-rc-ready'); }
+    await page.waitForTimeout(400);
+    // every place the page is at from here on, also for one frame
+    await page.evaluate(() => { window.at = [scrollY]; const look = () => { if (scrollY !== window.at.at(-1)) window.at.push(scrollY); requestAnimationFrame(look); }; look(); });
+    if (drill === 'position-recall') await page.click('#dr-rc-check');
+    else {
+      const sq = (await page.locator('.dr-prompt').first().innerText()).match(/[a-h][1-8]/g);
+      const right = drill === 'square-colour' ? (isLight(sq[0]) ? 'light' : 'dark') : String(knightPath(...sq).length - 1);
+      await page.locator(`.dr-ans:not([data-value="${right}"])`).first().click();
+      await page.waitForFunction(() => /^Wrong\./.test(document.getElementById('dr-feedback').textContent));
+    }
+    await page.waitForTimeout(700);
+    const at = await page.evaluate(() => window.at.map(Math.round));
+    assert.ok(at.every(y => Math.abs(y - at[0]) <= 1), `the page went ${at.join(' → ')}`);
+  });
+});
+
+test('beside a big board the clock, the pieces and the keys are on the screen', { skip }, async () => {
+  const sizes = [[1024, 768], [1080, 706], [1151, 760], [962, 500], [998, 368], [667, 375], [568, 320], [600, 460]];
+  await each([...sizes.flatMap(s => ['position-recall', 'name-the-square'].map(d => [s, d])), [[320, 568], 'name-the-square'], [[640, 500], 'name-the-square']], ([[width, height]]) => ({ viewport: { width, height }, hasTouch: true }), async (page, [[width], drill]) => {
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await page.locator('#dr-go').dispatchEvent('click');
+    if (drill === 'name-the-square') {
+      await whole(page, 'dr-ns-board', 'dr-ns-entry', 'dr-feedback');
+      if (width === 640) assert.ok(await page.locator('#dr-ns-board').evaluate(e => e.offsetWidth) > 300, 'a small board where there is room for a big one');
+      return;
+    }
+    await page.waitForSelector('[data-phase=study]');
+    await whole(page, 'dr-rc-board', 'dr-rc-clock', 'dr-rc-ready');
+    await page.locator('#dr-rc-ready').dispatchEvent('click');
+    await whole(page, 'dr-rc-pal', 'dr-rc-form', 'dr-rc-check');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, 'wider than the screen');
   });
 });
 
 // ------------------------------------------------------------------------------ phones held sideways, large text
 
 test('on a phone held sideways the task and its answers fit on the screen', { skip }, async () => {
-  const drills = PAGES.filter(p => p.type === 'drill').map(p => p.path), sizes = [[844, 390], [844, 340], [667, 375], [915, 340]];
+  const drills = PAGES.filter(p => p.type === 'drill').map(p => p.path), sizes = [[844, 390], [844, 340], [667, 375], [915, 340], [640, 360], [568, 320]];
   await each(sizes.flatMap(s => drills.map(d => [s, d])), ([[width, height]]) => ({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), async (page, [, path]) => {
     await page.goto(url + path); await ready(page);
     await page.locator('.dr-go').first().dispatchEvent('click');
@@ -536,6 +962,21 @@ const voice = page => page.addInitScript(() => {
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
 });
 
+test('on a computer that can speak the question and the reply of a puzzle stay below the header', { skip }, async () => {
+  await each([[1280, 720], [1366, 625]].flatMap(s => ['traps', 'games'].map(k => [s, k])), handheld, async (page, [, set]) => {
+    const p = SETS[set].find(x => x.line.length > 1) || SETS[set][0];
+    await voice(page);
+    await page.goto(`${url}puzzles/${set === 'traps' ? 'opening-traps' : 'game-finishes'}/`); await ready(page);
+    await page.locator(`#pz-grid [data-i="${SETS[set].indexOf(p)}"]`).dispatchEvent('click');
+    await page.click('#pz-l-start'); await page.click('#pz-l-all');
+    await page.waitForTimeout(300);   // the browser's own scrolling comes a frame later
+    await whole(page, 'pz-card', 'pz-input');
+    await answer(page, p.line[0]); if (p.line.length === 1) return;
+    await replied(page); await page.waitForTimeout(300);
+    await whole(page, 'pz-last', 'pz-input');
+  });
+});
+
 test('on a phone held sideways the computer’s move and the move box are in view together', { skip }, async () => {
   const jobs = [[844, 390], [844, 340], [667, 331], [915, 340]].flatMap(s => ['Dots', 'Fully blind'].flatMap(v => ['play/', 'play/rook-mate/'].map(p => [s, v, p])));
   await each(jobs, ([[width, height]]) => ({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), async (page, [, view, path]) => {
@@ -552,7 +993,7 @@ test('on a phone held sideways the computer’s move and the move box are in vie
     };
     await look('at the start');
     const fen = await page.evaluate(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current'].startFen);
-    const san = path === 'play/' ? 'e4' : new Chess(fen).moves().find(m => /^K/.test(m));
+    const san = path === 'play/' ? 'e4' : safeMove(fen, 'k');
     await page.evaluate(san => { document.getElementById('play-input').value = san; document.getElementById('play-submit').click(); }, san);
     await page.waitForFunction(() => /…/.test(document.getElementById('play-last-san').textContent));
     await page.waitForTimeout(200);
@@ -599,8 +1040,9 @@ test('a board check moves the page only while it is open', { skip }, async () =>
     for (const id of ['play-quiz-text', 'play-input']) { const [top, bottom] = await box(id); assert.ok(top >= 0 && bottom <= height, `${id} from ${top} to ${bottom}`); }
     await page.fill('#play-input', 'skip'); await page.keyboard.press('Enter');
     await page.waitForSelector('#play-quiz', { state: 'hidden' });
-    const [top, bottom, y] = await box('play-last-san');
-    assert.equal(y, before);
+    const [top, bottom, y] = await box('play-last-san'), [, answer] = await box('play-feedback');
+    assert.ok(answer < height + 1, `the answer ends at ${answer}`);
+    assert.ok(y === before || (y > before && answer > height - 2), `the page is at ${y}, it was at ${before}`);   // further down only for an answer of two lines
     assert.ok(top >= 0 && bottom <= height, `the last move from ${top} to ${bottom}`);
   });
 });
@@ -613,4 +1055,39 @@ test('very large text in the browser makes no page wider than the screen', { ski
     assert.equal(s.body, '24px');
     assert.ok(s.wide <= 0, `${s.wide} px too wide`);
   }, 5);
+});
+
+test('a label on a small board leaves the colour of its square in view', { skip }, async () => {
+  await each([[390, 664, 24], [390, 664, 16], [667, 375, 16], [568, 320, 16], [320, 568, 16]], ([width, height]) => ({ viewport: { width, height } }), async (page, [, , size]) => {
+    await page.goto(url + 'drills/name-the-square/'); await ready(page);
+    await page.addStyleTag({ content: `html{font-size:${size}px}` });
+    await page.locator('.dr-go').first().click();
+    const lit = await page.locator('.dr-boardbox .sq.m-focus').getAttribute('data-sq');
+    for (const k of lit === 'a1' ? 'h8' : 'a1') await page.locator(`.dr-key[data-k="${k}"]`).click();   // a wrong answer: both squares get their name
+    await page.waitForFunction(() => document.querySelectorAll('.dr-boardbox .lbl').length === 2);
+    const rims = await page.evaluate(() => [...document.querySelectorAll('.dr-boardbox .lbl')].map(l => { const a = l.getBoundingClientRect(), b = l.closest('.sq').getBoundingClientRect(); return Math.min(b.width - a.width, b.height - a.height) / 2; }));
+    assert.ok(rims.every(x => x >= 2), `${rims.map(x => x.toFixed(1)).join(' and ')} px on each side of the label`);
+  });
+});
+
+test('on a small board no coordinate covers a piece', { skip }, async () => {
+  await each([[390, 664, 160], [390, 664, 320]], ([width, height]) => ({ viewport: { width, height } }), async (page, [, , size]) => {
+    await page.goto(url + 'drills/line-of-sight/'); await ready(page);
+    const shown = await page.evaluate(size => {
+      document.querySelector('main').insertAdjacentHTML('beforeend', `<div id="try" style="width:${size}px"><div class="board"><div class="board-grid">${'<div class="sq l"><span class="pc"></span><span class="co rk">8</span></div><div class="sq d"><span class="co rk">7</span></div>'.repeat(32)}</div></div></div>`);
+      return [...document.querySelectorAll('#try .co')].slice(0, 2).map(e => getComputedStyle(e).display !== 'none');
+    }, size);
+    assert.deepEqual(shown, [size > 240, true]);
+  });
+});
+
+test('a backup that cannot be read is said once and stays under its field', { skip }, async () => {
+  await each(['x', '{"v":2}'], wide, async (page, text) => {
+    await page.goto(url + 'progress/'); await ready(page);
+    await page.click('#pg-import-open'); await page.fill('#pg-import-text', text); await page.click('#pg-import-go');
+    await page.waitForSelector('.toast.bad');
+    const error = await page.locator('#pg-import-error').innerText();
+    assert.match(error, /not a progress backup/);
+    assert.equal(await page.evaluate(error => [...document.querySelectorAll('[role=alert],[role=status],[aria-live]')].filter(e => e.textContent.includes(error)).length, error), 1, 'live regions with the message');
+  });
 });

@@ -9,7 +9,7 @@
 // or 'shown' (the solution was shown: counts as tried, not solved).
 // View modes (pref 'puzzles.view'): 'words' (no board), 'empty' (coordinates only), 'board'.
 import { Board } from '../lib/board.js';
-import { esc, modal, toast, reducedMotion } from '../lib/ui.js';
+import { anew, setOff, atFirstTouch, esc, modal, toast, reducedMotion } from '../lib/ui.js';
 import { PUZZLE_SETS } from '../lib/curriculum.js';
 import { sanToWords, positionToText } from '../lib/movetext.js';
 import DATA from '../data/puzzles.json' with { type: 'json' };
@@ -21,7 +21,7 @@ const VIEWS = ['words', 'empty', 'board'];
 const PACE_MS = { slow: 4500, medium: 2800, fast: 1600, manual: 0 };
 const PEEK_MS = 3000;
 const REPLY_MS = 850;
-const NEXT_GUARD_MS = 600;   // ignore a held or repeated Enter right after solving
+const NEXT_GUARD_MS = 600;   // ignore a second Enter right after solving
 const SET_IDS = Object.keys(PUZZLE_SETS);
 
 let ctx, store, speech;
@@ -32,6 +32,7 @@ let screen = 'sets';          // 'sets' | 'set'
 let setId = null;
 let lastSet = null;          // the set opened last, focused again in the set list
 let cur = null;               // the open puzzle (see openPuzzle)
+const opened = new Map();     // every puzzle opened on this visit, as it is or was left
 let pending = null;           // { set, id, saved } from restore()
 let keysBound = false;
 let gen = 0;                  // bumped to cancel timers of the listening phase and replies
@@ -40,7 +41,7 @@ let sentAt = -Infinity;       // when Enter or the Play button last sent the mov
 const lists = {};
 
 const coarse = () => matchMedia('(pointer: coarse)').matches;
-const narrow = matchMedia('(max-width: 879px)');   // one column: see puzzles.css
+const narrow = matchMedia('(max-width: 559px), (max-width: 879px) and (min-height: 480px)');   // one column: see puzzles.css
 const pct = (a, b) => `${Math.max(0, Math.min(100, Math.round((a / Math.max(1, b)) * 100)))}%`;
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
@@ -88,7 +89,16 @@ export function init(c) {
     if (screen === 'sets') renderSets();
     else { renderNav(); renderHead(); }
   });
-  narrow.addEventListener?.('change', () => { if (visible && screen === 'set' && cur) renderPhase(); });
+  narrow.addEventListener?.('change', () => {
+    if (!visible || screen !== 'set' || !cur) return;
+    renderPhase();
+    if (!visibleBox().meets(E.split)) return;
+    // A phone turned in the middle of a puzzle: everything is in another place now.
+    if (isOver(cur)) showWhole([E.done, E.board]);
+    else if (cur.phase === 'listen') { if (cur.li >= 0) bringCardUp(); }
+    else if (E.last.hidden) showWhole([E.card, E.board, E.form]);
+    else showBox();
+  });
   if (!E.set) return;
   speech.onAvailability?.(updateSpeech);
   speech.ready?.then?.(updateSpeech);
@@ -136,13 +146,13 @@ export function hide() {
   if (keysBound) { document.removeEventListener('keydown', onKey); keysBound = false; }
 }
 
-// A puzzle being solved also keeps its moves (both sides', in order) and what was used on it (wrong
+// An unfinished puzzle also keeps its moves (both sides', in order) and what was used on it (wrong
 // tries and aids, which decide how it counts), so a republish takes it up where it was (takeUp).
 export function snapshot() {
   if (screen !== 'set' || !setId) return { set: null, id: null };
   const c = cur, out = { set: setId, id: c?.p?.id || null };
-  if (c && c.phase === 'solve') {
-    Object.assign(out, { phase: 'solve', played: c.solver.played.map(x => x.san), wrong: c.wrong, aids: { ...c.aids },
+  if (c && !isOver(c)) {
+    Object.assign(out, { phase: c.phase, played: c.solver.played.map(x => x.san), wrong: c.wrong, aids: { ...c.aids },
       hintLevel: c.hintLevel, showPieces: c.showPieces, triedSaved: c.triedSaved, again: c.again, seen: c.seen });
   }
   if (c && isOver(c)) out.over = true;
@@ -154,7 +164,7 @@ export function snapshot() {
 export function restore(state) {
   if (!state || typeof state !== 'object') return;
   hush();
-  if (PUZZLE_SETS[state.set]) pending = { set: state.set, id: state.id || null, saved: state.phase === 'solve' ? state : null };
+  if (PUZZLE_SETS[state.set]) pending = { set: state.set, id: state.id || null, saved: state.phase ? state : null };
 }
 
 // A restored page comes back without anything done by the learner: nothing takes the focus until
@@ -164,14 +174,7 @@ let quiet = false;
 function hush() {
   if (quiet) return;
   quiet = true;
-  const wake = e => {
-    if (!e.isTrusted) return;
-    quiet = false;
-    removeEventListener('pointerdown', wake, true);
-    removeEventListener('keydown', wake, true);
-  };
-  addEventListener('pointerdown', wake, true);
-  addEventListener('keydown', wake, true);
+  atFirstTouch(() => { quiet = false; });
 }
 
 // ---------------------------------------------------------------- elements
@@ -180,7 +183,7 @@ function grab() {
   const q = id => document.getElementById(id);
   const ids = {
     sets: 'pz-sets', overall: 'pz-overall', setlist: 'pz-setlist',
-    set: 'pz-set', back: 'pz-back', kicker: 'pz-kicker', state: 'pz-state', title: 'pz-title', views: 'pz-views',
+    set: 'pz-set', back: 'pz-back', head: 'pz-head', kicker: 'pz-kicker', state: 'pz-state', title: 'pz-title', views: 'pz-views',
     prev: 'pz-prev', next: 'pz-next', intro: 'pz-intro',
     split: 'pz-split', stage: 'pz-stage', card: 'pz-card', board: 'pz-board', side: 'pz-side', sideTop: 'pz-side-top',
     listen: 'pz-listen', lStart: 'pz-l-start', lPlay: 'pz-l-play', lBack: 'pz-l-back', lNext: 'pz-l-next',
@@ -237,11 +240,8 @@ function bindSet() {
     e.preventDefault();
     if (performance.now() - sentAt > 500) sendTyped();
   });
-  E.mic.addEventListener('click', toggleListening);
-  E.aids.addEventListener('click', e => {
-    const b = e.target.closest('[data-aid]');
-    if (b && !b.disabled) runAid(b.dataset.aid);
-  });
+  E.mic.addEventListener('click', () => { if (!cur?.busy) toggleListening(); });
+  E.aids.addEventListener('click', e => { const b = e.target.closest('[data-aid]'); if (b) runAid(b.dataset.aid); });
   E.doneNext.addEventListener('click', () => goNext());
   E.doneAgain.addEventListener('click', () => { if (cur) openPuzzle(cur.i, { scroll: false }); });
   E.voice.addEventListener('change', () => setVoice(E.voice.checked));
@@ -325,7 +325,7 @@ function openSet(id, { puzzleId, saved = null, scroll = true } = {}) {
   let i = puzzleId ? list.findIndex(p => p.id === puzzleId) : -1;
   if (i < 0) { i = L.firstIndex(list, filterOf(id), progressOf(id).solved); saved = null; }
   if (i < 0) { stopWork(); cur = null; renderEmptySet(); return; }
-  openPuzzle(i, { saved, scroll });
+  openPuzzle(i, { saved, scroll, first: true });
 }
 
 function renderEmptySet() {
@@ -340,7 +340,8 @@ function renderEmptySet() {
   window.scrollTo({ top: 0 });
 }
 
-function openPuzzle(i, { scroll = true, saved = null } = {}) {
+// first: the set opens with it. arrows: opened by the buttons beside its number.
+function openPuzzle(i, { scroll = true, saved = null, first = false, arrows = false } = {}) {
   const list = listOf(setId);
   const p = list[i];
   if (!p) return;
@@ -352,7 +353,7 @@ function openPuzzle(i, { scroll = true, saved = null } = {}) {
     console.warn('puzzle skipped:', setId, p.id);
     list.splice(i, 1);
     if (!list.length) { cur = null; renderEmptySet(); return; }
-    openPuzzle(Math.min(i, list.length - 1), { scroll });
+    openPuzzle(Math.min(i, list.length - 1), { scroll, first, arrows });
     return;
   }
   let seqInfo = null;
@@ -360,18 +361,19 @@ function openPuzzle(i, { scroll = true, saved = null } = {}) {
     const r = L.replay(L.startOf(p), p.moves);
     if (r.ok) seqInfo = r;
   }
-  // The open puzzle once more (Try again, or its number in the list). If it was over, this is no first try (again),
-  // and it does not count if the solution had been shown (seen). If not, the tries and the help so far still count.
-  const old = cur?.p === p ? cur : null, going = old && !isOver(old) ? old : null;
+  // A puzzle left unfinished on this visit goes on: its tries and its help so far still count. Any other one that was
+  // tried before is no first try (again), and it does not count straight after its solution was shown (seen).
+  const old = opened.get(p), going = old && !isOver(old) ? old : null, before = L.stateOf(p.id, progressOf(setId));
   cur = {
     i, p, solver, seq: !!seqInfo, seqInfo, phase: seqInfo ? 'listen' : 'solve',
     li: -1, playing: false,                   // listening phase: index of the move shown
     aids: { peek: 0, hint: 0, pieces: 0, ...going?.aids }, wrong: going?.wrong || 0, hintLevel: 0, hintText: '',
     showPieces: false, busy: false, showFen: null, selected: null, peeking: false,
     last: null, msg: null, triedSaved: !!going?.triedSaved, doneAt: 0,
-    again: !!old && (old.again || !going), seen: !!old && (old.seen || old.phase === 'shown'),
-    solvedBefore: L.stateOf(p.id, progressOf(setId)) === 'solved',
+    again: going ? going.again : before !== 'new', seen: cur?.p === p && (cur.seen || cur.phase === 'shown'),
+    solvedBefore: before === 'solved',
   };
+  opened.set(p, cur);
   if (saved) takeUp(cur, saved);
   E.split.hidden = false;
   E.nav.hidden = false;
@@ -380,6 +382,9 @@ function openPuzzle(i, { scroll = true, saved = null } = {}) {
   E.aidOut.hidden = true;
   renderAll();
   if (scroll) window.scrollTo({ top: 0 });
+  // Another puzzle (phones): what it asks and the move box, not the page's heading once more. Its number is in view too
+  // where there is room, and always for the arrows beside it and with an intro.
+  if (!first) showWhole([arrows || p.intro ? E.head : E.card, E.board, cur.phase === 'solve' ? E.form : E.lStart], E.head);
   if (cur.phase === 'solve') focusInput();
   else if (!coarse() && !quiet) E.lStart.focus({ preventScroll: true });
   if (quiet || !visible) return;
@@ -414,7 +419,7 @@ function takeUp(c, saved) {
   } catch { return; }
   const n = v => (Number.isInteger(v) && v >= 0 ? v : 0);
   c.solver = s;
-  c.phase = 'solve';
+  if (saved.phase === 'solve') c.phase = 'solve';
   c.wrong = n(saved.wrong);
   c.aids = { peek: n(saved.aids?.peek), hint: n(saved.aids?.hint), pieces: n(saved.aids?.pieces) };
   c.triedSaved = !!saved.triedSaved || c.wrong > 0;
@@ -430,7 +435,7 @@ function takeUp(c, saved) {
 function step(dir) {
   if (!cur) return;
   const i = L.stepIndex(listOf(setId), cur.i, dir, filterOf(setId), progressOf(setId).solved);
-  if (i >= 0) openPuzzle(i);
+  if (i >= 0) openPuzzle(i, { arrows: true });
 }
 
 function goNext() {
@@ -616,7 +621,7 @@ function renderListen() {
   // The label says what the button does; no aria-pressed, which would read as the opposite.
   E.lPlay.textContent = cur.playing ? 'Pause' : 'Play';
   E.lBack.hidden = !started;
-  E.lBack.disabled = cur.li <= 0;
+  setOff(E.lBack, cur.li <= 0);
   E.lNext.hidden = !started;
   E.lNext.textContent = cur.li >= n - 1 ? 'To the question' : 'Next move';
   E.lRestart.hidden = !started;
@@ -639,21 +644,21 @@ function renderSolve() {
   E.inputLabel.textContent = cur.busy ? `${replier} is replying` : s.played.length ? 'Your next move' : 'Your move';
   // The box stays usable while the reply comes (a disabled box would lose the focus and close
   // a phone keyboard); Enter waits for the reply.
-  E.submit.disabled = cur.busy;
+  setOff(E.submit, cur.busy);
   E.mic.hidden = !speech.canListen();
-  E.mic.disabled = cur.busy;
+  setOff(E.mic, cur.busy);
   setFeedback(cur.msg?.text || '', cur.msg?.kind || '');
   // aids
   E.aidPeek.hidden = v === 'board';
-  E.aidPeek.disabled = cur.peeking || cur.busy;
+  setOff(E.aidPeek, cur.peeking || cur.busy);
   E.nPeek.textContent = cur.aids.peek ? String(cur.aids.peek) : '';
   E.aidPieces.hidden = !cur.seq || v === 'board';
-  E.aidPieces.disabled = cur.showPieces;
-  E.aidHint.disabled = cur.hintLevel >= 2 || cur.busy;
+  setOff(E.aidPieces, cur.showPieces);
+  setOff(E.aidHint, cur.hintLevel >= 2 || cur.busy);
   E.aidHint.textContent = cur.hintLevel === 0 ? 'Hint' : cur.hintLevel === 1 ? 'Second hint' : 'No more hints';
   E.aidRead.hidden = !speech.canSpeak();
   E.aidReplay.hidden = !cur.seq;
-  E.aidSolution.disabled = cur.busy;
+  setOff(E.aidSolution, cur.busy);
   E.aidOut.hidden = !cur.hintText;
   E.aidOut.textContent = cur.hintText ? `Hint: ${cur.hintText}` : '';
   const words = [v !== 'board' && 'peek', 'hint', cur.seq && v !== 'board' && !cur.showPieces && 'pieces',
@@ -680,11 +685,12 @@ function renderDone() {
   if (cur.aids.hint) help.push(plural(cur.aids.hint, 'hint'));
   if (cur.aids.peek) help.push(plural(cur.aids.peek, 'peek'));
   if (cur.aids.pieces) help.push('the piece list');
-  const tries = cur.wrong ? `${plural(cur.wrong, 'wrong try', 'wrong tries')} first.` : cur.again ? 'Solved again.' : 'First try.';
+  const tries = cur.wrong ? `${plural(cur.wrong, 'wrong try', 'wrong tries')} first.` : cur.solvedBefore ? 'Solved again.' : cur.again ? 'Tried before, solved now.' : 'First try.';
   E.doneMeta.textContent = cur.solvedBefore && !solved ? 'You solved this one before, so it stays solved.'
     : !solved ? 'This counts as tried, not solved. Come back to it later and solve it without help.'
     : copied(cur) ? 'You had just seen the solution, so this still counts as tried. Come back to it later.'
-    : `${tries} ${help.length ? `Help used: ${help.join(', ')}.` : 'No help used.'}`;
+    : cur.seen ? 'You had just seen the solution. The puzzle stays solved.'
+    : `${tries} ${help.length ? `Help used: ${help.join(', ')}.` : cur.again ? 'No help this time.' : 'No help used.'}`;
 }
 
 function renderNav() {
@@ -729,10 +735,12 @@ function setFeedback(text, kind) {
   E.feedback.className = `feedback pz-feedback${kind ? ' ' + kind : ''}`;
 }
 function setMsg(text, kind = '') {
+  text = anew(E.feedback, text);
   if (cur) cur.msg = text ? { text, kind } : null;
   setFeedback(text, kind);
+  if (text && visible && cur?.phase === 'solve') showWhole([E.form]);   // it stands under the move box, which may end at the edge of a phone's screen
 }
-function announce(text) { E.live.textContent = ''; E.live.textContent = text; }
+function announce(text) { E.live.textContent = anew(E.live, text); }
 
 // ---------------------------------------------------------------- listening phase
 
@@ -745,11 +753,12 @@ function startListening() {
   bringCardUp();
 }
 
-// One column: scroll the move card to the top, so the card, the board and the buttons under
-// them are all in view while the moves are read.
+// The card, the board and the buttons are in view while the moves are read: if they are not, they go to the top of the
+// screen, below the header where that stays.
 function bringCardUp() {
-  if (!narrow.matches || E.card.hidden) return;
-  const top = Math.max(0, E.card.getBoundingClientRect().top + scrollY - 8);
+  const box = visibleBox();
+  if (box.fits(E.split)) return;
+  const top = Math.max(0, E.split.getBoundingClientRect().top + scrollY - box.top - 8);
   if (Math.abs(scrollY - top) > 4) window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
@@ -805,10 +814,10 @@ function listenStep(dir) {
   const c = cur;
   if (!c || c.phase !== 'listen') return;
   if (c.li < 0) { startListening(); return; }
+  if (dir < 0 && !c.li) return;   // nothing before the first move
   gen++;
   clearTimeout(listenTimer);
   if (dir < 0) {
-    if (c.li <= 0) return;
     c.playing = false;
     showMove(c.li - 1);
     return;
@@ -848,11 +857,13 @@ function toQuestion() {
   speech.stopSpeaking();
   c.phase = 'solve';
   c.playing = false;
-  const inPanel = E.listen.contains(document.activeElement);
+  const inPanel = E.listen.contains(document.activeElement), all = c.li < c.p.moves.length - 1;
   renderPhase();
-  const goal = L.goalText(c.p.goal, c.solver.side);
-  announce(goal);
-  say(goal + '.');
+  // “Show all moves” before the last one: they are in the card now, above the button that was pressed.
+  if (all) showWhole([E.card, E.board, E.form]);
+  const goal = `${L.goalText(c.p.goal, c.solver.side, c.solver.movesLeft)}.`;
+  announce(`${all ? `${L.spokenLine(L.startOf(c.p), c.p.moves)} ` : ''}${sinceText(c)}${goal}`);
+  say(goal);
   // As in openPuzzle: on touch screens the heading takes the focus of a button that is gone.
   if (inPanel && coarse()) E.title.focus({ preventScroll: true }); else focusInput();
 }
@@ -946,9 +957,10 @@ function tryMove(move, fromBox = false) {
   const g = gen;
   setTimeout(() => {
     if (g !== gen || cur !== c || !c.busy) return;
+    const there = visibleBox().meets(E.form);
     settleReply(c);
     renderPhase();
-    if (fromBox) showBox();
+    if (fromBox && there) showBox();   // a learner who has scrolled on from the box in the meantime stays there
     const who = L.sideName(L.otherSide(s.side)), words = sanToWords(r.reply.san);
     announce(`Correct. ${who} replies ${words}.`);
     say(`Correct. ${who} replies: ${words}.`);
@@ -981,8 +993,7 @@ function finish(solved) {
   else if (!c.triedSaved) { c.triedSaved = true; store.markPuzzle(setId, c.p.id, false); }
   renderAll();
   E.doneNext.focus({ preventScroll: true });
-  const r = E.done.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) E.done.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  showWhole([E.done, E.board]);
   if (solved) {
     const words = [c.solver.chess.isCheckmate() && 'Checkmate.', copied(c) ? 'You had just seen the solution, so this counts as tried.' : 'Solved.'].filter(Boolean).join(' ');
     announce(words);
@@ -1014,6 +1025,9 @@ function runAid(aid) {
       if (!c.seq) { setMsg('The pieces are listed above.'); break; }
       if (!c.showPieces) { c.showPieces = true; c.aids.pieces++; }
       renderCard();
+      // The list opens in the card, above the button and the move box.
+      showWhole([E.card.querySelector('.pz-revealed'), E.form], E.card);
+      announce(positionToText(c.p.fen).words);
       break;
     case 'read':
       readAloud();
@@ -1056,7 +1070,7 @@ async function peek() {
     // The pieces appear on the page's own board: the whole of it must be in view for the peek
     // (on a phone it is often partly scrolled away). Afterwards, back to the move box if the
     // scroll took it out of view (a phone keyboard leaves little room).
-    const y = scrollY, moved = showWhole(E.board);
+    const y = scrollY, moved = showWhole([E.board]);
     await board.peek(PEEK_MS);
     if (moved && visible && cur === c && document.activeElement === E.input && !visibleBox().fits(E.input)) {
       window.scrollTo({ top: y });
@@ -1078,13 +1092,16 @@ function visibleBox() {
   const top = Math.max(vv ? vv.offsetTop : 0, stuck ? head.getBoundingClientRect().bottom : 0);
   const bottom = vv ? vv.offsetTop + vv.height : innerHeight;
   const fits = el => { const r = el.getBoundingClientRect(); return r.top >= top - 1 && r.bottom <= bottom + 1; };
-  return { top, bottom, fits };
+  const meets = el => { const r = el.getBoundingClientRect(); return r.bottom > top && r.top < bottom; };   // at least a part of it
+  return { top, bottom, fits, meets };
 }
 
-// Scrolls the page so that everything from the top of el to the bottom of end is in view (the top
-// first, if it does not fit). -> whether the page moved.
-function showWhole(el, end = el) {
-  const box = visibleBox(), top = el.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
+// Scrolls the page so that all of these parts are in view (the top first, if they do not fit), and
+// the one above or beside them too if there is room for it. -> whether the page moved.
+function showWhole(parts, above = parts[0]) {
+  const box = visibleBox(), at = parts.filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+  const bottom = Math.max(...at.map(r => r.bottom)), high = above.getBoundingClientRect().top;
+  const top = bottom - high <= box.bottom - box.top ? high : Math.min(...at.map(r => r.top));
   if (top >= box.top - 1 && bottom <= box.bottom + 1) return false;
   const dy = top < box.top ? top - box.top : Math.min(bottom - box.bottom, top - box.top);
   const y = scrollY;
@@ -1095,10 +1112,11 @@ function showWhole(el, end = el) {
 // The panel with the last move opens above the move box, and would push it off a phone's screen.
 // Both are brought into view, with the position if there is room for it (a phone keyboard leaves none).
 function showBox() {
-  if (!visible || E.last.hidden) return;
-  const box = visibleBox(), all = E.form.getBoundingClientRect().bottom - E.card.getBoundingClientRect().top;
-  showWhole(!E.card.hidden && all <= box.bottom - box.top ? E.card : E.last, E.form);
+  if (visible && !E.last.hidden) showWhole([E.last, E.form], E.stage);
 }
+
+// The moves played in the puzzle so far, to be heard.
+const sinceText = ({ p, solver: { played } }) => (played.length ? `Played since: ${L.spokenLine(p.fen, played.map(x => x.san))} ` : '');
 
 function readAloud() {
   const c = cur, p = c.p, s = c.solver;
@@ -1109,8 +1127,7 @@ function readAloud() {
   } else {
     parts.push(positionToText(p.fen).words);
   }
-  if (s.played.length) parts.push(`Played since: ${L.spokenLine(p.fen, s.played.map(x => x.san))}`);
-  parts.push(L.goalText(p.goal, s.side, s.movesLeft) + '.');
+  parts.push(`${sinceText(c)}${L.goalText(p.goal, s.side, s.movesLeft)}.`);
   speakNow(parts.join(' '));
 }
 

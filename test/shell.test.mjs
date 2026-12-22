@@ -729,6 +729,7 @@ test('dialog: keys never reach the view behind it', () => withClock(async ({ doc
 }));
 
 test('dialog: buttons, the backdrop and a change of view resolve it', () => withClock(async ({ doc, ui, $, dispatch, FakeEvent }) => {
+  const keys = () => doc.listeners.filter(l => /^key/.test(l.type)).length, before = keys();
   let p = ui.modal(RESET);
   $('.modal-actions button[data-i="1"]').click();
   assert.equal(await answer(p), true);
@@ -745,7 +746,7 @@ test('dialog: buttons, the backdrop and a change of view resolve it', () => with
   assert.equal(await answer(p), null, 'a change of view closes it');
   assert.equal(doc.querySelectorAll('.modal-back').length, 0);
   assert.equal(fakeWindow.listeners.filter(l => l.type === 'hashchange').length, 0, 'no listeners left behind');
-  assert.equal(doc.listeners.filter(l => /^key/.test(l.type)).length, 0);
+  assert.equal(keys(), before);
 }));
 
 test('dialog: a dialog opened from another one closes on its own, and the first one works again', () => withClock(async ({ doc, ui, $, press, clock }) => {
@@ -851,6 +852,43 @@ test('toasts: a page whose body is not there yet gets its region when the docume
   dispatch(doc, new FakeEvent('DOMContentLoaded'));
   assert.equal(doc.querySelectorAll('.toasts[role=status]').length, 1);
 });
+
+test('live regions: words written a second time are changed, so that the browser reports them again', async () => {
+  const { anew } = (await page()).ui, el = { textContent: '' };
+  const write = text => (el.textContent = anew(el, text));
+  assert.deepEqual(['Not legal.', 'Not legal.', 'Not legal.', 'Wait.', '', ''].map(write), ['Not legal.', 'Not legal.\u00a0', 'Not legal.', 'Wait.', '', '']);
+});
+
+test('the learner’s first key, touch or press is noticed once, before any other handler; a click by the page itself is not', () => withClock(async ({ ui, $, dispatch, FakeEvent }) => {
+  const own = fakeWindow.listeners.length, opener = $('#opener');
+  for (const type of ['pointerdown', 'keydown', 'click']) {   // a screen reader's press is a click alone in some browsers
+    const order = [], after = () => order.push('button');
+    ui.atFirstTouch(() => order.push('first'));
+    opener.addEventListener(type, after);
+    dispatch(opener, new FakeEvent('click', { isTrusted: false }));
+    dispatch(opener, new FakeEvent(type, { isTrusted: true }));
+    dispatch(opener, new FakeEvent(type, { isTrusted: true }));
+    opener.removeEventListener(type, after);
+    assert.deepEqual(order, [...(type === 'click' ? ['button'] : []), 'first', 'button', 'button'], type);
+    assert.equal(fakeWindow.listeners.length, own, 'no listeners left behind');
+  }
+}));
+
+test('buttons: one that is off keeps the focus, and a held Enter presses only one', () => withClock(async ({ doc, ui, $, press }) => {
+  $('#host').innerHTML = '<button id="stop">Stop</button><button id="start">Start</button><div data-held><button id="next">Next</button></div>';
+  const pressed = [];
+  for (const b of $('#host').querySelectorAll('button')) b.addEventListener('click', () => { if (!ui.isOff(b)) pressed.push(b.id); });
+  $('#stop').addEventListener('click', () => $('#start').focus());
+  const hold = id => { $(id).focus(); press('Enter'); for (let i = 0; i < 3; i++) press('Enter', { repeat: true }); return pressed.splice(0); };
+  assert.deepEqual(hold('#stop'), ['stop'], 'not Start as well, which has the focus now');
+  assert.deepEqual(hold('#start'), ['start']);
+  assert.deepEqual(hold('#next'), ['next', 'next', 'next', 'next'], 'a button that is meant to be held');
+  ui.setOff($('#next'), 1);
+  assert.deepEqual([hold('#next'), doc.activeElement.id, $('#next').hasAttribute('disabled')], [[], 'next', false]);
+  ui.setOff($('#next'), undefined);
+  assert.equal(hold('#next').length, 4);
+  $('#host').replaceChildren();
+}));
 
 // ------------------------------------------------------------------------------ board accessibility
 
@@ -1117,13 +1155,13 @@ test('base.css: text on the board keeps its contrast on every mark (coordinates 
 test('base.css: marks that show a square have an --ink ring that stands out from both square colours', () => {
   const body = name => new RegExp(`\\.sq\\.m-${name}::after\\{([^}]*)\\}`).exec(CSS)?.[1] ?? '';
   for (const name of ['focus', 'sel', 'hint', 'good']) {
-    assert.match(body(name), /box-shadow:inset 0 0 0 [\d.]+px var\(--ink\)/, `.m-${name} has an --ink ring`);
+    assert.match(body(name), /box-shadow:inset 0 0 0 ([\d.]+px|clamp\([^()]+\)) var\(--ink\)/, `.m-${name} has an --ink ring`);
   }
   // the hint's ring is two-tone: --ink at the edge (listed first, so drawn on top), then the accent
   assert.match(body('hint'), /box-shadow:inset 0 0 0 (\d+)px var\(--ink\),inset 0 0 0 (\d+)px var\(--accent\)/);
   const [, inkW, accW] = /inset 0 0 0 (\d+)px var\(--ink\),inset 0 0 0 (\d+)px var\(--accent\)/.exec(body('hint')).map(Number);
   assert.ok(accW > inkW, 'the accent shows inside the ink');
-  assert.match(body('bad'), /outline:[\d.]+px dashed var\(--ink\);outline-offset:-[\d.]+px/, '.m-bad has a dashed --ink ring');
+  assert.match(body('bad'), /outline:clamp\([^()]+\) dashed var\(--ink\);outline-offset:clamp\(-[^()]+\)/, '.m-bad has a dashed --ink ring');
   assert.doesNotMatch(body('good'), /dashed/, 'the right answer has a solid ring');
   for (const name of ['focus', 'sel', 'hint', 'good', 'bad']) {
     assert.doesNotMatch(body(name), /(^|;)opacity:/, `.m-${name} is not faded (its ring would fade with it)`);

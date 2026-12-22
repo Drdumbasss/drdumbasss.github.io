@@ -115,9 +115,9 @@ test('Progress names the games column for what it counts, and the dashed line', 
   assert.match(js, /<th>Board looks<\/th>/);
   assert.doesNotMatch(js, /<th>Peeks<\/th>/);
   assert.match(html, /the dashed line is the target/);
-  // The import error is shown under the field as well as in a toast.
+  // The import error is shown under the field as well as in a toast; only the toast is read out.
   assert.match(html, /<textarea[^>]*id="pg-import-text"[^>]*aria-describedby="pg-import-error"/);
-  assert.match(html, /<p[^>]*id="pg-import-error"[^>]*role="alert"/);
+  assert.match(html, /<p class="feedback bad" id="pg-import-error"><\/p>/);
 });
 
 // ------------------------------------------------------------------------------ in a real browser
@@ -402,7 +402,7 @@ test('in Chromium: routing, focus after navigation, the republish restore, blind
       await frame.waitForTimeout(3200);
       let im = await frame.evaluate(() => ({ err: document.querySelector('#pg-import-error').textContent, role: document.querySelector('#pg-import-error').getAttribute('role'),
         invalid: document.querySelector('#pg-import-text').getAttribute('aria-invalid'), toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join() }));
-      check(/not valid JSON/.test(im.err) && im.role === 'alert' && im.invalid === 'true' && /not valid JSON/.test(im.toast), `the import error is shown under the field (${JSON.stringify(im)})`);
+      check(/not valid JSON/.test(im.err) && im.role === null && im.invalid === 'true' && /not valid JSON/.test(im.toast), `the import error is shown under the field (${JSON.stringify(im)})`);
       await frame.type('#pg-import-text', 'y');
       im = await frame.evaluate(() => ({ err: document.querySelector('#pg-import-error').textContent, invalid: document.querySelector('#pg-import-text').getAttribute('aria-invalid') }));
       check(im.err === '' && im.invalid === null, `typing clears it (${JSON.stringify(im)})`);

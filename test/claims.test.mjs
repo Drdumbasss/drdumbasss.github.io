@@ -144,6 +144,7 @@ const STRICT = [
   // facts that no program can work out: only the sentences that were compared with the notes
   [none, 'score 48 35 7 6', 'The official record is 48 games at once, by Timur Gareyev in Las Vegas in December 2016: 35 wins, 7 draws and 6 losses.', 'The official record is 48 games at once, by Timur Gareyev in Las Vegas in December 2016: 35 wins, 6 draws and 7 losses.', 'The official record is not 48 games at once, by Timur Gareyev in Las Vegas in December 2016: 35 wins, 7 draws and 6 losses.', 'The official record is 48 games at once, by Timur Gareyev in Las Vegas in December 2017: 35 wins, 7 draws and 6 losses.'],
   [none, 'note Philidor', 'Philidor plays blindfold games at once at the chess club in St James’s Street (Parsloe’s), in May 1783. Sources give the day as 9 or 27 May.', 'Philidor plays blindfold games at once at the chess club in St James’s Street (Parsloe’s), in May 1782. Sources give the day as 9 or 27 May.', 'Philidor plays no blindfold games at once at the chess club in St James’s Street (Parsloe’s), in May 1783. Sources give the day as 9 or 27 May.'],
+  [none, 'note pilot_study rapid standard', ...[['rose', 'did not change'], ['fell', 'did not change'], ['rose', 'rose']].map(([rapid, standard]) => `In a small pilot study, players who solved tactics blindfold became faster and their rapid ratings ${rapid}, while their standard ratings ${standard} significantly.`)],
   // rules and headings of single pages
   [none, 'gd-names-stay', 'Names and colours do not change, only where they sit in your view.', 'Names and colours do change, only where they sit in your view.'],
   [none, 'gd-san check', '+ is check and # is checkmate: Qh5+, Qxf7#.', '+ is check and # is stalemate: Qh5+, Qxf7#.', '+ is checkmate and # is check: Qh5+, Qxf7#.', '+ is check and # is checkmate: Qh5, Qxf7#.'],
@@ -152,6 +153,10 @@ const STRICT = [
   [none, 'private sent', 'They are not sent anywhere.', 'They are sent anywhere.', 'They are not kept anywhere.'],
   [none, 'gd-two-lists', 'A square on both lists gives a two-move route; a jump from one list to the other gives three.', 'A square on both lists gives a two-move route; a jump from one list to the other gives four.'],
   [none, 'gd-stages', 'Six stages, each with a target to reach', 'Five stages, each with a target to reach'],
+  [none, 'gd-knight-exceptions a1 e5 a1 h1', ...['two moves', 'one move', 'no moves'].map(n => `The exceptions take ${n} more: 4 for squares four steps apart on a diagonal, like a1 and e5, and 5 for squares of different colours that are seven files or seven ranks apart, or six and five, like a1 and h1.`)],
+  [none, 'gd-pawn-word', 'The drill Follow the moves also says “pawn” before the move of a pawn.', 'Only the drill Follow the moves also says “pawn” before the move of a pawn.', 'The drill Follow the moves never says “pawn” before the move of a pawn.'],
+  [none, 'gd-win-any kqk', 'The app counts a win at any setting', 'The app counts a win at one setting', 'The app counts no win at any setting'],
+  [none, 'pl-board-check', ...['stops every ten', 'stops every twenty', 'never stops every ten'].map(n => `In a game at “Empty board” or harder, the app also ${n} moves and asks you where one of your pieces stands, unless you switch “Board check every 10 moves” off before you start.`)],
   [none, 'sq-lines-heading', 'A bishop’s lines have up to four ends', 'A bishop’s lines have up to two ends', 'A rook’s lines have up to four ends'],
   [none, 'label src/content/play.html Speak', 'Speak', 'Speed', 'Type a move'],
 ];
@@ -178,6 +183,9 @@ test('what does not pass is said in plain words', () => {
   checkClaims(doc(row('dark, light')));
   assert.match(said(row('dark, dark')), /these two should be the same: “dark, dark” and “dark, light”\n/);
   assert.match(said(row('dark, light', '')), /something that this check needs is missing or written in another way/);
+  // a true sentence in other words: all that the check knows, the nearest first, and what to do. The name of a button has no other words
+  assert.match(said(p('rule knight-colour', 'A knight changes colour with every move.')), /the text has to say “A knight lands on the other colour with every move\.” or “Every jump .*”\n\s+If your sentence is true as well, the check needs the new wording too \(test\/claims\.mjs, test\/claims\/\)\.\n/);
+  assert.doesNotMatch(said(p('label src/content/play.html Computer_level', 'Computer strength')), /If your sentence/);
   // a board has no text of its own: its description is quoted
   assert.match(said('<div class="static-board" data-claim="sq-described" data-fen="6k1/5p2/8/4n3/8/1B6/6K1/4R3 w - - 0 1" aria-label="White king g2, rook f1 and bishop b3, black king g8, knight e5 and pawn f7"></div>'), /line 1: “the description of the board: White king g2, rook f1 .*”\n\s+the description has a rook on f1, but f1 is empty in the picture/);
 });

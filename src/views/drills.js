@@ -20,7 +20,7 @@
 //     tap: 'trusted HTML',  // the same for touch screens (shown instead of how there): tap
 //                           // wording, no keys
 //     tip: 'plain text',    // one-sentence technique tip
-//     wide: true,           // the play area holds a big board
+//     wide: true,           // the play area holds a big board: up to 1179px it has the whole width during a run
 //     disabled: 'text',     // drill not ready: show this text instead of the Start button
 //     idle(api) {},         // the runner opened or returned to its start screen
 //     option(key, value, api) {},  // an option changed (only possible while not running)
@@ -64,6 +64,8 @@
 //   api.wait(ms) → Promise<boolean>   sleep inside the run (false if the run stopped)
 //   api.later(fn, ms)                 setTimeout that is cleared when the run stops
 //   api.feedback(text, kind?)         message in the feedback line, not counted ('good'|'bad'|'')
+//   api.keepFocus()                   call it when the drill has hidden or disabled a button of its own that
+//                                     was pressed: the card takes the focus, if nothing else has it
 //   api.setStatus(text)               small status line under the drill ("Level 3 · 8 moves")
 //   api.board(el, opts) → Board       new Board(el, opts) from src/lib/board.js
 //   api.onKeys(map, opts) → unbind    ui.onKeys, unbound automatically when the run stops
@@ -110,7 +112,7 @@
 // ---------------------------------------------------------------------------------------
 import { DRILLS, STAGES, PUZZLE_SETS } from '../lib/curriculum.js';
 import { Board } from '../lib/board.js';
-import { $, $$, esc, h, Timer, onKeys, fmtClock, reducedMotion, toast } from '../lib/ui.js';
+import { $, $$, esc, h, Timer, onKeys, fmtClock, reducedMotion, toast, anew } from '../lib/ui.js';
 import { goTag, linkAttrs, onSite } from '../lib/links.js';
 
 // The drill modules this page can run, by id: all of them in the app (main.js, from
@@ -146,7 +148,7 @@ export function init(c) {
     start: $('#dr-start'), startWhat: $('#dr-start-what'), startSub: $('#dr-start-sub'), startNote: $('#dr-start-note'),
     go: $('#dr-go'), play: $('#dr-play'), mounts: $('#dr-mounts'), dock: $('#dr-dock'),
     feedback: $('#dr-feedback'), status: $('#dr-status'), contRow: $('#dr-continue-row'), cont: $('#dr-continue'),
-    end: $('#dr-end'),
+    end: $('#dr-end'), live: $('#dr-live'),
   };
   if (E.picker) E.stages.addEventListener('click', e => {
     const b = e.target.closest('[data-drill]');
@@ -186,10 +188,18 @@ function bindRunner() {
     if (a && visible && current && location.hash === '#drills') { e.preventDefault(); showPicker(); }
   });
   // a resized window (a turned phone, a site header that wraps) leaves other room for boards
+  let wide = window.innerWidth, turned = false;
   window.addEventListener?.('resize', () => {
-    if (!visible || !isRunning() || fitQueued) return;
+    if (window.innerWidth !== wide) { wide = window.innerWidth; turned = true; }
+    if (!visible || !isRunning()) { turned = false; return; }
+    if (fitQueued) return;
     fitQueued = true;
-    nextFrame(() => { fitQueued = false; fitRun(); });
+    nextFrame(() => {
+      fitQueued = false;
+      fitRun();
+      if (turned && isRunning() && E.contRow.hidden) alignCard();   // a turned phone: the task is at the top of the screen again
+      turned = false;
+    });
   });
   speech.onAvailability?.(() => { if (visible && current && !isRunning()) renderOptions(); });
   speech.ready?.then?.(() => { if (visible && current && !isRunning()) renderOptions(); });
@@ -467,8 +477,7 @@ function startRun() {
     held: null,    // the "Correct." of a timed drill while it outlasts api.feedback('')
   };
   setState('running');
-  E.feedback.className = 'feedback dr-feedback';
-  E.feedback.textContent = '';
+  showFeedback('', '', '');
   E.status.textContent = '';
   E.contRow.hidden = true;
   E.hudScore.hidden = meta.kind === 'level';
@@ -490,12 +499,16 @@ function startRun() {
   }
   if (run !== r || !isRunning()) return;   // the drill ended the run inside start()
   run.timer?.start();
-  // The button that was pressed is gone. Unless the drill has put the focus somewhere, the card takes it:
-  // a screen reader goes on from there, and Tab leads to the answers.
-  const at = document.activeElement;
-  if (!at || at === document.body || !at.getClientRects().length || at.closest('.dr-info, .dr-startscreen, .dr-endscreen')) E.card.focus({ preventScroll: true });
+  keepFocus();
   fitRun();
   alignCard();
+}
+
+// The button that was pressed is gone (Start, Continue, one of the drill's own). Unless the drill has put
+// the focus somewhere, the card takes it: a screen reader goes on from there, and Tab leads to the answers.
+function keepFocus() {
+  const at = document.activeElement;
+  if (!at || at === document.body || !at.getClientRects().length || at.closest('.dr-info, .dr-startscreen, .dr-endscreen')) E.card.focus({ preventScroll: true });
 }
 
 function tick(left) {
@@ -531,6 +544,7 @@ function stopRun(state) {
   r.cont = null;
   r.busy = 0;
   E.contRow.hidden = true;
+  E.live.textContent = '';   // the line it repeats goes off the screen
   E.time.classList.remove('low');
   try { D[r.id].mod.stop(); } catch (e) { console.error(e); }
   speech.stopSpeaking();
@@ -557,6 +571,7 @@ function abortRun(silent) {
     setState('idle');
     if (run.saved) renderBest();
     E.go.focus({ preventScroll: true });
+    reveal([E.go]);   // on a phone held sideways it can lie below the screen
   }
 }
 
@@ -566,7 +581,7 @@ function showEnd(rec) {
   const title = m.kind === 'timed' ? 'Time’s up' : m.kind === 'count' ? 'Run complete'
     : score > 0 ? `Level ${score} passed` : 'No level passed yet';
   const unit = m.kind === 'timed' ? `correct in ${m.seconds} seconds` : m.kind === 'count' ? `correct out of ${m.questions}`
-    : `${score ? 'level' : 'levels'} passed, of ${m.levels}`;
+    : `of ${m.levels} levels`;
   const gap = m.target - score;
   let verdict;
   if (!rec) verdict = 'No answers this time, so the run was not saved.';
@@ -646,6 +661,7 @@ function waitContinue(label = 'Continue', show = null) {
     r.cont = () => {
       r.cont = null;
       E.contRow.hidden = true;
+      keepFocus();
       alignCard();   // the next question appears where the last one did, not under the bars
       done(true);
     };
@@ -657,11 +673,14 @@ function waitContinue(label = 'Continue', show = null) {
   });
 }
 
+// The line under the drill. Screen readers get it from #dr-live, in one piece: its first word is bold, and the parts of
+// a line are read in any order.
 function showFeedback(kind, lead, text) {
   E.feedback.className = 'feedback dr-feedback' + (kind ? ' ' + kind : '');
   E.feedback.replaceChildren();
   if (lead) { const b = document.createElement('strong'); b.textContent = lead; E.feedback.append(b); }
   if (text) E.feedback.append((lead ? ' ' : '') + text);
+  E.live.textContent = anew(E.live, [lead, text].filter(Boolean).join(' '));
 }
 
 function speakNow(text) {
@@ -815,6 +834,7 @@ function makeApi(d) {
       }
       showFeedback(kind, '', text);
     },
+    keepFocus() { if (runningFor(id)) keepFocus(); },
     setStatus(text) { if (current === id) E.status.textContent = text || ''; },
     board(el, opts) { return new Board(el, opts); },
     onKeys(map, opts) {
@@ -872,7 +892,7 @@ function makeChoices(d, el, defs, onPick) {
   }
   el.append(wrap);
   const map = {};
-  for (const def of defs) for (const key of def.keys || []) map[key] = () => fire(def.value);
+  for (const def of defs) for (const key of def.keys || []) map[key] = e => { if (!e.repeat) fire(def.value); };   // a held key answers one question
   d.keymaps.push([map, {}]);
   return {
     el: wrap,
@@ -937,7 +957,7 @@ function makeSquareEntry(d, el, { onSquare, label = 'Your answer' } = {}) {
     if (b.dataset.k === 'clear') clear(); else press(b.dataset.k);
   });
   const map = { Backspace: back, Delete: clear };
-  for (const c of 'abcdefgh12345678') map[c] = () => press(c);
+  for (const c of 'abcdefgh12345678') map[c] = e => { if (!e.repeat) press(c); };
   d.keymaps.push([map, {}]);
   render();
   return {

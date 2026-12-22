@@ -3,7 +3,7 @@
 // Optionally the board is shown after each answer as a teaching aid. 12 questions.
 import { lineOfSightQ } from './gen.js';
 
-let api, wrapEl, whiteEl, blackEl, moveEl, questionEl, choices, board, boardWrap, q = null, recentTypes = [];
+let api, wrapEl, whiteEl, blackEl, moveEl, questionEl, liveEl, choices, board, boardWrap, q = null, recentTypes = [];
 
 function ask() {
   // Avoid three questions of the same kind in a row.
@@ -19,6 +19,7 @@ function ask() {
   blackEl.textContent = q.words.black;
   moveEl.textContent = q.words.toMove;
   questionEl.textContent = q.text;
+  liveEl.textContent = `${q.words.text} ${q.text}`;   // in one piece: lines that change together are read in any order
   api.feedback('');
   hideBoard();
   api.say(`${q.words.text} ${q.text}`);
@@ -72,12 +73,13 @@ export default {
   mount(el, a) {
     api = a;
     el.innerHTML = `<div class="dr-q dr-los">
-      <div class="dr-los-pos" aria-live="polite">
+      <div class="dr-los-pos">
         <p id="dr-los-white"></p>
         <p id="dr-los-black"></p>
         <p class="dr-los-move" id="dr-los-move"></p>
       </div>
       <p class="dr-los-q" id="dr-los-q"></p>
+      <p class="visually-hidden" id="dr-los-live" aria-live="polite"></p>
       <div class="dr-los-answers"></div>
       <div class="dr-dockspot"></div>
       <div class="dr-los-board" id="dr-los-board" data-fit></div>
@@ -87,6 +89,7 @@ export default {
     blackEl = el.querySelector('#dr-los-black');
     moveEl = el.querySelector('#dr-los-move');
     questionEl = el.querySelector('#dr-los-q');
+    liveEl = el.querySelector('#dr-los-live');
     choices = api.choices(el.querySelector('.dr-los-answers'), [
       { value: true, label: 'Yes', hint: 'Y', keys: ['y', 'ArrowLeft'] },
       { value: false, label: 'No', hint: 'N', keys: ['n', 'ArrowRight'] },

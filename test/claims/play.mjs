@@ -935,7 +935,8 @@ export default ({
         const q = L.quizQuestion(fen, side, { rng: () => i / 20 });
         assert.match(q.text, /^Where is (your|one of your) /); for (const sq of q.squares) assert.equal(new Chess(fen).get(sq).color, side);
       }
-      ctx.contains(`Leave “Board check every 10 moves” on: from “${BLIND_LEVELS[2].name}” upwards the app then asks where one of your pieces stands`);
+      ctx.says(`Leave “Board check every 10 moves” on: from “${BLIND_LEVELS[2].name}” upwards the app then asks where one of your pieces stands`,
+        `In a game at “${BLIND_LEVELS[2].name}” or harder, the app also stops every ten moves and asks you where one of your pieces stands, unless you switch “Board check every 10 moves” off before you start`);
     },
     // how long Peek shows the board
     'pl-peek'(ctx, seconds) { assert.equal(+/const PEEK_MS = (\d+);/.exec(PLAY_JS())[1] / 1000, +seconds); ctx.contains(`Peek shows the board for ${seconds} seconds`); },

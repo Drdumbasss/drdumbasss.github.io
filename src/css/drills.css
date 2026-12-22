@@ -83,10 +83,20 @@
   #v-drills .dr-runner[data-state=running] .dr-back{margin-bottom:2px}
 }
 
+/* The drills with a big board (is-wide), where the text beside the card leaves it no room for the clock, the pieces
+   or the keys next to the board (a tablet held sideways): during a run the card has the whole width. */
+@media(min-width:960px) and (max-width:1179px){
+  #v-drills .dr-runner.is-wide[data-state=running] .dr-run{grid-template-columns:minmax(0,1fr);gap:10px}
+  #v-drills .dr-runner.is-wide[data-state=running] .dr-info{position:static}
+  #v-drills .dr-runner.is-wide[data-state=running] :is(.dr-more,.dr-kicker){display:none}
+  #v-drills .dr-runner.is-wide[data-state=running] .dr-title{font-size:24px;margin-bottom:0}
+}
+
 #v-drills .dr-card{--dr-pad:clamp(14px,2.4vw,28px);background:var(--panel);border-radius:18px;padding:var(--dr-pad);min-width:0}
-/* During a run the script places the page (alignCard). The browser's own anchoring would move it when a
-   line below the task goes, such as “Preparing the position…”. */
-html:has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
+/* During a run the script places the page (alignCard, reveal). The browser's own anchoring would move it when
+   the card grows or a line below the task goes: it holds on to something further down. Chromium asks the
+   body, not the root element. */
+:is(html,body):has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
 /* phones, also held sideways: score, clock and Stop stay in view while the page scrolls. A run
    starts with the card at the top of the screen (drills.js startRun); it is at least a screen
    tall, so the page can always scroll that far. */
@@ -97,7 +107,7 @@ html:has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
   #v-drills .dr-runner[data-state=running] .dr-bar{margin-bottom:14px}
 }
 #v-drills .dr-hud{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-bottom:10px}
-#v-drills .dr-hud p{margin:0}
+#v-drills .dr-hud p{margin:0;max-width:none}
 #v-drills .dr-hud-score{display:flex;align-items:baseline;gap:6px}
 #v-drills .dr-hud-score b{font:800 32px/1 var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
 #v-drills .dr-hud-score span{font-size:14px;font-weight:600;color:var(--ink-2)}
@@ -169,17 +179,18 @@ html:has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
 #v-drills .dr-entry-show.bad .dr-slot{border-color:var(--bad);color:var(--accent-text)}
 /* the files on one row, the ranks on the next. Touch screens where 8 keys of 44px do not fit
    in the card: the keypad spans the screen (1px apart, the keys are 44px wide from 359px up);
-   narrower than that, four keys to a row */
+   narrower than that, four keys to a row, except on low screens (320x568), where the second pair of
+   rows would lie below the screen: there the keys are 39px wide */
 #v-drills .dr-keypad{display:grid;gap:6px;width:100%;max-width:540px}
 #v-drills .dr-keyrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-@media(pointer:coarse) and (min-width:359px){
+@media(pointer:coarse) and (min-width:359px),(pointer:coarse) and (max-height:667px){
   @container (max-width:393px){
     #v-drills .dr-keypad{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);gap:1px}
     #v-drills .dr-keyrow{gap:1px}
     #v-drills .dr-key{border-radius:6px}
   }
 }
-@media(pointer:coarse) and (max-width:358px){#v-drills .dr-keyrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(pointer:coarse) and (max-width:358px) and (min-height:668px){#v-drills .dr-keyrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #v-drills .dr-key{appearance:none;min-width:0;min-height:46px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);font:700 20px/1 var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #v-drills .dr-key:hover{border-color:var(--ink)}
 #v-drills .dr-key:active{background:var(--panel-2)}
@@ -226,14 +237,26 @@ html:has(#v-drills .dr-runner[data-state=running]){overflow-anchor:none}
     #v-drills .dr-ns .dr-key{min-height:44px}
   }
 }
-/* a phone held sideways: a low score bar, questions on one line where they fit, and in Name the square
-   the letters and the numbers in one row each, so that both rows of keys stay in view */
+/* a phone held sideways: a low score bar, and questions on one line where they fit */
 @media(min-width:560px) and (max-height:479px){
   #v-drills .dr-runner[data-state=running] .dr-top{padding-top:4px}
   #v-drills .dr-runner[data-state=running] .dr-hud{margin-bottom:4px}
+  #v-drills .dr-runner[data-state=running] .dr-bar{margin-bottom:8px}
+  #v-drills .dr-slot{height:44px}
   #v-drills .dr-q-plain .dr-prompt.md{max-width:none}
-  @container (min-width:570px){
-    #v-drills .dr-ns>.dr-boardbox{width:min(100cqi - 400px,max(180px,100vh - var(--dr-other,216px)));width:min(100cqi - 400px,max(180px,100svh - var(--dr-other,216px)))}
+}
+/* the smaller ones (568 to 740px wide): a big board and its keys or pieces need the whole width to stand side by side,
+   so the card reaches the edges of the screen */
+@media(min-width:560px) and (max-width:759px) and (max-height:479px){
+  #v-drills .dr-runner.is-wide[data-state=running] .dr-card{margin-inline:calc(-1 * max(16px,4vw))}
+}
+/* phones held sideways and other low windows: in Name the square the letters and the numbers in one row each (keys of
+   44px beside the board), so that both rows and the feedback stay in view. Narrower windows that are higher have room
+   for four rows of keys beside a board twice as big. */
+@media(min-width:760px) and (max-height:529px),(min-width:560px) and (max-height:439px){
+  @container (min-width:530px){
+    #v-drills .dr-ns{column-gap:16px}
+    #v-drills .dr-ns>.dr-boardbox{width:min(100cqi - 396px,max(180px,100vh - var(--dr-other,216px)));width:min(100cqi - 396px,max(180px,100svh - var(--dr-other,216px)))}
     #v-drills .dr-ns .dr-keyrow{grid-template-columns:repeat(8,minmax(0,1fr))}
   }
 }

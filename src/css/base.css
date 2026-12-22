@@ -57,7 +57,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 .muted{color:var(--ink-2)}
 .small{font-size:14px}
 .accent{color:var(--accent-text)}
-.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.visually-hidden{overflow-anchor:none;position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== Page frame ===== */
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left,0px))}
@@ -122,8 +122,8 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .btn.good{border-color:var(--good);background:var(--good);color:var(--good-ink)}
 .btn.bad{border-color:var(--bad);background:var(--bad);color:var(--accent-ink)}
-/* Unavailable: disabled, or aria-disabled where a button must keep the focus (Play's review
-   buttons). A quiet look, never opacity, which would also fade the focus ring; no hover. A pressed
+/* Unavailable: disabled, or aria-disabled where a button must keep the focus (setOff in ui.js).
+   A quiet look, never opacity, which would also fade the focus ring; no hover. A pressed
    button keeps its pressed look. Forced colours: GrayText (below). */
 .btn:is([disabled],[aria-disabled=true]){cursor:not-allowed}
 .btn:is([disabled],[aria-disabled=true]):not([aria-pressed=true]){color:var(--ink-2);border-color:var(--line);background:transparent;filter:none}
@@ -173,21 +173,25 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--
      board, so 8cqw is 1% of the board width (11px on a 330px board, 13.5px on a 580px board). They sit
      on a patch of their own square's colour (unseen on a plain square) inside the 4px ring of .m-hint.
    - Labels (setLabels) are text in the square's coordinate colour; on a filled mark, or when the board
-     has arrows, they get a badge in the page colour. They are drawn above the arrows, below the veil.
+     has arrows, they get a badge in the page colour. They are drawn above the arrows, below the veil. They
+     grow with the text size only up to 45% of the square, so that the mark can be seen around them.
    Marks tell squares apart by more than hue: a mark that alone shows where to look (the square to
    name, the selected piece, the cursor, the right answer) has an inset ring in --ink, 3:1 or more
    against both square colours in both themes; a wrong answer's ring is dashed, so right and wrong
-   differ without colour. No ring reaches further in than 4px, where the coordinates begin. */
+   differ without colour. No ring reaches further in than 4px, where the coordinates begin. The two for right
+   and wrong, which stand around a label, are thinner on squares under 30px, or they would hide the colour there. */
 .co{position:absolute;z-index:2;padding:1px 2px;border-radius:3px;font:700 clamp(10PX,7.7PX + 8cqw,14PX)/1 var(--font);pointer-events:none}
 .co.rk{top:max(4%,4px);left:max(5%,4px)}
 .co.fl{bottom:max(4%,4px);right:max(6%,4px)}
+/* on squares under 30px a coordinate would cover the middle of the piece on its square */
+@container (max-width:29.9px){.sq:has(.pc) .co{display:none}}
 .sq.l .co{color:var(--co-l);background:var(--sq-l)}
 .sq.d .co{color:var(--co-d);background:var(--sq-d)}
 .dot{position:relative;z-index:1;width:46%;height:46%;border-radius:50%}
 .dot.w{background:#fff;box-shadow:inset 0 0 0 2px #1a1a1a}
 .dot.b{background:#151515;box-shadow:inset 0 0 0 2px #151515}
 .dot.g{background:var(--ink-2);opacity:.85}
-.lbl{position:relative;z-index:5;padding:.05em .22em .08em;border-radius:.28em;font:800 clamp(14px,26cqw,30px)/1 var(--display)}
+.lbl{position:relative;z-index:5;padding:.05em .22em .08em;border-radius:.28em;font:800 clamp(8PX,max(26cqw,min(45cqw,14px)),30PX)/1 var(--display)}
 .sq.l .lbl{color:var(--co-l)}
 .sq.d .lbl{color:var(--co-d)}
 .sq:is(.m-last,.m-sel,.m-target,.m-focus,.m-good,.m-bad,.m-check,.m-path) .lbl,.board.arrowed .lbl{color:var(--ink);background:var(--bg)}
@@ -196,8 +200,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--
 .sq.m-hint::after{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--accent)}
 .sq.m-target::after{background:radial-gradient(circle,rgba(20,20,20,.35) 0 17%,transparent 19%)}
 .sq.m-focus::after{background:color-mix(in srgb,var(--accent) 90%,transparent);box-shadow:inset 0 0 0 3px var(--ink)}
-.sq.m-good::after{background:rgba(19,150,70,.55);box-shadow:inset 0 0 0 3px var(--ink)}
-.sq.m-bad::after{background:rgba(217,43,32,.6);outline:3px dashed var(--ink);outline-offset:-3px}
+.sq.m-good::after{background:rgba(19,150,70,.55);box-shadow:inset 0 0 0 clamp(2px,10cqw,3px) var(--ink)}
+.sq.m-bad::after{background:rgba(217,43,32,.6);outline:clamp(2px,10cqw,3px) dashed var(--ink);outline-offset:clamp(-3px,-10cqw,-2px)}
 .sq.m-check::after{background:radial-gradient(circle,rgba(255,40,30,.85) 0 30%,rgba(255,40,30,0) 72%)}
 .sq.m-path::after{background:rgba(20,20,20,.16)}
 .board-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}

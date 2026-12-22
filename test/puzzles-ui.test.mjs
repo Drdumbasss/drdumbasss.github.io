@@ -823,15 +823,23 @@ test('puzzles.js: voice moves are read like Play’s, and every refusal of one i
   assert.match(play, /if \(res\.code === 'illegal'\) \{ g\.counters\.illegal\+\+;/);
 });
 
+test('puzzles.js and puzzles.css agree on when everything stands in one column', () => {
+  const read = f => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\s/g, '');
+  const [, query] = read('views/puzzles.js').match(/narrow=matchMedia\('([^']+)'\)/);
+  assert.ok(read('css/puzzles.css').includes(`@media${query}{`), query);
+});
+
 test('puzzles.js: a republish keeps the moves of the puzzle being solved, if they still fit it, and takes no focus (RT-04)', () => {
   const src = fs.readFileSync(new URL('../src/views/puzzles.js', import.meta.url), 'utf8');
   // the snapshot: both sides' moves in order, and what decides how the puzzle counts
-  assert.match(src, /phase: 'solve', played: c\.solver\.played\.map\(x => x\.san\), wrong: c\.wrong, aids: \{ \.\.\.c\.aids \}/);
+  // (also while the moves that lead to the puzzle are replayed)
+  assert.match(src, /if \(c && !isOver\(c\)\) \{\s*Object\.assign\(out, \{ phase: c\.phase, played: c\.solver\.played\.map\(x => x\.san\), wrong: c\.wrong, aids: \{ \.\.\.c\.aids \}/);
   // restore() no longer waits for the address to name the view (main.js puts it back, but the host
   // may not let it), and takes no focus until the learner presses a key or touches the page
   const restore = src.slice(src.indexOf('export function restore('), src.indexOf('let quiet'));
   assert.doesNotMatch(restore, /location\.hash/);
   assert.match(restore, /export function restore\(state\) \{\s*if \(!state \|\| typeof state !== 'object'\) return;\s*hush\(\);/);
+  assert.match(src, /quiet = true;\s*atFirstTouch\(\(\) => \{ quiet = false; \}\);/);
   assert.match(src, /cur\.busy \|\| quiet\) return;/);
   assert.match(src, /else if \(!coarse\(\) && !quiet\) E\.lStart\.focus/);
   assert.match(src, /if \(item && !quiet\) item\.focus/);

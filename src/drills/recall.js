@@ -318,7 +318,7 @@ function toBuild() {
   E.input.disabled = false;
   // Typing anywhere goes into the placement box (not on touch screens: no keyboard pop-up).
   bindKeys({ typing: e => { if (/^[a-hA-H1-8KQRBNPkqrbnp]$/.test(e.key) && E.root.dataset.phase === 'build') E.input.focus({ preventScroll: true }); } });
-  if (fine()) E.input.focus({ preventScroll: true });
+  if (fine()) E.input.focus({ preventScroll: true }); else api.keepFocus();
 }
 
 function renderPlaced() {

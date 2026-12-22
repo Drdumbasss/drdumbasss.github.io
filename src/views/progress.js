@@ -129,7 +129,8 @@ async function copy() {
   }
 }
 
-// The import error under the backup field (role=alert), '' to clear it: it stays until the text changes or a merge works.
+// The import error under the backup field, '' to clear it: it stays until the text changes or a merge works. A screen
+// reader hears it once, from the toast; after that it is the description of the field.
 function importError(msg) {
   const el = $('#pg-import-error'), field = $('#pg-import-text');
   if (el.textContent !== msg) el.textContent = msg;

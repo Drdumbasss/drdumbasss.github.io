@@ -1,7 +1,10 @@
 // Claims of single sentences of the guide (src/content/learn.html), and of what the site says about it: all named
 // gd-…. The format is described at the end of ../claims.mjs. Each type works out the facts of its sentence and
 // then asks for the whole sentence.
-export default ({ assert, S, Chess, L, sourceText, marksOf, arrowsOf, colorOf, kingOf, nameOn, listOf, lastMoveOf, numberWord, loneMoves, squaresOn, delta, BISHOP_REACH, KNIGHT_ADJ, CORNERS, parseMove, numbered, closest, one, textOf, STAGES, BLIND_LEVELS, NAME }) => {
+import { itemStatus } from '../../src/lib/progress-model.js';
+import { moveWords } from '../../src/drills/move-memory.js';
+
+export default ({ assert, S, Chess, L, sourceText, marksOf, arrowsOf, colorOf, kingOf, nameOn, listOf, lastMoveOf, numberWord, loneMoves, squaresOn, delta, BISHOP_REACH, KNIGHT_ADJ, CORNERS, parseMove, numbered, closest, one, textOf, STAGES, BLIND_LEVELS, DRILLS, NAME, sanToWords }) => {
   const START = new Chess();
   const nextTo = sq => S.kingMoves(sq);
   const wholeDiagonal = (a, b) => assert.ok(BISHOP_REACH[a].has(b) && S.DIAGONAL_DIRS.some(d => S.rayEnd(a, d) === b) && S.DIAGONAL_DIRS.some(d => S.rayEnd(b, d) === a), `${a}–${b} is not a diagonal from end to end`);
@@ -212,7 +215,7 @@ export default ({ assert, S, Chess, L, sourceText, marksOf, arrowsOf, colorOf, k
           assert.equal(n, rule + (late ? 2 : 0), `${x} ${y}`);
         }
         assert.deepEqual([S.knightDistance(a, b), S.knightDistance(c, d)], [4, 5]); assert.deepEqual([delta(a, b).join(), delta(c, d).map(Math.abs).join()], ['4,4', '7,0']);
-        ctx.whole(`4 for squares four steps apart on a diagonal, like ${a} and ${b}, and 5 for squares of different colours that are seven files or seven ranks apart, or six and five, like ${c} and ${d}.`);
+        ctx.whole(`The exceptions take two moves more: 4 for squares four steps apart on a diagonal, like ${a} and ${b}, and 5 for squares of different colours that are seven files or seven ranks apart, or six and five, like ${c} and ${d}.`);
       },
       'gd-knight-squares'(ctx, a, b) {
         assert.deepEqual(START.findPiece({ type: 'n', color: 'w' }).sort(), [a, b]); assert.ok(a[0] < 'e' && b[0] >= 'e');
@@ -258,8 +261,19 @@ export default ({ assert, S, Chess, L, sourceText, marksOf, arrowsOf, colorOf, k
         ctx.contains(`Two bishops on crossing diagonals mate a king boxed in by its own pieces, often after it castled queenside: here the king on ${king}, hemmed in by its rook on ${rook} and knight on ${knight}. The bishop on ${bishop} checks along ${between}, and the one on ${other} covers ${listOf(rest.sort())}.`);
       },
 
+      // which moves the app reads with the word “pawn”: a game says “e4”, the drill Follow the moves “Pawn e4”
+      'gd-pawn-word'(ctx) {
+        assert.equal(sanToWords('e4'), 'e4'); assert.equal(moveWords('e4'), 'Pawn e4');
+        ctx.contains(`The drill ${DRILLS['move-memory'].name} also says “pawn” before the move of a pawn`);
+      },
+      // an ending that is won counts, however much of the board was to be seen
+      'gd-win-any'(ctx, id) {
+        for (const { id: blind, name } of BLIND_LEVELS) assert.ok(itemStatus({ games: () => [{ kind: 'endgame', id, blind, result: 'win' }] }, ['endgame', id]).done, `a win at “${name}” does not count`);
+        ctx.contains('The app counts a win at any setting');
+      },
+
       // --- on other pages
-      // how much time the plan of the guide asks for: “15 to 25 minutes”, “five or six days a week”, “four weeks”
+      // how much time the plan of the guide asks for: “20 to 25 minutes”, “five or six days a week”, “four weeks”
       'gd-plan'(ctx, what) {
         const found = /Practise (\S+ or \S+ days a week), (\d+ to \d+ minutes) at a time/.exec(sourceText('src/content/learn.html'));
         assert.ok(found, 'the plan in the guide does not say how often to practise');

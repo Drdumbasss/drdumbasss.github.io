@@ -305,6 +305,13 @@ test('savedPref: what is stored now, by whichever tab; prefs keeps this page’s
   assert.deepEqual(s1.savedPref('play.current'), { sans: ['e4'] });
   s2.setPref('play.current', null);
   assert.equal(s1.savedPref('play.current'), null);
+  // the site's data are cleared while two pages are open: what a page saves next brings its settings back, but not its
+  // copy of the unfinished game, which another tab may have gone on with
+  s2.setPref('play.current', { sans: ['e4'] });
+  b.map.clear(); s2.setPref('play.level', 6);
+  assert.deepEqual([s1.savedPref('play.level'), s1.savedPref('play.current')], [6, undefined]);
+  s2.setPref('play.current', { sans: ['e4', 'e5'] });
+  assert.deepEqual(s1.savedPref('play.current'), { sans: ['e4', 'e5'] });
   // where nothing can be stored it never changes, so a page can compare it with what it saw before
   for (const storage of ['throws', undefined]) {
     const s = await open({ storage, win: b.tab().win });

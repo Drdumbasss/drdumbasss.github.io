@@ -83,7 +83,7 @@
       <div class="board-col play-left" id="play-left">
         <div id="play-board" class="play-board"></div>
         <div id="play-review" class="play-review" hidden>
-          <div class="row play-review-btns" role="group" aria-label="Review the game">
+          <div class="row play-review-btns" role="group" aria-label="Review the game" data-held>
             <button type="button" class="btn" id="play-rv-start">Start</button>
             <button type="button" class="btn" id="play-rv-back">Back</button>
             <button type="button" class="btn" id="play-rv-next">Next</button>
@@ -107,11 +107,10 @@
           </div>
         </section>
 
-        <div id="play-last" class="play-last" aria-live="polite">
+        <div id="play-last" class="play-last">
           <p class="play-last-label" id="play-last-label"></p>
           <p class="play-last-san" id="play-last-san"></p>
           <p class="play-last-words" id="play-last-words"></p>
-          <p class="visually-hidden" id="play-last-check"></p>
           <button type="button" class="btn ghost play-repeat" id="play-repeat" hidden>Say it again</button>
         </div>
 
@@ -172,4 +171,5 @@
       </div>
     </div>
   </div>
+  <p class="visually-hidden" id="play-live" aria-live="polite"></p>
 </div>

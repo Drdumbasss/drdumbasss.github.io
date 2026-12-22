@@ -19,7 +19,8 @@ import { lowerLightDark } from '../site/lib/assets.mjs';
 import { textInRem } from '../tools/parts.mjs';
 import { relativeLinks } from '../site/lib/links.mjs';
 import { serve } from '../tools/serve.mjs';
-import { DRILLS, PUZZLE_SETS, ENDGAMES } from '../src/lib/curriculum.js';
+import { DRILLS, PUZZLE_SETS, ENDGAMES, STAGES, BLIND_LEVELS } from '../src/lib/curriculum.js';
+import { LEVELS } from '../src/lib/engine.js';
 import { DRILL_SLUGS, PUZZLE_SLUGS, ENDGAME_SLUGS, CHAPTER_SLUGS, pathOf } from '../src/lib/routes.js';
 import { SECTIONS } from '../src/views/learn.js';
 import DRILL_MODULES from '../src/drills/index.js';
@@ -58,8 +59,8 @@ test('titles, descriptions, headings and addresses are there, fit and differ', (
   }
   for (const p of EVERY) {
     if (p !== NOT_FOUND) assert.match(p.path, /^(([a-z0-9]+-)*[a-z0-9]+\/)*$/, p.path);
-    assert.ok(p.title.length >= 15 && p.title.length <= 60, `${p.path}: title of ${p.title.length} characters`);
-    if (!p.noindex) assert.ok(p.description.length >= 100 && p.description.length <= 160, `${p.path}: description of ${p.description.length} characters`);
+    assert.ok(p.title.length >= 15 && p.title.length <= 60, `${p.path}: the title has ${p.title.length} characters; it may have 15 to 60`);
+    if (!p.noindex) assert.ok(p.description.length >= 100 && p.description.length <= 160, `${p.path}: the description has ${p.description.length} characters; it may have 100 to 160`);
     assert.ok(p.h1 && p.name, p.path);
     if (p.path && !p.noindex) assert.ok(p.summary?.length > 20, `${p.path}: summary`);
     for (const field of ['title', 'description', 'h1', 'lede', 'name', 'summary']) if (p[field]) checkPlain({ children: [{ text: p[field] }] }, p[field]);
@@ -68,7 +69,7 @@ test('titles, descriptions, headings and addresses are there, fit and differ', (
   }
 });
 
-test('descriptions give the real numbers', () => {
+test('titles, descriptions and introductions give the real numbers', () => {
   const says = (page, n, what) => assert.ok(hasToken(page.description, String(n)) || hasToken(page.description, numberWord(n) ?? '#'), `${page.path}: the description does not say ${n} ${what}`);
   for (const p of PAGES) {
     if (p.type === 'drill') {
@@ -78,6 +79,26 @@ test('descriptions give the real numbers', () => {
       if (d.kind === 'level') says(p, d.levels, 'levels');
     }
   }
+  // the course, the plan, the puzzles and the games against the computer, where their own page counts them
+  const guide = read('src/content/learn.html'), valueOf = new Map(Array.from({ length: 100 }, (_, i) => [[String(i), i], [numberWord(i), i]]).flat());
+  for (const [at, what, n] of [
+    ['learn/course/', 'stages', STAGES.length], ['learn/training-plan/', 'weeks', guide.match(/\bWeek \d+\b/g).length], ['puzzles/', 'sets', keys(PUZZLE_SETS).length],
+    ['play/', 'levels of blindness', BLIND_LEVELS.length], ['play/', 'levels of strength', LEVELS.length],
+  ]) for (const f of ['title', 'h1', 'description', 'lede', 'summary']) {   // “six stages”, “a four-week plan”
+    for (const [, said] of (byPath.get(at)[f] ?? '').toLowerCase().matchAll(new RegExp(`([^\\s-]+)[\\s-]${what.replace(/s$/, 's?')}\\b`, 'g'))) {
+      if (valueOf.has(said)) assert.equal(valueOf.get(said), n, `${at}: the ${f} says “${said} ${what}”, but there are ${n}`);
+    }
+  }
+  const plan = byPath.get('learn/training-plan/'), often = /Practise (\S+ or \S+ days) a week, (\d+ to \d+ minutes) at a time/.exec(guide);
+  assert.ok(often, 'src/content/learn.html: the plan does not say how often to practise and for how long');
+  for (const words of often.slice(1)) assert.ok(plan.description.includes(words), `${plan.path}: the plan says “${words}”, the description does not`);
+  // no program can work these out: they stand here as they were compared with docs/research-notes.md
+  const history = byPath.get('learn/history-and-records/');
+  for (const [f, words] of Object.entries({
+    description: 'The official record is 48 blindfold games at once, by Timur Gareyev in 2016. The great exhibitions from Philidor in 1783 to today',
+    lede: 'The official world record is 48 blindfold games at once, played by Timur Gareyev in Las Vegas in December 2016.',
+    summary: 'From three boards in 1783 to 49 in 2026',
+  })) assert.ok(history[f].includes(words), `${history.path}: the ${f} does not say “${words}”. If the new sentence agrees with docs/research-notes.md, change it in test/site.test.mjs too`);
 });
 
 // ------------------------------------------------------------------------------ the texts
@@ -135,7 +156,7 @@ for (const page of EVERY.filter(p => p.text)) {
     none(firstPerson(doc), 'these texts never say I or we (who runs the site stands in site/config.json)');
     checkPlain(doc, html);
     const words = textOf(doc).split(' ').length, [lo, hi] = LENGTH[page.type];
-    assert.ok(words >= lo && words <= hi, `${words} words, expected ${lo} to ${hi}`);
+    assert.ok(words >= lo && words <= hi, `this text has ${words} words; a page of this kind has ${lo} to ${hi} (LENGTH in test/site.test.mjs)`);
 
     // questions: h3 with an answer, inside data-faq
     for (const f of all(doc, n => 'data-faq' in n.attrs)) {
@@ -145,6 +166,11 @@ for (const page of EVERY.filter(p => p.text)) {
     }
   });
 }
+
+test('README.md tells the owner the same limits', () => {
+  assert.equal(LENGTH.drill[1], LENGTH.set[1]);
+  assert.ok(read('README.md').includes(`more than ${LENGTH.set[1]} words below a drill or a puzzle set, ${LENGTH.endgame[1]} below an ending or ${LENGTH.play[1]} on Play blind`));
+});
 
 test('every text belongs to a page', () => {
   const files = fs.readdirSync(path.join(ROOT, 'site/text'), { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('.html'));
@@ -398,6 +424,11 @@ test('text follows the size set in the browser; the coordinates on a board stay 
     for (const [, decl] of String(data).matchAll(/[{;]font(?:-size)?:([^;}]+)/g)) { n++; assert.ok(!/\dpx/.test(decl), `${f}: ${decl}`); }
   }
   assert.ok(n > 100, `${n} sizes`);
+  // a label on a square leaves the colour around it in view, however large the text
+  const label = /\n\.lbl\{[^}]*\bfont:\d+ (.+?)\/1 /.exec(textInRem(read('src/css/base.css')))[1];
+  const size = (square, text) => new Function('min', 'max', 'clamp', `return ${label.replace(/([\d.]+)(PX|rem|cqw)/g, (m, n, unit) => n * { PX: 1, rem: text, cqw: square / 100 }[unit])}`)(Math.min, Math.max, (lo, x, hi) => Math.min(hi, Math.max(lo, x)));
+  for (const text of [16, 24, 32]) for (const square of [18, 22.5, 30, 45, 60]) assert.ok(size(square, text) <= square * .451, `a label of ${size(square, text)} px on a square of ${square} px`);
+  assert.ok(size(60, 24) > size(60, 16), 'where there is room it follows the text too');
 });
 
 test('light-dark() becomes the light value and a rule for dark screens', () => {

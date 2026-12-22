@@ -305,11 +305,12 @@ export const store = {
     this._adopt(theirs, false);
   },
 
-  // Only this preference is written: another tab may have saved others since this page loaded.
+  // Only this preference is written: another tab may have saved others since this page loaded. Where the site's data
+  // have been cleared, this page's own come back with it, but not its copy of the unfinished game: that may be an old one.
   setPref(k, v) {
     this.prefs[k] = v;
-    const p = ls.get(LS_PREFS);
-    ls.set(LS_PREFS, { ...this.prefs, ...(isObj(p) ? p : {}), [k]: v });
+    const { 'play.current': _, ...mine } = this.prefs, p = ls.get(LS_PREFS);
+    ls.set(LS_PREFS, { ...mine, ...(isObj(p) ? p : {}), [k]: v });
   },
   // What is stored under k at this moment (prefs does not follow other tabs); undefined if nothing can be read.
   savedPref(k) { const p = ls.get(LS_PREFS); return isObj(p) ? p[k] : undefined; },

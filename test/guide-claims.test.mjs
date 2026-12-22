@@ -133,15 +133,16 @@ test('the four-week plan adds up', () => {
   assert.equal(weeks.length, 4);
   const intro = textOf(one(one(DOC, n => n.attrs.id === 'plan'), n => n.tag === 'p'));
   const [lo, hi] = intro.match(/(\d+) to (\d+) minutes/).slice(1).map(Number);
-  weeks.forEach((w, i) => {
+  const minutes = weeks.map((w, i) => {
     assert.equal(textOf(one(w, n => hasClass(n, 'ln-week-n'))), `Week ${i + 1}`);
     const total = one(w, n => hasClass(n, 'ln-week-total'));
     const [[type, n]] = claimsOf(total);
     assert.equal(type, 'minutes');
-    assert.ok(+n >= lo && +n <= hi, `week ${i + 1}: ${n} minutes`);
     for (const m of all(w, x => 'data-min' in x.attrs)) assert.equal(textOf(m), `${m.attrs['data-min']} min`);
     assert.ok(all(w, n => hasClass(n, 'ln-item')).length >= 3);
+    return +n;
   });
+  assert.deepEqual([lo, hi], [Math.min(...minutes), Math.max(...minutes)], 'the introduction gives the minutes of the shortest and of the longest day');
 });
 
 test('every claim in the guide is true', () => {

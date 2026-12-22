@@ -79,9 +79,11 @@ const ORDER = 'kqrbnp';
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const EXAMPLE = { k: 'Ke2', q: 'Qd3', r: 'Rd1', b: 'Bc4', n: 'Nf3', p: 'e4' };
 
+// What the messages give as examples when no piece was named. Play puts moves of its own game there (refusalText).
+export const EXAMPLES = 'e4, Nf3 or knight to f3';
 const MSG = {
-  empty: 'Enter a move, for example e4, Nf3 or knight to f3.',
-  unrecognized: "Couldn't read that as a move. Try something like Nf3, e4 or knight to f3.",
+  empty: `Enter a move, for example ${EXAMPLES}.`,
+  unrecognized: `Couldn't read that as a move. Try something like ${EXAMPLES}.`,
   multi: 'Enter one move at a time.',
   epRule: 'En passant is only possible straight after an enemy pawn moves two squares and lands beside one of your pawns.',
   badPromo: 'A pawn can only be promoted to a queen, rook, bishop or knight.',
@@ -901,7 +903,7 @@ function writeTip(moves) {
 }
 
 function incompleteMessage(piece) {
-  if (!piece) return 'Add the square to move to, for example e4 or knight to f3.';
+  if (!piece) return `Add the square to move to, for example ${EXAMPLES}.`;
   return `Add the square the ${NAME[piece]} goes to, for example ${EXAMPLE[piece]} or ${NAME[piece]} to ${EXAMPLE[piece].slice(-2)}.`;
 }
 

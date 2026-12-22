@@ -7,6 +7,7 @@ import * as L from '../src/views/play-logic.js';
 import { ENDGAMES, GAME_SETUPS } from '../src/lib/curriculum.js';
 import { parseMove } from '../src/lib/movetext.js';
 import { OPENINGS, bookMoves } from '../src/data/openings.js';
+import DATA from '../src/data/endgames.json' with { type: 'json' };
 
 // Small seeded RNG so random tests are reproducible.
 const rngFrom = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -15,19 +16,43 @@ const START = GAME_SETUPS.full.fen;
 
 // ---------------- game-over detection ----------------
 
-test('the examples beside the move box can be played in that kind of game', () => {
-  const games = [...Object.keys(GAME_SETUPS).map(setup => ({ kind: 'game', setup, fen: GAME_SETUPS[setup].fen })), ...Object.keys(ENDGAMES).map(ending => ({ kind: 'endgame', ending, fen: { kqk: '8/8/8/3k4/8/8/8/KQ6 w - - 0 1', krk: '8/8/8/3k4/8/8/8/KR6 w - - 0 1', kpk: '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1' }[ending] }))];
-  for (const g of games) {
-    const shown = L.moveExamples(g), [placement, , rights] = g.fen.split(' ');
+const GAMES = [
+  ...Object.entries(GAME_SETUPS).flatMap(([setup, { fen }]) => ['w', 'b'].map(color => ({ kind: 'game', setup, color, startFen: fen }))),
+  ...Object.keys(ENDGAMES).flatMap(ending => [...DATA[ending], ...Array.from({ length: 5 }, () => L.pickEndgame(ending, []))].map(({ fen }) => ({ kind: 'endgame', ending, color: 'w', startFen: fen }))),
+];
+
+test('the examples beside the move box can be played in that kind of game, by either side', () => {
+  for (const g of GAMES) {
+    const shown = L.moveExamples(g), start = new Chess(g.startFen), white = g.color === 'w', at = san => `${g.setup || g.startFen}, ${g.color}: ${san}`;
     assert.ok(shown.length >= 2 && shown.length <= 4, shown.join());
+    // positions a game soon has: the first move, the centre pawns face to face, the king's way open
+    const lines = g.kind === 'endgame' ? [] : white ? [[], ['e4', 'd5'], ['d4', 'd5']] : [['a3'], ['d4', 'e5', 'a3'], ['a3', 'd5', 'a4']];
+    const soon = lines.flatMap(sans => play(g.startFen, sans).moves());
     for (const san of shown) {
-      if (san === 'O-O') { assert.match(rights, /K/, `${g.setup || g.ending}: ${san}`); continue; }
-      assert.ok(placement.includes(/^[KQRBN]/.test(san) ? san[0] : 'P'), `${g.setup || g.ending}: ${san}`);
-      if (san.includes('x')) assert.ok(placement.includes('p'), `${g.setup || g.ending}: nothing to take with ${san}`);
+      const piece = /^[KQRBN]/.test(san) ? san[0].toLowerCase() : 'p', mine = start.board().flat().filter(p => p?.color === g.color && p.type === piece);
+      if (san === 'O-O') assert.ok(start.getCastlingRights(g.color).k, at(san));
+      else if (san.includes('=')) assert.equal(san[1], white ? '8' : '1', at(san));
+      else if (g.kind === 'game') assert.ok(soon.includes(san), at(san));
+      // the pawn of an ending never leaves its file, and the example is still ahead of it
+      if (g.kind === 'endgame') assert.ok(mine.some(p => piece !== 'p' || (p.square[0] === san[0] && p.square[1] < san[1])), at(san));
     }
   }
-  assert.equal(new Set(games.map(g => L.moveExamples(g).join())).size, games.length);
-  assert.deepEqual(L.moveExamples({ kind: 'game', setup: 'nonsense' }), L.moveExamples({ kind: 'game', setup: 'full' }));
+  assert.deepEqual(L.moveExamples({ kind: 'game', setup: 'nonsense', color: 'w' }), L.moveExamples({ kind: 'game', setup: 'full', color: 'w' }));
+});
+
+test('what the move box says about a text it cannot read names moves of that kind of game', () => {
+  const say = (g, typed) => L.refusalText(parseMove(g.startFen, typed), { blind: 3, examples: L.moveExamples(g) }).text;
+  for (const g of GAMES) {
+    const [a, b] = L.moveExamples(g);
+    for (const typed of ['', 'xyz', 'takes']) assert.match(say(g, typed), new RegExp(` ${a}, ${b} or (pawn|knight|king|rook) to ${b.slice(-2)}\\.$`), `${g.startFen}, ${g.color}: "${typed}"`);
+  }
+  const kpk = { kind: 'endgame', ending: 'kpk', color: 'w', startFen: '8/8/8/3k4/8/1P6/8/1K6 w - - 0 1' };
+  assert.equal(say(kpk, ''), 'Enter a move, for example Kd5, b7 or pawn to b7.');
+  assert.equal(say(kpk, 'pawn'), 'Add the square the pawn goes to, for example b7 or pawn to b7.');
+  assert.equal(say(GAMES[0], 'pawn'), 'Add the square the pawn goes to, for example e4 or pawn to e4.');
+  const src = fs.readFileSync(new URL('../src/views/play.js', import.meta.url), 'utf8');
+  assert.match(src, /L\.refusalText\(res, \{ blind: g\.blind, inCheck: g\.chess\.inCheck\(\), examples: L\.moveExamples\(g\) \}\)/);
+  assert.match(src, /`Type a move such as \$\{L\.moveExamples\(g\)\.slice\(0, 2\)\.join\(' or '\)\}\./);   // help
 });
 
 test('gameStatus: checkmate, stalemate, draws and ongoing games', () => {
@@ -848,20 +873,18 @@ test('a board check scrolls the move box into view without hiding its top or its
   assert.doesNotMatch(src, /form\.scrollIntoView/);
 });
 
-test('the review buttons stay focusable at either end of the game (NP-2)', () => {
+test('the review buttons stay focusable at either end of the game (NP-2), and Peek and Take back while they are off', () => {
   // A disabled button drops keyboard focus; moving it to the nearest working button let a held
-  // Enter on Next go on with Back. aria-disabled keeps focus on the pressed button instead.
+  // Enter on Next go on with Back. aria-disabled keeps focus on the pressed button instead
+  // (setOff; how such a button looks: test/shell.test.mjs).
   const src = fs.readFileSync(new URL('../src/views/play.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /els\.rv(Start|Back|Next|End)\.disabled/);
-  assert.match(src, /setAttribute\('aria-disabled'/);
-  assert.match(src, /getAttribute\('aria-disabled'\) !== 'true'\) reviewTo/);
-  const css = fs.readFileSync(new URL('../src/css/play.css', import.meta.url), 'utf8');
-  // drawn with colours, not opacity: a focused button at the end keeps a full-strength focus ring
-  const rule = css.match(/\.play-review-btns \.btn\[aria-disabled=true\][^{]*\{([^}]*)\}/);
-  assert.ok(rule, 'a rule for the unavailable review buttons');
-  assert.match(rule[1], /color:var\(--ink-2\)/);
-  assert.doesNotMatch(rule[1], /opacity/);
-  assert.match(css, /forced-colors:active\)\{#v-play \.play-review-btns \.btn\[aria-disabled=true\]\{color:GrayText/);
+  assert.match(src, /\[els\.rvNext, p >= n\], \[els\.rvEnd, p >= n\]\]\) setOff\(b, off\);/);
+  assert.match(src, /if \(!isOff\(b\)\) reviewTo\(to\(\)\);/);
+  // on a touch screen nothing gives the focus back that a disabled aid would drop
+  assert.deepEqual(src.match(/[\w.]+\.disabled = /g), ['els.quizOpt.disabled = ']);
+  assert.match(src, /if \(!b \|\| isOff\(b\)\) return;\s*runCommand\(/);
+  // held, Enter goes on stepping through the game, which it does nowhere else (ui.js)
+  assert.match(fs.readFileSync(new URL('../src/content/play.html', import.meta.url), 'utf8'), /<div class="row play-review-btns"[^>]* data-held>/);
 });
 
 // ---------------- saved games ----------------
@@ -933,11 +956,9 @@ test('a restored game takes no focus until the learner presses a key or touches 
   const src = fs.readFileSync(new URL('../src/views/play.js', import.meta.url), 'utf8');
   assert.match(src, /export function restore\(state\) \{\s*if \(!state \|\| typeof state !== 'object'\) return;\s*hush\(\);/);
   assert.match(src, /function focusInput\(\) \{\s*if \(!visible \|\| screen !== 'game' \|\| !game \|\| game\.over \|\| quiet\) return;/);
-  assert.match(src, /if \(visible && screen === 'game' && !quiet\) els\.result\.focus\(/);
-  // only the learner's own key or touch wakes it (isTrusted), in the capture phase, before any handler
-  const hush = src.slice(src.indexOf('function hush()'), src.indexOf('// ----', src.indexOf('function hush()')));
-  assert.match(hush, /if \(!e\.isTrusted\) return;/);
-  assert.match(hush, /addEventListener\('pointerdown', wake, true\);\s*addEventListener\('keydown', wake, true\);/);
+  assert.match(src, /if \(!visible \|\| screen !== 'game' \|\| quiet\) return;\s*els\.result\.focus\(/);
+  // only the learner's own key or touch wakes it (test/shell.test.mjs)
+  assert.match(src, /quiet = true;\s*atFirstTouch\(\(\) => \{ quiet = false; \}\);/);
 });
 
 test('play.css: red text in --accent-text; the chosen card keeps a look in forced colours (UX-01, UX-05)', () => {

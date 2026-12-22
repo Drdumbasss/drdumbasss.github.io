@@ -237,6 +237,9 @@ const wordsOf = t => new Set(t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
 const nearest = (ways, text) => { const mine = wordsOf(text), share = w => { const all = [...wordsOf(w)]; return all.filter(x => mine.has(x)).length / all.length; }; return [...new Set(ways)].map(w => [w, share(w)]).sort((a, b) => b[1] - a[1]).map(([w]) => w); };
 const inQuotes = ways => { const l = [...new Set(ways)].map(w => `“${w}”`); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or ${l.at(-1)}`; };
 
+// A check compares words, so it also refuses a true sentence that says the same in other words.
+const NEW_WORDS = 'the check needs the new wording too (test/claims.mjs, test/claims/)', IF_TRUE = `\n    If your sentence is true as well, ${NEW_WORDS}.`;
+
 // What a check knows about the sentence it proves. Every function here records the words it finds as proved.
 function context(el) {
   const { text, at } = lettersOf(el);
@@ -260,10 +263,10 @@ function context(el) {
     get board() { const b = boardFor(el); assert.ok(b, 'no board for this claim'); return b; },
     get chess() { return chessFor(el); },
     // one of these wordings, word for word
-    says(...ways) { const found = ways.flatMap(either).filter(w => find(phrase(w))); assert.ok(found.length, `the text has to say ${inQuotes(nearest(ways, text).slice(0, 3))}`); return found[0]; },
-    contains(words) { assert.ok(find(phrase(words)), `the text does not contain “${words}”`); },
+    says(...ways) { const found = ways.flatMap(either).filter(w => find(phrase(w))); assert.ok(found.length, `the text has to say ${inQuotes(nearest(ways, text).slice(0, 3))}${IF_TRUE}`); return found[0]; },
+    contains(words) { assert.ok(find(phrase(words)), `the text does not contain “${words}”${IF_TRUE}`); },
     // the whole text
-    whole(want) { assert.ok(text === want, `the text has to be “${want}”`); prove(0, text.length); },
+    whole(want) { assert.ok(text === want, `the text has to be “${want}”${IF_TRUE}`); prove(0, text.length); },
     mention(...tokens) { for (const t of tokens) assert.ok(find(phrase(t, 'i')), `the text does not mention ${t}`); },
     number(n) { const found = [String(n), numberWord(+n)].filter(w => w && find(phrase(w, 'i'))); assert.ok(found.length, `the text does not mention ${n}`); },
     move(san) { const found = [find(phrase(sanCore(san))), find(phrase(sanToWords(sanCore(san)), 'i'))]; assert.ok(found.some(Boolean), `the text does not give the move ${san}`); },
@@ -559,8 +562,8 @@ const CLAIMS = {
   rule(ctx, name) {
     assert.ok(RULES[name], `unknown rule ${name}`);
     RULES[name](ctx);
-    if ((RULE_ALSO[name] || []).some(w => ctx.find(phrase(w)))) return;
-    for (const words of RULE_TEXT[name]) ctx.contains(words);
+    if (RULE_ALSO[name]) ctx.says(...RULE_TEXT[name], ...RULE_ALSO[name]);
+    else for (const words of RULE_TEXT[name]) ctx.contains(words);
   },
   // Where a square sits on the screen when the board is seen from Black (board.js: x = 7 - file, y = rank from the top).
   view(ctx, side, sq, corner) {
@@ -1120,7 +1123,7 @@ export function checkClaims(doc) {
   for (const el of marked) {
     if (failed.some(f => inside(f, el) || inside(el, f)) || marked.some(m => m !== el && inside(el, m))) continue;   // the outer one speaks for those in it
     const words = unprovenWords(el);
-    if (words.length) wrong.push(`${placeOf(el)}: “${textOf(el)}”\n    No check knows ${words.length > 1 ? 'these words' : 'this word'} here: ${words.map(w => `“${w}”`).join(', ')}. A sentence with a data-claim may say only what its checks prove. If it is wrong now, take the change back; if it is still true, the check needs the new wording too (test/claims.mjs, test/claims/).\n    (data-claim: ${el.attrs['data-claim']})`);
+    if (words.length) wrong.push(`${placeOf(el)}: “${textOf(el)}”\n    No check knows ${words.length > 1 ? 'these words' : 'this word'} here: ${words.map(w => `“${w}”`).join(', ')}. A sentence with a data-claim may say only what its checks prove. If it is wrong now, take the change back; if it is still true, ${NEW_WORDS}.\n    (data-claim: ${el.attrs['data-claim']})`);
   }
   assert.ok(!wrong.length, `${wrong.length === 1 ? 'a statement' : `${wrong.length} statements`} in the text ${wrong.length === 1 ? 'does' : 'do'} not pass:\n\n${wrong.join('\n\n')}\n`);
   return count;

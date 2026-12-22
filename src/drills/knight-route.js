@@ -28,6 +28,7 @@ function ask() {
   input.classList.remove('good', 'bad');
   setEnabled(true);
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus({ preventScroll: true });
+  else api.keepFocus();   // Check has been disabled since the last answer
   api.say(`Knight from ${q.a} to ${q.b} in ${q.n} moves.`);
 }
 

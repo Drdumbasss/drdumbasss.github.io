@@ -4,7 +4,9 @@
 #v-play .play-intro h1{margin-bottom:.2em}
 #v-play .play-intro p{margin:0}
 #v-play fieldset.play-field{border:0;margin:0;padding:0;min-width:0}
-#v-play .play-field legend{padding:0;margin-bottom:8px;font-weight:600;font-size:15px}
+/* floated: WebKit counts a legend twice in the height of a group that has been hidden, as after New game */
+#v-play .play-field legend{float:left;width:100%;padding:0;margin-bottom:8px;font-weight:600;font-size:15px}
+#v-play .play-field legend+*{clear:both}
 #v-play .play-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 #v-play .play-cards.two{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 #v-play .play-card{appearance:none;display:grid;gap:2px;align-content:start;width:100%;min-height:44px;padding:11px 14px;
@@ -182,10 +184,6 @@
 #v-play .play-review{display:grid;gap:6px}
 #v-play .play-review-btns{flex-wrap:nowrap}
 #v-play .play-review-btns .btn{flex:1 1 0;min-width:0;padding:0 8px}
-/* unavailable at either end of the game: aria-disabled keeps them focusable, so the look comes from
-   colours, not opacity, which would fade the focus ring too */
-#v-play .play-review-btns .btn[aria-disabled=true],#v-play .play-review-btns .btn[aria-disabled=true]:hover{color:var(--ink-2);border-color:var(--line);background:transparent;cursor:not-allowed}
-@media (forced-colors:active){#v-play .play-review-btns .btn[aria-disabled=true]{color:GrayText;border-color:GrayText}}
 #v-play .play-review-pos{margin:0;text-align:center;max-width:none}
 @media(pointer:coarse){
   #v-play .play-keys{display:none}

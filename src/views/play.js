@@ -6,7 +6,7 @@
 // the ending cards; an unfinished game is resumed on its own page.
 import { Chess } from 'chess.js';
 import { Board } from '../lib/board.js';
-import { esc, pick, sleep, fmtClock, toast, modal } from '../lib/ui.js';
+import { esc, anew, setOff, isOff, atFirstTouch, pick, sleep, fmtClock, toast, modal } from '../lib/ui.js';
 import { ENDGAMES, GAME_SETUPS, BLIND_LEVELS } from '../lib/curriculum.js';
 import { createEngine, LEVELS } from '../lib/engine-client.js';
 import { sanToWords, pieceList, positionToText } from '../lib/movetext.js';
@@ -167,14 +167,7 @@ let quiet = false;
 function hush() {
   if (quiet) return;
   quiet = true;
-  const wake = e => {
-    if (!e.isTrusted) return;
-    quiet = false;
-    removeEventListener('pointerdown', wake, true);
-    removeEventListener('keydown', wake, true);
-  };
-  addEventListener('pointerdown', wake, true);
-  addEventListener('keydown', wake, true);
+  atFirstTouch(() => { quiet = false; });
 }
 
 // ---------------------------------------------------------------- elements
@@ -191,7 +184,7 @@ function grab() {
     review: 'play-review', rvStart: 'play-rv-start', rvBack: 'play-rv-back', rvNext: 'play-rv-next', rvEnd: 'play-rv-end', rvPos: 'play-rv-pos',
     result: 'play-result', resKind: 'play-res-kind', resTitle: 'play-res-title', resDetail: 'play-res-detail', stats: 'play-stats', resAids: 'play-res-aids',
     again: 'play-again', settings: 'play-settings', copy: 'play-copy',
-    last: 'play-last', lastLabel: 'play-last-label', lastSan: 'play-last-san', lastWords: 'play-last-words', lastCheck: 'play-last-check', repeat: 'play-repeat',
+    last: 'play-last', lastLabel: 'play-last-label', lastSan: 'play-last-san', lastWords: 'play-last-words', live: 'play-live', repeat: 'play-repeat',
     goal: 'play-goal', goalText: 'play-goal-text', goalBar: 'play-goal-bar', goalMeta: 'play-goal-meta',
     quiz: 'play-quiz', quizLast: 'play-quiz-last', quizText: 'play-quiz-text', quizSkip: 'play-quiz-skip',
     form: 'play-form', inputLabel: 'play-input-label', entryGoal: 'play-entry-goal', input: 'play-input', mic: 'play-mic', submit: 'play-submit',
@@ -370,25 +363,36 @@ function showSetup(scroll = true) {
   stopVoiceInput();
   els.gameEl.hidden = true;
   els.setup.hidden = false;
+  tell('');
   renderSetup();
   if (scroll) { window.scrollTo({ top: 0 }); els.start.focus({ preventScroll: true }); }
 }
 
 // ---------------------------------------------------------------- starting, resuming, leaving
 
-async function startFromForm() {
-  saveForm();
-  const u = unfinished();
+// Every new game takes the place of the unfinished one, this page's or another tab's: with moves in it, only when
+// asked. -> true, false (keep that game) or null (the question was closed)
+async function makeRoom() {
+  catchUp();
+  let u = unfinished();
   if (u && L.countMovesBy(u.startFen, u.sans.length, u.color) > 0) {
     const ok = await modal({
-      title: 'Start a new game?', html: '<p>Your unfinished game will be recorded as abandoned.</p>',
+      title: 'Start a new game?', html: `<p>You have an unfinished game: ${esc(describeSaved(u))}</p><p>It will be recorded as abandoned.</p>`,
       actions: [{ label: 'Keep it', value: false }, { label: 'Start a new game', danger: true, value: true }],
     });
-    if (!ok) return;
+    if (!ok) return ok;
+    catchUp();
+    u = unfinished();   // another tab may have gone on with it, or ended it, meanwhile
   }
   if (u) recordAbort(u);
   if (game && !game.over) game = null;
   pendingResume = null;
+  return true;
+}
+
+async function startFromForm() {
+  saveForm();
+  if (!await makeRoom()) return;
   if (form.mode === 'endgame') {
     const pos = takeEndgame(form.ending);
     startNew({ kind: 'endgame', ending: form.ending, fen: pos.fen, best: pos.moves, blind: viewOf(form), color: 'w', level: Math.min(ENDGAME_LEVEL, topLevel()), quiz: false });
@@ -486,9 +490,12 @@ async function leaveGame() {
   showSetup();
 }
 
-function playAgain() {
+async function playAgain() {
   const g = game;
   if (!g) return;
+  const free = await makeRoom();
+  if (free === false) { showSetup(); els.resumeGo.focus({ preventScroll: true }); }   // to the game that was kept
+  if (!free) return;
   if (g.kind === 'endgame') {
     lastEndFen[g.ending] = g.startFen;
     const pos = takeEndgame(g.ending);
@@ -522,11 +529,27 @@ function buildBoard() {
   board.gameId = game.id;
 }
 
+// To the top of the page where the last move and the move box are in view there, else to the game, and on to them if
+// they are still too low. On a phone always to the game.
 function scrollToGame() {
-  if (!matchMedia('(max-width: 879px), (max-height: 479px)').matches) { window.scrollTo({ top: 0 }); return; }
+  const phone = matchMedia('(max-width: 879px), (max-height: 479px)').matches, y = window.scrollY;
+  const boxes = phone ? [els.form] : [els.last, els.form];
+  if (!phone && boxes.every(el => el.getBoundingClientRect().bottom + y <= innerHeight)) { window.scrollTo({ top: 0 }); return; }
+  window.scrollTo({ top: els.gameEl.getBoundingClientRect().top + y - headerBottom() - 8 });
+  for (const el of boxes) reveal(el);
+}
+
+// Scrolls no further than it takes to have a box on the screen, and never its top under the sticky site header. Worked
+// out (L.revealScroll) rather than left to scrollIntoView, which adds the page's scroll padding for that header and then
+// aligned the move box by its top, leaving the input off screen. -> px scrolled
+function reveal(el, gap = 0) {
+  const dy = L.revealScroll(el.getBoundingClientRect(), { top: headerBottom() + gap, height: innerHeight - gap });
+  if (dy) window.scrollBy(0, dy);
+  return dy;
+}
+function headerBottom() {
   const head = document.querySelector('.top');
-  const sticky = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-  window.scrollTo({ top: Math.max(0, els.gameEl.getBoundingClientRect().top + window.scrollY - sticky - 8) });
+  return head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
 }
 
 // Verbose history, cached per change of the game.
@@ -616,6 +639,15 @@ function startWords(g) {
   return t.words;
 }
 
+// The last move, and the board check it opened, for screen readers: in one piece, because lines that change
+// together are read in any order. The panel itself is drawn far more often than there is something new.
+let told = '';
+function tell(move, check = '') {
+  const text = [move, check].filter(Boolean).join(' ');
+  if (text === told || (move && !check && told.startsWith(move))) return;   // an answered check does not make the move new
+  told = els.live.textContent = text;
+}
+
 function renderLast() {
   const g = game;
   if (!g) return;
@@ -628,7 +660,7 @@ function renderLast() {
     if (had) els.repeat.focus({ preventScroll: true });
   }
   els.last.hidden = !!g.over;
-  if (g.over) return;
+  if (g.over) { tell(''); return; }
   const hist = histOf(g), n = hist.length, last = hist[n - 1];
   let label, san = '', words = '', start = false;
   if (g.thinking) {
@@ -664,9 +696,9 @@ function renderLast() {
   els.lastSan.textContent = san;
   // Pawn moves read the same in words ('e4'): show the words line only when it adds something.
   els.lastWords.textContent = last && words === last.san ? '' : words;
-  // A board check opens in the move box, which says nothing by itself: screen readers hear of it here,
-  // after the move it follows.
-  els.lastCheck.textContent = g.quizQ && !g.over ? `Board check. ${g.quizQ.text}` : '';
+  // A board check opens in the move box, which says nothing by itself: it is told after the move it follows.
+  const lines = [label, ...san.split('\n'), els.lastWords.textContent].filter(Boolean);
+  tell(lines.map(t => t.replace(/[^.]$/, '$&.')).join(' '), g.quizQ ? `Board check. ${g.quizQ.text}` : '');
   const voice = speech.canSpeak() && form.voice;
   const canRepeat = voice && !g.thinking && (start || (last && last.color !== g.color));
   els.repeat.hidden = !voice;
@@ -739,12 +771,13 @@ function renderAids() {
     const k = b.dataset.aid;
     b.hidden = !a[k];
     b.querySelector('.n').textContent = c[k] ? String(c[k]) : '';
-    b.setAttribute('aria-pressed', String(g.aidOut === k || (k === 'peek' && g.peeking)));
+    // the others show something as long as they are on; Take back does its work once
+    if (k !== 'takeback') b.setAttribute('aria-pressed', String(g.aidOut === k || (k === 'peek' && g.peeking)));
     // A board check is answered from memory: no aids (or take-backs) until it is.
-    b.disabled = !!g.quizQ;
+    setOff(b, g.quizQ);
   }
-  els.aids.querySelector('[data-aid="peek"]').disabled = g.peeking || !!g.quizQ;
-  els.aids.querySelector('[data-aid="takeback"]').disabled = g.thinking || !!g.quizQ || !L.takebackPlies(g.startFen, histOf(g).length, g.color);
+  setOff(els.aids.querySelector('[data-aid="peek"]'), g.peeking || g.quizQ);
+  setOff(els.aids.querySelector('[data-aid="takeback"]'), g.thinking || g.quizQ || !L.takebackPlies(g.startFen, histOf(g).length, g.color));
   const parts = [`Illegal tries: ${c.illegal}`];
   const asked = c.quizRight + c.quizWrong;
   if (g.quiz && asked) parts.push(`Board checks: ${c.quizRight} of ${asked} right`);
@@ -824,12 +857,9 @@ function renderReview() {
   els.review.hidden = !g.over;
   if (!g.over) return;
   const hist = histOf(g), n = hist.length, p = g.review ?? n;
-  // aria-disabled rather than disabled: a disabled button loses keyboard focus, and focus moved to
-  // the nearest working button let a held Enter go on with that one (Next at the end then went
-  // Back). This way focus stays on the button pressed, and pressing it at the end does nothing.
-  for (const [b, off] of [[els.rvStart, p <= 0], [els.rvBack, p <= 0], [els.rvNext, p >= n], [els.rvEnd, p >= n]]) {
-    b.setAttribute('aria-disabled', String(off));
-  }
+  // The focus stays on the button pressed: moved to the nearest working one, it let a held Enter go on with
+  // that one (Next at the end then went Back).
+  for (const [b, off] of [[els.rvStart, p <= 0], [els.rvBack, p <= 0], [els.rvNext, p >= n], [els.rvEnd, p >= n]]) setOff(b, off);
   els.rvPos.textContent = p === 0 ? 'Start position' : `After ${L.moveLabel(g.startFen, p - 1, hist[p - 1].san)} · move ${p} of ${n}`;
 }
 
@@ -874,8 +904,10 @@ function setFeedback(text, kind) {
 // why: the full reason behind a refused move whose message leaves it out (levels 3–4); the
 // Explain button beside the message shows it. Any other message drops it.
 function feedback(text, kind, why = null) {
+  text = anew(els.feedback, text);
   if (game) { game.msg = text ? { text, kind } : null; game.why = text ? why : null; }
   setFeedback(text, kind);
+  if (text && els.form.getClientRects().length) revealEntry();   // two lines can end below a low screen
 }
 
 // ---------------------------------------------------------------- binding
@@ -902,7 +934,7 @@ function bindGame() {
   els.quizSkip.addEventListener('click', () => { if (game?.quizQ) gradeQuiz(false); keepFocusAfter(els.quizSkip); });
   els.aids.addEventListener('click', e => {
     const b = e.target.closest('[data-aid]');
-    if (!b || b.disabled) return;
+    if (!b || isOff(b)) return;
     runCommand({ peek: 'peek', mine: 'mine', all: 'all', moves: 'moves', takeback: 'undo' }[b.dataset.aid]);
   });
   els.resign.addEventListener('click', resign);
@@ -910,7 +942,7 @@ function bindGame() {
   els.again.addEventListener('click', playAgain);
   els.settings.addEventListener('click', () => showSetup());
   els.copy.addEventListener('click', copyMoves);
-  const review = (b, to) => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') reviewTo(to()); });
+  const review = (b, to) => b.addEventListener('click', () => { if (!isOff(b)) reviewTo(to()); });
   review(els.rvStart, () => 0);
   review(els.rvBack, () => (game?.review ?? 0) - 1);
   review(els.rvNext, () => (game?.review ?? 0) + 1);
@@ -987,7 +1019,7 @@ function submitText(raw, alternatives, spoken = false) {
     if (promo) { els.input.value = ''; askPromotion(promo.from, promo.to, { echo, spoken }); return; }
     if (res.code === 'illegal') { g.counters.illegal++; persist(); renderAids(); }
     // Levels 3–4: no squares in the message; the full reason waits behind Explain.
-    const r = L.refusalText(res, { blind: g.blind, inCheck: g.chess.inCheck() });
+    const r = L.refusalText(res, { blind: g.blind, inCheck: g.chess.inCheck(), examples: L.moveExamples(g) });
     feedback(r.text, res.code === 'empty' ? '' : 'bad', r.full);
     els.input.select();
     return;
@@ -1068,21 +1100,16 @@ function afterMove(mv) {
 // player's move before it when that was given by voice, the move, and the board check it opened.
 const announcement = (g, ply) => L.spokenAfter({ heard: voiceMoveAt(g, ply - 1), san: histOf(g)[ply].san, quiz: g.quizQ?.text });
 
-// Where the page stood before a board check moved it. Once the check is answered it goes back there,
-// unless the learner has scrolled since: the last move, above the check, is needed again.
+// Where the page stood before a board check, or a message under one, moved it. Once the check is answered it goes
+// back there, unless the learner has scrolled since: the last move, above the check, is needed again.
 let moved = null;
+const wayBack = () => (moved && Math.abs(window.scrollY - moved.to) < 2 ? moved.from : null);
 
-// Scroll the move box (and the board check in it) into view if the learner scrolled away from it:
-// its bottom (the input) onto the screen, but never its top (the question) under the sticky site
-// header. Worked out (L.revealScroll) rather than left to scrollIntoView, which adds the page's
-// scroll padding for that header and then aligned the box by its top, leaving the input off screen.
+// Scroll the move box (and the board check in it) into view if the learner scrolled away from it.
 function revealEntry() {
   if (!visible || screen !== 'game') return;
-  const head = document.querySelector('.top');
-  const top = head && getComputedStyle(head).position === 'sticky' ? head.getBoundingClientRect().bottom : 0;
-  const from = window.scrollY, dy = L.revealScroll(els.form.getBoundingClientRect(), { top, height: innerHeight });
-  if (dy) window.scrollBy(0, dy);
-  moved = dy ? { from, to: window.scrollY } : null;
+  const from = wayBack() ?? window.scrollY;
+  if (reveal(els.form)) moved = game.quizQ ? { from, to: window.scrollY } : null;
 }
 
 function maybeComputerMove() {
@@ -1160,7 +1187,9 @@ function finish(end) {
   if (g.kind === 'endgame') lastEndFen[g.ending] = g.startFen;
   save(null);
   renderGame();
-  if (visible && screen === 'game' && !quiet) els.result.focus({ preventScroll: !matchMedia('(max-width: 879px)').matches });
+  if (!visible || screen !== 'game' || quiet) return;
+  els.result.focus({ preventScroll: true });
+  reveal(els.result, 8);   // whoever has scrolled down to Resign would not see it
 }
 
 async function resign() {
@@ -1252,7 +1281,7 @@ function runCommand(cmd) {
     case 'resign': resign(); break;
     case 'help':
       feedback(g.quizQ ? 'Type the square where the piece stands, for example d1, or skip.'
-        : `Type a move such as e4 or Nf3. Words: ${L.commandWords(g.blind, { resign: true }).join(', ')}.`);
+        : `Type a move such as ${L.moveExamples(g).slice(0, 2).join(' or ')}. Words: ${L.commandWords(g.blind, { resign: true }).join(', ')}.`);
       break;
   }
   focusInput();
@@ -1294,6 +1323,7 @@ function showList(kind) {
   persist();
   renderAids();
   renderAidOut();
+  reveal(els.aidOut, 8);   // it opens below the buttons, on a phone below the screen
 }
 
 function takeBack() {
@@ -1342,7 +1372,7 @@ function maybeQuiz() {
   if (!g.quizQ) return false;
   // The answer has to come from memory: close a piece list opened while the computer thought,
   // and cut short a peek that is still showing the board.
-  g.aidOut = null;
+  g.aidOut = moved = null;
   if (g.peeking) { g.peeking = false; board?.el.classList.remove('peeking'); } // renderGame restores the view
   return true;
 }
@@ -1364,12 +1394,12 @@ function gradeQuiz(correct) {
   g.quizQ = null;
   els.input.value = '';
   const text = `${correct ? 'Right.' : 'Not quite.'} ${q.answer}`;
-  const back = moved && Math.abs(window.scrollY - moved.to) < 2 ? moved.from : null;
+  const back = wayBack();
   moved = null;
   persist();
   renderGame();
   if (back !== null) window.scrollTo({ top: back });
-  feedback(text, correct ? 'good' : 'bad');
+  feedback(text, correct ? 'good' : 'bad');   // after the way back: two lines can end below a low screen
   if (L.viewFor(g.blind).clickable) board.flash(q.squares, correct ? 'good' : 'bad', 1600);
   say(text);
   focusInput();
@@ -1441,9 +1471,9 @@ function updateClock() {
   if (game) els.clock.textContent = fmtClock(Math.floor(elapsedOf(game)));
 }
 
-// The unfinished game is stored once for all tabs, and it is the game of the tab that saved it last.
-// (Where nothing can be stored, savedNow() never changes and the page keeps its game.)
-const savedNow = () => JSON.stringify(store.savedPref('play.current') ?? null);
+// The unfinished game is stored once for all tabs, and it is the game of the tab that saved it last. A game that ends
+// is stored as null. undefined: nothing can be stored here, or the site's data were cleared, and the page keeps its game.
+const savedNow = () => JSON.stringify(store.savedPref('play.current'));
 function save(g) { store.setPref('play.current', g); seen = savedNow(); }
 function persist() { if (game && !game.over && store) save(snapshotOf(game)); }
 
@@ -1454,7 +1484,7 @@ function leave() { if (store && savedNow() === seen) persist(); }
 // copy, which would undo that at the next move, and offers what is stored now.
 function catchUp() {
   const now = savedNow();
-  if (now === seen) return;
+  if (now === undefined || now === seen) return;
   seen = now;
   const s = L.cleanSaved(store.savedPref('play.current'));
   pendingResume = s && !s.over ? s : null;
