@@ -2,6 +2,8 @@
 
 This trainer teaches you to play chess without seeing the board. It has a written guide, 11 drills, 270 puzzles given in words, three endings and whole games against a computer. Visitors need no account, the site does not track them, and their progress is stored in their own browser.
 
+The website is at **https://drdumbasss.github.io/**.
+
 The same source makes two versions: a website, with a page for every drill, puzzle set, ending and chapter of the guide, and a single HTML file that works without a server.
 
 ## Try it
@@ -25,6 +27,8 @@ npm run preview    # shows it at http://localhost:8080/
 3. Open **Actions → Website → Run workflow**, or push a change.
 
 A run that started before step 2 stops with the error “Get Pages site failed”. Step 3 starts a new one.
+
+For a repository named `<owner>.github.io`, GitHub switches Pages on by itself, but with **Source** set to **Deploy from a branch**. Step 2 is needed there as well: otherwise this README takes the place of the home page after every change, for a minute or, if a test fails, until the next change that passes.
 
 On a free GitHub account this works only while the repository is public. The address is then `https://<owner>.github.io/<repository>/`.
 
