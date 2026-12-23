@@ -24,6 +24,20 @@ export const anew = (el, text) => (text && el.textContent === text ? `${text}\u0
 export const setOff = (b, off) => b.setAttribute('aria-disabled', String(!!off));
 export const isOff = b => b.getAttribute('aria-disabled') === 'true';
 
+// A press can move its own button (a list opens, the page goes to a hint), and then another button of the group is under
+// the finger. The second half of a double tap is not meant for that one. -> press(button, run) for a group of buttons
+const DOUBLE_TAP_MS = 600;
+export function steadyPress() {
+  let last = null, until = 0;
+  return (button, run) => {
+    if (button !== last && performance.now() < until) return;
+    const top = button.getBoundingClientRect().top;
+    run();
+    const now = button.getClientRects()[0];   // none: the whole group has gone
+    if (now && Math.abs(now.top - top) > 1) { last = button; until = performance.now() + DOUBLE_TAP_MS; }
+  };
+}
+
 // A held Enter presses a button once: its repeats would also press whatever gets the focus next (Stop, then at once
 // Start again). Only in [data-held] do they count: Back and Next in the review of a game.
 if (typeof document !== 'undefined') document.addEventListener?.('keydown', e => {

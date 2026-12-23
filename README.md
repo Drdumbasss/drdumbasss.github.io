@@ -69,6 +69,7 @@ The About page says that GitHub Pages hosts the site and that it uses no cookies
 | What | Where |
 |---|---|
 | A page’s title or description | `site/pages.mjs` |
+| The home page | `src/content/home.html` for the part with the course, `site/text/home.html` for the text below it; the names and aims of the six stages are in `src/lib/curriculum.js` and, in the same words, in `src/content/learn.html` |
 | The address of a drill, puzzle set, ending or chapter | `src/lib/routes.js`, and the links to it in `site/text/`; put the old address into `REDIRECTS` in `site/pages.mjs`, so that links from other sites keep working |
 | The text below a drill, puzzle set or ending, and the About page | `site/text/` |
 | A chapter of the guide | `src/content/learn.html` |
@@ -80,7 +81,7 @@ The tests refuse a text with
 
 - straight quotation marks or apostrophes: write “ ” and ’ (copy them from another sentence)
 - I, we, my or our: who runs the site goes into `author` and `contact` in `site/config.json`
-- a marked statement that is wrong, or true but in other words than its test. Statements about squares, moves, positions and numbers, such as “a knight needs 4 moves”, have the mark `data-claim` in the file, and the tests work them out again. The message shows the words that the test knows. Use those, or, if yours are true as well, change them in the tests too: look for the old words, without the full stop at the end, in the whole folder `test/`, and change them wherever they stand. Other pages may say the same sentence; `npm test` then names them, and they need the new words too
+- a marked statement that is wrong, or true but in other words than its test. Statements about squares, moves, positions and numbers, such as “a knight needs 4 moves”, have the mark `data-claim` in the file, and the tests work them out again. The message shows the words that the test knows: use those. Other words, even true ones, have to be changed in the tests as well: look for the old words, without the full stop at the end, in the whole folder `test/`. If they are not there, or the message comes again, the test puts them together from squares and numbers: then keep the words of the message. Other pages may say the same sentence; `npm test` then names them, and they need the new words too
 - a number in digits without such a mark, or a square without one in a sentence about lines, moves or colours (`ARCHITECTURE.md` explains the marks). No test can tell whether the other sentences are true, so check those yourself
 - a link to another site that is not in `docs/research-notes.md`, or that lacks `rel="noreferrer"`
 - a title with fewer than 15 or more than 60 characters, or a description with fewer than 100 or more than 160

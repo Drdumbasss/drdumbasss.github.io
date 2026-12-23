@@ -197,7 +197,9 @@ function bindRunner() {
     nextFrame(() => {
       fitQueued = false;
       fitRun();
-      if (turned && isRunning() && E.contRow.hidden) alignCard();   // a turned phone: the task is at the top of the screen again
+      if (turned && isRunning()) {   // a turned phone: the task is at the top of the screen again, or the explanation with its button and board
+        if (E.contRow.hidden) alignCard(); else run.explain?.();
+      }
       turned = false;
     });
   });
@@ -656,10 +658,16 @@ function sleepRun(ms, opts) {
   }, opts);
 }
 // show: an element to bring on screen with the feedback and the button (see api.answer).
-function waitContinue(label = 'Continue', show = null) {
+// explains: it belongs to an answer, so a turned phone shows it again (in a review the reader may be anywhere).
+function waitContinue(label = 'Continue', show = null, explains = false) {
   return runPromise((done, r) => {
+    const place = () => {
+      fitBox(show, true);   // with the button in place
+      reveal([E.feedback, E.contRow, show], { keep: E.contRow });
+    };
+    r.explain = explains ? place : null;
     r.cont = () => {
-      r.cont = null;
+      r.cont = r.explain = null;
       E.contRow.hidden = true;
       keepFocus();
       alignCard();   // the next question appears where the last one did, not under the bars
@@ -668,8 +676,7 @@ function waitContinue(label = 'Continue', show = null) {
     E.cont.textContent = label;
     E.contRow.hidden = false;
     E.cont.focus({ preventScroll: true });
-    fitBox(show, true);   // with the button in place
-    reveal([E.feedback, E.contRow, show], { keep: E.contRow });
+    place();
   });
 }
 
@@ -811,7 +818,7 @@ function makeApi(d) {
       if (wait == null) wait = meta.kind === 'timed' ? (ok ? 0 : PAUSE_WRONG_TIMED) : (ok ? PAUSE_RIGHT : 'continue');
       if (wait !== 'continue') fitBox(info.show, true);
       const p = wait === 'continue'
-        ? waitContinue(meta.kind === 'count' && run.answered >= meta.questions ? 'See results' : meta.kind === 'count' ? 'Next question' : 'Continue', info.show)
+        ? waitContinue(meta.kind === 'count' && run.answered >= meta.questions ? 'See results' : meta.kind === 'count' ? 'Next question' : 'Continue', info.show, true)
         : sleepRun(+wait || 0);
       updateHud();
       return p;

@@ -245,6 +245,21 @@
   #v-drills .dr-slot{height:44px}
   #v-drills .dr-q-plain .dr-prompt.md{max-width:none}
 }
+/* and in the timed drills the board that explains a wrong answer beside the question, as high as the question and its
+   answers: nothing scrolls while the clock runs, and below them most of it would be off the screen. Its column is always
+   kept free, so that nothing moves; the feedback has the whole width, as its longest text needs. */
+@media(min-width:560px) and (max-height:479px){
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini)){grid-template-columns:minmax(0,1fr) calc(104px + 10vw);column-gap:16px}
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini))>*{grid-column:1}
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini)) .dr-dock{grid-column:1 / -1}
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini))>.dr-mini{grid-area:1 / 2 / span 3;align-self:start;width:100%}
+}
+/* From 960px (the longest phones, a zoomed laptop window) the drill's text stands beside the card and leaves less room:
+   the question has to stay on one line, or the answers jump. */
+@media(min-width:960px) and (max-height:479px){
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini)){grid-template-columns:minmax(0,1fr) 168px}
+  #v-drills .dr-q-plain:has(>:is(#dr-sc-mini,#dr-sd-mini,#dr-kj-mini)) .dr-prompt{font-size:68px}
+}
 /* the smaller ones (568 to 740px wide): a big board and its keys or pieces need the whole width to stand side by side,
    so the card reaches the edges of the screen */
 @media(min-width:560px) and (max-width:759px) and (max-height:479px){

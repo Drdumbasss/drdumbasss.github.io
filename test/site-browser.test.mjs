@@ -441,6 +441,224 @@ test('a list asked for in the move box opens in view', { skip }, async () => {
   });
 });
 
+test('a peek in Play shows the whole board, and the page stays there for the move that follows', { skip }, async () => {
+  const jobs = [[320, 568], [390, 664], [844, 390], [1366, 657]].flatMap(size => [[1, false], [1, true], [3, true]].map(how => [...size, ...how]));
+  await each(jobs, ([width, height]) => ({ viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900 }), async (page, [, , blind, list]) => {
+    await page.goto(`${url}play/`); await ready(page);
+    await page.locator('#play-blinds button').nth(blind).dispatchEvent('click');
+    await page.locator('#play-start').dispatchEvent('click');
+    if (list) { await page.locator('#play-aid-all').dispatchEvent('click'); await page.waitForTimeout(650); }   // (sooner it would be a double tap)
+    await page.evaluate(() => { const r = document.querySelector('#play-aid-peek').getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy(0, r.bottom - innerHeight + 4); });
+    await page.locator('#play-aid-peek').dispatchEvent('click');
+    await whole(page, 'play-board', 'play-input');
+    const y = await page.evaluate(() => scrollY);
+    await page.waitForFunction(() => !document.querySelector('#play-board .board.peeking'));
+    await page.waitForTimeout(100);
+    assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 2, 'the page moved when the peek was over');
+  });
+});
+
+test('on a laptop a game starts with the whole board in view, and a peek does not move the page', { skip }, async () => {
+  const jobs = [[1280, 720], [1366, 625], [1366, 657], [1536, 700], [1920, 950]].flatMap(size => [['play/', 1], ['play/', 3], ['play/', 4], ['play/queen-mate/', 2]].map(how => [...size, ...how]));
+  await each(jobs, ([width, height]) => ({ viewport: { width, height } }), async (page, [, , path, blind]) => {
+    await page.goto(url + path); await ready(page);
+    await page.locator('#play-blinds button').nth(blind).dispatchEvent('click');
+    await page.locator('#play-start').dispatchEvent('click');
+    await whole(page, 'play-board', 'play-input', 'play-aid-peek');
+    const top = () => page.evaluate(() => document.getElementById('play-aid-peek').getBoundingClientRect().top), before = await top();
+    await page.locator('#play-aid-peek').dispatchEvent('click');
+    await whole(page, 'play-board', 'play-input');
+    assert.ok(Math.abs(await top() - before) < 2, 'Peek has gone from under the pointer');
+  });
+});
+
+test('beside a hidden board nothing is covered, so a game starts with its name in view', { skip }, async () => {
+  await each([[683, 657], [768, 730], [841, 600]].flatMap(size => [3, 4].map(blind => [...size, blind])), ([width, height]) => ({ viewport: { width, height } }), async (page, [, , blind]) => {
+    await page.goto(`${url}play/`); await ready(page);
+    await page.locator('#play-blinds button').nth(blind).dispatchEvent('click');
+    await page.locator('#play-start').dispatchEvent('click'); await page.waitForTimeout(150);
+    await whole(page, 'play-title', 'play-last-words', 'play-input');
+  });
+});
+
+test('on a phone or a tablet the move box does not cover the start position of an ending or the last move', { skip }, async () => {
+  const jobs = [[320, 568], [360, 640], [390, 664], [800, 900]].flatMap(size => ['play/', 'play/queen-mate/'].flatMap(path => [1, 2, 3].map(blind => [...size, path, blind])));
+  await each(jobs, ([width, height]) => ({ viewport: { width, height }, isMobile: true, hasTouch: true }), async (page, [, , path, blind]) => {
+    await page.goto(url + path); await ready(page);
+    await page.locator('#play-blinds button').nth(blind).dispatchEvent('click');
+    await page.locator('#play-start').dispatchEvent('click');
+    const at = () => page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); const head = document.querySelector('.top'); return { last: Math.round(r('#play-last-words').bottom - r('#play-form').top), board: Math.round(r('#play-board').top - (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0)) }; });
+    await page.waitForTimeout(150);
+    let r = await at();
+    assert.ok(r.last <= 1 && r.board >= 0, `after Start: ${JSON.stringify(r)}`);
+    await page.locator('#play-input').fill(path === 'play/' ? 'Kd1' : safeMove(await page.evaluate(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))['play.current'].startFen), 'k'));
+    await page.locator('#play-submit').dispatchEvent('click');
+    await page.waitForFunction(() => /played/.test(document.querySelector('#play-last-label').textContent) && /…/.test(document.querySelector('#play-last-san').textContent));
+    r = await at();
+    assert.ok(r.last <= 1, `after a move: ${JSON.stringify(r)}`);
+  });
+});
+
+test('an ending won faster than best play against the best defence is not told that best play is slower', { skip }, async () => {
+  // both lines were played by the page's own computer; best play mates in 8 from here
+  const line = 'Kg3 Kc3 Qb5 Kd4 Kf3 Kc3 Ke3 Kc2 Qb4 Kc1 Kd3 Kd1'.split(' ');
+  await each([[8, false], [7, true]], { viewport: { width: 1366, height: 657 } }, async (page, [best, told]) => {
+    await page.goto(`${url}play/queen-mate/`); await ready(page);
+    await page.locator('#play-start').click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('bct.prefs.v1') || '{}')['play.current']);
+    await page.evaluate(([sans, best]) => {
+      const p = JSON.parse(localStorage.getItem('bct.prefs.v1'));
+      Object.assign(p['play.current'], { startFen: '8/8/8/5Q2/1k5K/8/8/8 w - - 0 1', sans, best });
+      const put = () => localStorage.setItem('bct.prefs.v1', JSON.stringify(p));
+      addEventListener('pagehide', put); put();
+    }, [line, best]);
+    await page.goto(`${url}play/`); await ready(page);
+    await page.locator('#play-resume-go').click(); await ready(page);
+    await page.locator('#play-input').fill('Qb1'); await page.locator('#play-submit').click();
+    await page.locator('#play-result').waitFor();
+    const text = await page.locator('#play-result').innerText();
+    assert.match(text, /Checkmate in 7 moves/);
+    assert.equal(/Best play mates in/.test(text), told, text);
+  });
+});
+
+test('after “Show all moves” the move box is in view, also when the page was scrolled while the moves were read', { skip }, async () => {
+  await each([[1366, 657], [1280, 720], [1920, 950]].flatMap(size => [0, 60, 100, 140].map(by => [...size, by])), ([width, height]) => ({ viewport: { width, height } }), async (page, [, , by]) => {
+    await page.goto(`${url}puzzles/opening-traps/`); await ready(page);
+    await page.locator('#pz-l-start').dispatchEvent('click');
+    await page.waitForTimeout(700);   // the page goes to the position smoothly
+    await page.evaluate(by => scrollBy(0, by), by);
+    await page.locator('#pz-l-all').dispatchEvent('click');
+    await whole(page, 'pz-card', 'pz-input');
+  });
+});
+
+test('a hint asked for in a puzzle opens in view', { skip }, async () => {
+  await each([[320, 568], [390, 664], [844, 390]].flatMap(s => ['words', 'board'].map(v => [s, v])), handheld, async (page, [, view]) => {
+    await showAs(page, view); await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);
+    await page.locator('#pz-grid [data-i="3"]').dispatchEvent('click');
+    await page.evaluate(() => { document.getElementById('pz-input').value = 'hint'; document.getElementById('pz-submit').click(); });
+    await whole(page, 'pz-aid-out', 'pz-input');
+  });
+});
+
+const mic = page => page.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { window.rec = this; } stop() { this.onend?.(); } }; });
+
+test('“Nothing heard” does not fetch a learner who has scrolled away since', { skip }, async () => {
+  await each(['puzzles/mate-in-one/', 'play/'], { ...phone, viewport: { width: 844, height: 390 } }, async (page, path) => {
+    await mic(page);
+    if (path === 'play/') await begin(page, ['e4', 'e5']);
+    await page.goto(url + path); await ready(page);
+    if (path === 'play/') { await page.locator('#play-resume-go').dispatchEvent('click'); await page.waitForSelector('#play-input'); }
+    const id = path === 'play/' ? 'play' : 'pz', say = () => page.evaluate(() => { window.rec.onerror({ error: 'no-speech' }); window.rec.onend(); });
+    await page.locator(`#${id}-mic`).evaluate(e => { e.scrollIntoView({ block: 'center' }); e.click(); });
+    await page.evaluate(() => window.scrollTo(0, 0)); await say();
+    await page.waitForFunction(id => /^Nothing heard/.test(document.getElementById(`${id}-feedback`).textContent), id);
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  });
+});
+
+test('“Nothing heard” comes into view for whoever has not scrolled since Speak was pressed', { skip }, async () => {
+  await each(['puzzles/mate-in-one/', 'play/'], { ...phone, viewport: { width: 844, height: 390 } }, async (page, path) => {
+    await mic(page);
+    if (path === 'play/') await begin(page, ['e4', 'e5']);
+    await page.goto(url + path); await ready(page);
+    if (path === 'play/') { await page.locator('#play-resume-go').dispatchEvent('click'); await page.waitForSelector('#play-input'); }
+    const id = path === 'play/' ? 'play' : 'pz';
+    await page.evaluate(() => window.scrollTo(0, 0));   // where only a part of the button is on the screen
+    await page.locator(`#${id}-mic`).dispatchEvent('click');
+    await page.evaluate(() => { window.rec.onerror({ error: 'no-speech' }); window.rec.onend(); });
+    await page.waitForFunction(id => /^Nothing heard/.test(document.getElementById(`${id}-feedback`).textContent), id);
+    await whole(page, `${id}-feedback`);
+  });
+});
+
+test('the second half of a double tap does not press the button that has come under the finger', { skip }, async () => {
+  const twice = async (page, id, above) => {   // `above`: px from the button to the lower edge of the screen
+    await page.evaluate(([id, above]) => scrollBy(0, document.getElementById(id).getBoundingClientRect().bottom - innerHeight + above), [id, above]);
+    await page.waitForTimeout(100);
+    const at = () => page.locator(`#${id}`).evaluate(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), [x, y] = await at();
+    await page.touchscreen.tap(x, y); await page.waitForTimeout(200);
+    const under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.id, [x, y]);
+    await page.touchscreen.tap(x, y); await page.waitForTimeout(100);
+    return under;
+  };
+  const hit = [];
+  await each([['hint', 40], ['hint', 60], ['hint', 80], ['mine', 160], ['mine', 170], ['mine', 180]], { ...phone, viewport: { width: 360, height: 640 } }, async (page, [what, above]) => {
+    if (what === 'hint') {
+      await voice(page); await page.goto(url + 'puzzles/mate-in-two/'); await ready(page);
+      await page.locator('#pz-grid [data-i="1"]').dispatchEvent('click'); await page.waitForTimeout(400);
+      hit.push(await twice(page, 'pz-aid-hint', above));
+      assert.ok(await page.locator('#pz-solve').isVisible(), 'the solution was shown');
+    } else {
+      await begin(page, ['e4', 'e5'], { counters: { peek: 1, mine: 1, all: 1 } }); await page.goto(url + 'play/'); await ready(page);
+      await page.locator('#play-resume-go').dispatchEvent('click'); await page.waitForTimeout(200);
+      hit.push(await twice(page, 'play-aid-mine', above));
+      assert.match(await page.locator('#play-last-san').innerText(), /e5/, 'a move was taken back');
+    }
+  });
+  assert.ok(hit.includes('pz-aid-solution') && hit.includes('play-aid-takeback'), `the taps have to land on other buttons for this test: ${hit}`);
+});
+
+test('a filter set in one tab survives a filter that another tab sets for another set', { skip }, async () => {
+  await each([[]], wide, async page => {
+    const other = await page.context().newPage();
+    await other.goto(url + 'puzzles/mate-in-two/'); await ready(other);
+    await page.goto(url + 'puzzles/mate-in-one/'); await ready(page);
+    const level = (p, n) => p.locator(`#pz-levels [data-level="${n}"]`).click(), kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('bct.prefs.v1'))['puzzles.filters']);
+    await level(page, 3); await page.waitForFunction(() => /filters/.test(localStorage.getItem('bct.prefs.v1')));
+    await level(other, 1); await page.waitForFunction(() => /"mate2"/.test(localStorage.getItem('bct.prefs.v1')));
+    const f = await kept();
+    assert.deepEqual([f.mate1?.level, f.mate2?.level], [3, 1]);
+  });
+});
+
+test('whoever reads the list of puzzles stays there when the moves above it come to their end', { skip }, async () => {
+  await each([[390, 664], [844, 390]].flatMap(s => ['words', 'board'].map(v => [s, v])), handheld, async (page, [, view]) => {
+    await page.addInitScript(v => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'puzzles.view': v, 'puzzles.pace': 'fast' })), view);
+    await page.goto(url + 'puzzles/opening-traps/'); await ready(page);
+    await page.locator('#pz-l-start').dispatchEvent('click');
+    const place = () => page.evaluate(() => Math.round(document.querySelector('#pz-grid li:nth-child(8)').getBoundingClientRect().top));
+    await page.evaluate(() => document.querySelector('#pz-grid li:nth-child(8)').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(100); const before = await place();
+    await page.waitForSelector('#pz-solve:not([hidden])', { timeout: 15000 }); await page.waitForTimeout(100);
+    assert.ok(Math.abs(await place() - before) <= 1, `from ${before} to ${await place()}`);
+  });
+});
+
+test('whoever follows the moves on a large screen is not moved when the question comes', { skip }, async () => {
+  await each([[1920, 1080], [1024, 1292]].flatMap(size => [0, 48].map(by => [...size, by])), ([width, height]) => ({ viewport: { width, height } }), async (page, [, , by]) => {
+    await page.addInitScript(() => localStorage.setItem('bct.prefs.v1', JSON.stringify({ 'puzzles.pace': 'fast' })));
+    await page.goto(url + 'puzzles/opening-traps/'); await ready(page);
+    await page.locator('#pz-grid [data-i="4"]').dispatchEvent('click');
+    await page.locator('#pz-l-start').dispatchEvent('click'); await page.locator('#pz-l-all').dispatchEvent('click');
+    await page.waitForTimeout(700);
+    await page.evaluate(() => scrollBy(0, document.getElementById('pz-card').getBoundingClientRect().top - document.querySelector('body > .top').getBoundingClientRect().bottom + 40));
+    await page.locator('#pz-aid-replay').dispatchEvent('click'); await page.waitForTimeout(900);   // the page puts the card below the header
+    await page.evaluate(by => scrollBy(0, by), by);   // or the learner has the top of it just under the header, and the move in view
+    const before = await page.evaluate(() => scrollY);
+    await page.waitForSelector('#pz-solve:not([hidden])', { timeout: 25000 }); await page.waitForTimeout(150);
+    assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 1, `from ${before} to ${await page.evaluate(() => scrollY)}`);
+    if (!by) await whole(page, 'pz-card');
+  });
+});
+
+test('the board that explains a wrong answer is on the screen of a phone held sideways, also when it is turned then', { skip }, async () => {
+  const timed = ['square-colour', 'same-diagonal', 'knight-jump'].flatMap(d => [[568, 320], [844, 340], [960, 331], [1006, 356]].map(s => [d, s])), counted = ['diagonal-ends', 'knight-route'].flatMap(d => [[640, 360], [844, 390]].map(s => [d, s]));
+  await each([...timed, ...counted], ([drill, [width, height]]) => ({ ...phone, viewport: /ends|route/.test(drill) ? { width: 390, height: 664 } : { width, height }, reducedMotion: 'reduce' }), async (page, [drill, [width, height]]) => {
+    await page.goto(url + `drills/${drill}/`); await ready(page);
+    await page.locator('#dr-go').dispatchEvent('click');
+    if (drill === 'diagonal-ends') for (const c of (await page.locator('.dr-prompt').innerText()).match(/[a-h][1-8]/)[0]) await page.locator(`.dr-key[data-k="${c}"]`).dispatchEvent('click');
+    else if (drill === 'knight-route') {   // the start square again and again
+      const [, from, n] = /from ([a-h][1-8]) .* in (\d)/.exec(await page.locator('.dr-prompt').innerText());
+      await page.locator('#dr-kr-input').evaluate((e, v) => { e.value = v; }, Array(+n).fill(from).join(' ')); await page.locator('#dr-kr-check').dispatchEvent('click');
+    } else await page.waitForFunction(() => { if (/^Wrong/.test(document.getElementById('dr-feedback').textContent)) return true; document.querySelector('.dr-ans').click(); return false; });
+    if (/ends|route/.test(drill)) { await page.waitForSelector('#dr-continue'); await page.setViewportSize({ width, height }); await whole(page, 'dr-continue'); }
+    await whole(page, 'dr-feedback', { 'square-colour': 'dr-sc-mini', 'same-diagonal': 'dr-sd-mini', 'knight-jump': 'dr-kj-mini', 'diagonal-ends': 'dr-de-mini', 'knight-route': 'dr-kr-mini' }[drill]);
+  });
+});
+
 test('a second refused move is told like the first, and an aid keeps the focus it had', { skip }, async () => {
   await each(['refused twice', 'aids by touch'], job => (job === 'aids by touch' ? phone : wide), async (page, job) => {
     await begin(page, ['e4', 'e5'], { blind: job === 'aids by touch' ? 2 : 3 }); await page.goto(url + 'play/'); await ready(page);
@@ -455,6 +673,7 @@ test('a second refused move is told like the first, and an aid keeps the focus i
     for (const id of ['play-aid-peek', 'play-aid-takeback']) {   // both go off by this: the board is shown, no move is left
       await page.tap(`#${id}`);
       assert.deepEqual(await page.evaluate(() => [document.activeElement.id, document.activeElement.getAttribute('aria-disabled')]), [id, 'true']);
+      await page.waitForTimeout(650);   // (sooner the next press would be a double tap)
     }
     const noSwitch = await page.locator('[data-aid]:visible').evaluateAll(aids => aids.filter(b => !b.hasAttribute('aria-pressed')).map(b => b.id));
     assert.deepEqual(noSwitch, ['play-aid-takeback'], 'Take back does its work once: it is no switch that is on or off');
@@ -968,8 +1187,8 @@ test('on a computer that can speak the question and the reply of a puzzle stay b
     await voice(page);
     await page.goto(`${url}puzzles/${set === 'traps' ? 'opening-traps' : 'game-finishes'}/`); await ready(page);
     await page.locator(`#pz-grid [data-i="${SETS[set].indexOf(p)}"]`).dispatchEvent('click');
-    await page.click('#pz-l-start'); await page.click('#pz-l-all');
-    await page.waitForTimeout(300);   // the browser's own scrolling comes a frame later
+    for (const id of ['pz-l-start', 'pz-l-all']) await page.locator(`#${id}`).dispatchEvent('click');   // (a click of Playwright's scrolls the page itself)
+    await page.waitForTimeout(700);   // the smooth way to the card has come to its end
     await whole(page, 'pz-card', 'pz-input');
     await answer(page, p.line[0]); if (p.line.length === 1) return;
     await replied(page); await page.waitForTimeout(300);

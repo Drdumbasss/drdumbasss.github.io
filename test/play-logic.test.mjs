@@ -882,7 +882,7 @@ test('the review buttons stay focusable at either end of the game (NP-2), and Pe
   assert.match(src, /if \(!isOff\(b\)\) reviewTo\(to\(\)\);/);
   // on a touch screen nothing gives the focus back that a disabled aid would drop
   assert.deepEqual(src.match(/[\w.]+\.disabled = /g), ['els.quizOpt.disabled = ']);
-  assert.match(src, /if \(!b \|\| isOff\(b\)\) return;\s*runCommand\(/);
+  assert.match(src, /if \(!b \|\| isOff\(b\)\) return;\s*press\(b, \(\) => runCommand\(/);
   // held, Enter goes on stepping through the game, which it does nowhere else (ui.js)
   assert.match(fs.readFileSync(new URL('../src/content/play.html', import.meta.url), 'utf8'), /<div class="row play-review-btns"[^>]* data-held>/);
 });

@@ -6,7 +6,7 @@
 // the ending cards; an unfinished game is resumed on its own page.
 import { Chess } from 'chess.js';
 import { Board } from '../lib/board.js';
-import { esc, anew, setOff, isOff, atFirstTouch, pick, sleep, fmtClock, toast, modal } from '../lib/ui.js';
+import { esc, anew, setOff, isOff, steadyPress, atFirstTouch, pick, sleep, fmtClock, toast, modal } from '../lib/ui.js';
 import { ENDGAMES, GAME_SETUPS, BLIND_LEVELS } from '../lib/curriculum.js';
 import { createEngine, LEVELS } from '../lib/engine-client.js';
 import { sanToWords, pieceList, positionToText } from '../lib/movetext.js';
@@ -529,14 +529,21 @@ function buildBoard() {
   board.gameId = game.id;
 }
 
-// To the top of the page where the last move and the move box are in view there, else to the game, and on to them if
-// they are still too low. On a phone always to the game.
+// To the top of the page where the board, the last move and the move box are whole there, else to the game, and on to
+// them if they are still too low. On a phone always to the game.
 function scrollToGame() {
   const phone = matchMedia('(max-width: 879px), (max-height: 479px)').matches, y = window.scrollY;
-  const boxes = phone ? [els.form] : [els.last, els.form];
+  const boxes = phone ? [els.form] : [els.board, els.last, els.form];
   if (!phone && boxes.every(el => el.getBoundingClientRect().bottom + y <= innerHeight)) { window.scrollTo({ top: 0 }); return; }
   window.scrollTo({ top: els.gameEl.getBoundingClientRect().top + y - headerBottom() - 8 });
   for (const el of boxes) reveal(el);
+  // The move box sticks to the bottom of a phone's screen and covers what does not fit above it: the last move, or the
+  // start position of an ending, which stands nowhere else. The board stays whole.
+  if (!phone || getComputedStyle(els.form).position !== 'sticky') return;
+  const form = els.form.getBoundingClientRect();
+  if (els.last.getBoundingClientRect().right <= form.left) return;   // side by side, with a hidden board
+  const under = els.lastWords.getBoundingClientRect().bottom - form.top;
+  if (under > 0) window.scrollBy(0, Math.min(under, Math.max(0, els.board.getBoundingClientRect().top - headerBottom())));
 }
 
 // Scrolls no further than it takes to have a box on the screen, and never its top under the sticky site header. Worked
@@ -838,7 +845,8 @@ function renderResult() {
   els.resKind.textContent = kind;
   els.resKind.className = `play-res-kind chip${win ? ' ok' : ''}`;
   els.resTitle.textContent = o.title;
-  els.resDetail.textContent = [o.detail, g.kind === 'endgame' && win ? L.bestText(g.ending, g.best) : ''].filter(Boolean).join(' ');
+  // The computer does not always hold out longest: whoever was faster than best play is not told of it.
+  els.resDetail.textContent = [o.detail, g.kind === 'endgame' && win && playerMovesOf(g) >= g.best ? L.bestText(g.ending, g.best) : ''].filter(Boolean).join(' ');
   const asked = c.quizRight + c.quizWrong;
   const stats = [
     ['Your moves', String(playerMovesOf(g))],
@@ -903,11 +911,15 @@ function setFeedback(text, kind) {
 }
 // why: the full reason behind a refused move whose message leaves it out (levels 3–4); the
 // Explain button beside the message shows it. Any other message drops it.
-function feedback(text, kind, why = null) {
+// from: where the page was when Speak was pressed. Such a message comes by itself, seconds later, and does not fetch
+// back whoever has scrolled away from the box in the meantime.
+function feedback(text, kind, why = null, from = window.scrollY) {
   text = anew(els.feedback, text);
   if (game) { game.msg = text ? { text, kind } : null; game.why = text ? why : null; }
   setFeedback(text, kind);
-  if (text && els.form.getClientRects().length) revealEntry();   // two lines can end below a low screen
+  const box = els.input.getBoundingClientRect();
+  const away = Math.abs(window.scrollY - from) > 1 && (box.top < headerBottom() || box.bottom > innerHeight);
+  if (text && els.form.getClientRects().length && !away) revealEntry();   // two lines can end below a low screen
 }
 
 // ---------------------------------------------------------------- binding
@@ -932,12 +944,13 @@ function bindGame() {
   els.repeat.addEventListener('click', () => { repeatLast(); focusInput(); });
   els.why.addEventListener('click', () => { runCommand('explain'); keepFocusAfter(els.why); });
   els.quizSkip.addEventListener('click', () => { if (game?.quizQ) gradeQuiz(false); keepFocusAfter(els.quizSkip); });
+  const press = steadyPress();
   els.aids.addEventListener('click', e => {
     const b = e.target.closest('[data-aid]');
     if (!b || isOff(b)) return;
-    runCommand({ peek: 'peek', mine: 'mine', all: 'all', moves: 'moves', takeback: 'undo' }[b.dataset.aid]);
+    press(b, () => runCommand({ peek: 'peek', mine: 'mine', all: 'all', moves: 'moves', takeback: 'undo' }[b.dataset.aid]));
   });
-  els.resign.addEventListener('click', resign);
+  els.resign.addEventListener('click', () => press(els.resign, resign));
   els.newGame.addEventListener('click', leaveGame);
   els.again.addEventListener('click', playAgain);
   els.settings.addEventListener('click', () => showSetup());
@@ -1305,8 +1318,11 @@ function peek() {
   g.peeking = true;
   persist();
   renderAids();
-  const b = board;
-  b.peek(PEEK_MS).then(() => {
+  // The whole board has to be in view for these three seconds: on a phone the button stands far below it, and a low window
+  // cuts it off. The page stays there: the move box is in view too, and a board must not move under a finger about to play.
+  const b = board, shown = b.peek(PEEK_MS);
+  reveal(els.board);   // (a hidden board has grown by now)
+  shown.then(() => {
     if (game !== g || board !== b) return;
     g.peeking = false;
     applyBoardView();
@@ -1418,14 +1434,15 @@ function say(text) {
 
 function toggleListening() {
   if (speech.listening) { speech.stopListening(); setMic(false); return; }
+  const from = window.scrollY;
   // Must stay synchronous: speech.listen needs the click's user gesture.
   const ok = speech.listen({
     onPartial: t => showHeard(t, false),
     onFinal: (t, alts) => { showHeard(t, true); setMic(false); submitSpoken(t, alts); },
     onState: (state, reason) => {
       setMic(state === 'listening');
-      if (state !== 'listening' && reason === 'no-speech') feedback('Nothing heard. Press Speak and say a move.');
-      else if (state !== 'listening' && reason && !/^(stopped|ended|end|done|aborted)$/.test(reason)) feedback('Voice input stopped.');
+      if (state !== 'listening' && reason === 'no-speech') feedback('Nothing heard. Press Speak and say a move.', '', null, from);
+      else if (state !== 'listening' && reason && !/^(stopped|ended|end|done|aborted)$/.test(reason)) feedback('Voice input stopped.', '', null, from);
     },
   });
   if (ok) setMic(true);

@@ -116,13 +116,16 @@ kingMoves(sq), isKnightJump(a,b), knightDistance(a,b), knightPath(a,b), emptyBoa
 randomSquare()`.
 
 ### `src/lib/ui.js`
-`$, $$, esc, h(html), anew(el, text), setOff(button, off), isOff(button), atFirstTouch(fn), pick, randInt(lo,hi),
+`$, $$, esc, h(html), anew(el, text), setOff(button, off), isOff(button), steadyPress(), atFirstTouch(fn), pick, randInt(lo,hi),
 shuffle, sleep, todayKey, fmtClock(sec),
 Timer(seconds,{onTick,onEnd}).start()/.stop(), toast(msg,{kind:'info'|'good'|'bad', ms}),
 modal({title, html, actions:[{label, primary, danger, value}]}) → Promise<value|label|null>,
 onKeys(map,{inInputs:[]}) → unbind, reducedMotion()`.
 - `anew`: the text for a live region that may already hold the same words (a second refused move). A browser
   reports only what has changed, so equal words get a space at the end that nobody sees or hears.
+- `steadyPress`: for a group of buttons whose press can move them on the screen (a list opens, the page goes to a hint).
+  After a press that has moved its button, a tap on another one of the group within 600 ms is the second half of a
+  double tap and does nothing.
 - `toast`: the live region exists from start-up; `bad` messages stay 8 s, others 2.6 s (`ms` overrides).
 - `modal`: focus starts on the first action that is not `danger` (a `danger` action is styled like
   `primary`), so list the safe choice first. While open, the rest of the page is inert, Tab stays in
@@ -342,7 +345,8 @@ test/shell.test.mjs` and `APP_BROWSER=<build dir> node --test test/app.test.mjs`
   nothing inside a text field; the runner ignores an Enter whose default was prevented. restore()
   reopens the drill that was open, on its start screen. A run starts with its card at the top of the
   screen; on a phone held sideways with the part marked `data-top`, one per drill, right under the score. It goes back
-  there when a phone is turned during a run.
+  there when a phone is turned during a run; while a wrong answer is explained, the explanation comes into view
+  instead, with its button and its board (`run.explain`).
   A drill with a big board (`wide: true`) has the whole width during a run up to 1179px: beside the text there
   would be no room for the clock, the pieces or the keys next to the board.
 - **Puzzles** (`puzzles`): set picker + blind solving UI over `puzzles.json`. `puzzle-logic.js`
@@ -353,8 +357,10 @@ test/shell.test.mjs` and `APP_BROWSER=<build dir> node --test test/app.test.mjs`
   visit (`opened`). A puzzle whose solution was just shown counts as tried, not as solved, until another one has
   been opened. Another puzzle of the open set opens with its task and the move box in view (`showWhole`). After a
   typed move the reply and the move box are brought into view together (`showBox`), and after a refused one the box
-  with its message. When a phone is turned, what the learner was looking at comes into view again, unless they have
-  scrolled away from the puzzle.
+  with its message; a hint comes into view with the box too. When a phone is turned, what the learner was looking at
+  comes into view again, unless they have scrolled away from the puzzle. What happens by itself does not move a
+  learner who has scrolled away: the end of the moves being read (`inPlace`) and, in Play as well, the message that
+  nothing was heard after Speak (`from`).
 - **Play** (`play`): blindfold games and endgame drills against the engine. One game can be unfinished,
   the pref `play.current`, and all tabs share it: the tab that moves saves it (`save`), another tab that
   sees a different one puts its own away and offers the saved one (`catchUp`), and a tab that closes saves
@@ -363,8 +369,11 @@ test/shell.test.mjs` and `APP_BROWSER=<build dir> node --test test/app.test.mjs`
   stands by then. A game that ends is stored as null; where nothing is stored at all (not allowed, or the site's
   data were cleared) a tab keeps the game it has. Screen readers hear the last move, and the board check that
   follows it, as one text (`tell`). After Start a phone goes to the game; a wider screen stays at the top of
-  the page if the last move and the move box are in view there, and otherwise goes on to them (`scrollToGame`).
-  Board checks, long messages, a list asked for and the result are scrolled into view no further than needed (`reveal`). The
+  the page if the board, the last move and the move box are whole there, and otherwise goes on to them (`scrollToGame`).
+  Where the move box sticks to the bottom of the screen, the page goes on until it no longer covers the last move or
+  the start position. Board checks, long messages, a list asked for, the board of a peek and the result are scrolled
+  into view no further than needed (`reveal`). After a peek the page stays there: a way back would move the board
+  under a finger that is about to play. The
   examples beside the move box and in its messages are moves of the game's own kind and colour (`moveExamples`,
   put in the place of `EXAMPLES` by `refusalText`). Until a view of the board is
   chosen, a game starts with Dots and an ending with Empty board (`viewOf`). At Move list only and

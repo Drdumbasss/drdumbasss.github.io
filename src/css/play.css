@@ -48,6 +48,9 @@
   #v-play .play-left.compact .board.peeking{width:100%;max-width:max(240px,min(620px,calc(100vh - 400px)));max-width:max(240px,min(620px,calc(100svh - 400px)));margin-inline:auto}
 }
 @media(min-width:880px){#v-play .play-left{max-width:min(620px,calc(100vh - 110px))}}
+/* A hidden board opens for a peek no higher than fits under the lines above it: the page need not move, and Peek stays
+   under the pointer. */
+@media(min-width:880px) and (min-height:480px){#v-play .play-left.compact .board.peeking{max-width:calc(100vh - 232px);margin-inline:auto}}
 /* Phone held sideways: board on the left sized to the screen height, input on the right. */
 @media(max-width:879px) and (min-width:560px) and (orientation:landscape){
   #v-play .play-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

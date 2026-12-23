@@ -9,7 +9,7 @@
 // or 'shown' (the solution was shown: counts as tried, not solved).
 // View modes (pref 'puzzles.view'): 'words' (no board), 'empty' (coordinates only), 'board'.
 import { Board } from '../lib/board.js';
-import { anew, setOff, atFirstTouch, esc, modal, toast, reducedMotion } from '../lib/ui.js';
+import { anew, setOff, steadyPress, atFirstTouch, esc, modal, toast, reducedMotion } from '../lib/ui.js';
 import { PUZZLE_SETS } from '../lib/curriculum.js';
 import { sanToWords, positionToText } from '../lib/movetext.js';
 import DATA from '../data/puzzles.json' with { type: 'json' };
@@ -71,7 +71,7 @@ function filterOf(id) {
   return { level: [1, 2, 3].includes(f.level) ? f.level : 0, unsolved: !!f.unsolved };
 }
 function saveFilter(id, f) {
-  store.setPref('puzzles.filters', { ...(store.prefs['puzzles.filters'] || {}), [id]: f });
+  store.setPref('puzzles.filters', { ...(store.savedPref('puzzles.filters') || store.prefs['puzzles.filters']), [id]: f });   // another tab may have set those of another set
 }
 
 // ---------------------------------------------------------------- lifecycle
@@ -241,7 +241,8 @@ function bindSet() {
     if (performance.now() - sentAt > 500) sendTyped();
   });
   E.mic.addEventListener('click', () => { if (!cur?.busy) toggleListening(); });
-  E.aids.addEventListener('click', e => { const b = e.target.closest('[data-aid]'); if (b) runAid(b.dataset.aid); });
+  const press = steadyPress();
+  E.aids.addEventListener('click', e => { const b = e.target.closest('[data-aid]'); if (b) press(b, () => runAid(b.dataset.aid)); });
   E.doneNext.addEventListener('click', () => goNext());
   E.doneAgain.addEventListener('click', () => { if (cur) openPuzzle(cur.i, { scroll: false }); });
   E.voice.addEventListener('change', () => setVoice(E.voice.checked));
@@ -734,11 +735,14 @@ function setFeedback(text, kind) {
   E.feedback.textContent = text || '';
   E.feedback.className = `feedback pz-feedback${kind ? ' ' + kind : ''}`;
 }
-function setMsg(text, kind = '') {
+// from: where the page was when Speak was pressed. Such a message comes by itself, seconds later, and does not fetch
+// back whoever has scrolled away from the box in the meantime.
+function setMsg(text, kind = '', from = scrollY) {
   text = anew(E.feedback, text);
   if (cur) cur.msg = text ? { text, kind } : null;
   setFeedback(text, kind);
-  if (text && visible && cur?.phase === 'solve') showWhole([E.form]);   // it stands under the move box, which may end at the edge of a phone's screen
+  const away = Math.abs(scrollY - from) > 1 && !visibleBox().fits(E.input);
+  if (text && visible && cur?.phase === 'solve' && !away) showWhole([E.form]);   // it stands under the move box, which may end at the edge of a phone's screen
 }
 function announce(text) { E.live.textContent = anew(E.live, text); }
 
@@ -775,6 +779,18 @@ function showMove(i) {
   c.speaking = say((color === 'w' || i === 0 ? `${num}. ` : '') + words);
 }
 
+// The moves read by themselves change the height of the puzzle, most of all when the question follows. A learner who has
+// gone on to the list or the text below keeps their place: the browser's own anchoring is off in the puzzle (puzzles.css),
+// and WebKit has none.
+function inPlace(change) {
+  const top = () => E.nav.getBoundingClientRect().top, box = visibleBox();
+  const read = E.card.querySelector('.pz-l-move') || E.card;
+  const gone = read.getBoundingClientRect().top < box.top - 1 && top() < (box.top + box.bottom) / 2;   // the move being read is above the window, the list begins in its upper half
+  const at = visible && gone ? top() : null;
+  change();
+  if (at !== null) window.scrollBy(0, top() - at);
+}
+
 function advance() {
   const c = cur;
   if (!c || c.phase !== 'listen') return;
@@ -792,7 +808,7 @@ function schedule() {
   Promise.resolve(c.speaking).then(() => {
     if (g !== gen || cur !== c || !c.playing) return;
     const rest = Math.max(350, wait - (performance.now() - t0));
-    listenTimer = setTimeout(() => { if (g === gen && cur === c && c.playing) advance(); }, rest);
+    listenTimer = setTimeout(() => { if (g === gen && cur === c && c.playing) inPlace(advance); }, rest);
   });
 }
 
@@ -1046,6 +1062,7 @@ function runAid(aid) {
     default: break;
   }
   renderSolve();
+  if (aid === 'hint') showWhole([E.aidOut], E.form);   // it opens below the buttons, on a phone below the screen
   focusInput();
 }
 
@@ -1100,8 +1117,9 @@ function visibleBox() {
 // the one above or beside them too if there is room for it. -> whether the page moved.
 function showWhole(parts, above = parts[0]) {
   const box = visibleBox(), at = parts.filter(e => !e.hidden).map(e => e.getBoundingClientRect());
-  const bottom = Math.max(...at.map(r => r.bottom)), high = above.getBoundingClientRect().top;
-  const top = bottom - high <= box.bottom - box.top ? high : Math.min(...at.map(r => r.top));
+  const bottom = Math.max(...at.map(r => r.bottom)), first = Math.min(...at.map(r => r.top));
+  const high = Math.min(first, above.getBoundingClientRect().top);   // (on a wide page it stays in view beside a box that has gone up)
+  const top = bottom - high <= box.bottom - box.top ? high : first;
   if (top >= box.top - 1 && bottom <= box.bottom + 1) return false;
   const dy = top < box.top ? top - box.top : Math.min(bottom - box.bottom, top - box.top);
   const y = scrollY;
@@ -1254,14 +1272,15 @@ function updateSpeech() {
 
 function toggleListening() {
   if (speech.listening) { speech.stopListening(); setMic(false); return; }
+  const from = scrollY;
   // Must stay synchronous: speech.listen needs the click's user gesture.
   const ok = speech.listen({
     onPartial: t => showHeard(t, false),
     onFinal: (t, alts) => { showHeard(t, true); setMic(false); submitSpoken(t, alts); },
     onState: (state, reason) => {
       setMic(state === 'listening');
-      if (state !== 'listening' && reason === 'no-speech') setMsg('Nothing heard. Press Speak and say a move.');
-      else if (state !== 'listening' && reason && !/^(stopped|ended|end|done|aborted)$/.test(reason)) setMsg('Voice input stopped.');
+      if (state !== 'listening' && reason === 'no-speech') setMsg('Nothing heard. Press Speak and say a move.', '', from);
+      else if (state !== 'listening' && reason && !/^(stopped|ended|end|done|aborted)$/.test(reason)) setMsg('Voice input stopped.', '', from);
     },
   });
   if (ok) setMic(true);
